@@ -269,6 +269,10 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .pc.static { cursor: default; }
 .pc.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pc.lift { opacity: .3; }
+.sharewrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sharest { font-size: 12px; color: var(--muted); }
+.sharest.dirty { color: var(--warn); font-weight: 600; }
+#shareBar { background: var(--accent-soft); color: var(--accent); }
 .syncdot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: inline-block; }
 .syncdot.on { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .syncdot.err { background: var(--bad); }
@@ -352,6 +356,7 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
       <p class="sub" id="appSub"></p>
     </div>
     <div class="row">
+      <span class="sharewrap"><button class="btn primary" id="btnShare" type="button" hidden>공유 저장</button><span class="sharest" id="shareSt"></span></span>
       <button class="btn" id="btnSync" type="button" aria-expanded="false"><i class="syncdot" id="syncDot"></i><span id="syncLabel">구글 시트 연동</span></button>
       <button class="btn" id="btnTemplate" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"/></svg>템플릿 다운로드</button>
       <button class="btn primary" id="btnData" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"/></svg>데이터 다운로드</button>
@@ -359,6 +364,7 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
   </header>
   <div id="sampleBar" class="notice ok" hidden>지금 보이는 명단은 <b>예시</b>입니다. 템플릿을 내려받아 실제 명단을 채운 뒤 올리면 바뀝니다.</div>
   <div id="confirmBar" class="confirm" hidden></div>
+  <div id="shareBar" class="confirm" hidden></div>
   <section class="panel" id="syncPanel" hidden></section>
   <nav class="steps" id="steps" aria-label="단계"></nav>
   <main id="view"></main>
@@ -484,7 +490,7 @@ const RETREAT_START = '2027-01-29', RETREAT_END = '2027-01-31';
 const blank = () => ({ v: 2, sample: false, meta: { title: '', start: RETREAT_START, end: RETREAT_END }, classes: [], teachers: [], students: [],
   info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, step: 'roster', day: null });
 let S = blank();
-let saveT;
+let saveT, applyingShared = false;
 // 반 배치는 수련회 전체를 하나의 구성('base')으로 짜고, 날짜별로는 선생님 변경만 기록한다.
 const BASE = 'base';
 const BASE_DAY = { key: BASE, label: '반배치', short: '' };
@@ -508,11 +514,14 @@ function ensureVersions(st) {
 }
 const curVer = () => S.versions.find(v => v.id === S.ver);
 function flush() { clearTimeout(saveT); saveT = null; try { localStorage.setItem(STORE, JSON.stringify(Object.assign({}, S, { plans: undefined }))); } catch (e) {} }
-function save() { clearTimeout(saveT); saveT = setTimeout(flush, 200); if (typeof scheduleSync === 'function') scheduleSync(); }
+function save() { if (!applyingShared) { S.dirty = true; if (typeof renderShare === 'function') renderShare(); } clearTimeout(saveT); saveT = setTimeout(flush, 200); if (typeof scheduleSync === 'function') scheduleSync(); }
 window.addEventListener('pagehide', () => { if (saveT) flush(); });
+function adoptState(d) {
+  S = Object.assign(blank(), d); ensureVersions(S); S.info = Object.assign(blank().info, d.info || {}); S.teachers.forEach(t => { if (t.role === '스탭') t.role = '내부스탭'; });
+  migrateOrg(S.info, S.teachers); if (!S.meta.start) { S.meta.start = RETREAT_START; S.meta.end = RETREAT_END; } ensureGenders(S);
+}
 function load() {
-  try { const raw = localStorage.getItem(STORE); if (!raw) return false; const d = JSON.parse(raw); if (!d || d.v !== 2) return false; S = Object.assign(blank(), d); ensureVersions(S); S.info = Object.assign(blank().info, d.info || {}); S.teachers.forEach(t => { if (t.role === '스탭') t.role = '내부스탭'; });
-    migrateOrg(S.info, S.teachers); if (!S.meta.start) { S.meta.start = RETREAT_START; S.meta.end = RETREAT_END; } ensureGenders(S); return true; } catch (e) { return false; }
+  try { const raw = localStorage.getItem(STORE); if (!raw) return false; const d = JSON.parse(raw); if (!d || d.v !== 2) return false; adoptState(d); return true; } catch (e) { return false; }
 }
 let uid = 0; const nid = p => p + Date.now().toString(36) + (uid++).toString(36);
 
@@ -948,6 +957,64 @@ async function saveFile(name, buf) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/* ================= 공유 저장 (Claude 링크) ================= */
+// [공유 저장]을 누르면 지금 상태 전체를 artifact DB에 올리고, 링크를 연 모든 사람이 그 시점 내용을 본다.
+// 문서 하나는 256KiB까지라 상태를 조각(part)으로 나눠 저장하고, head 문서가 지금 버전(rev)을 가리킨다.
+const SHARE_CHUNK = 60000;
+let shareDb = null, shareUser = null, shareHead = null, shareBusy = false, shareWho = '';
+function shareSnapshot() { const o = JSON.parse(JSON.stringify(Object.assign({}, S, { plans: undefined }))); delete o.step; delete o.dirty; delete o.baseRev; return o; }
+async function whoName2(id) { if (!id || !shareUser) return ''; try { const ps = await shareUser.profiles([id]); return (ps[id] && ps[id].name) || ''; } catch (e) { return ''; } }
+function fmtTime(ms) { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function renderShare() {
+  const st = $('#shareSt'); if (!st) return;
+  if (!shareDb) { st.textContent = ''; return; }
+  $('#btnShare').hidden = false;
+  st.className = 'sharest' + (S.dirty ? ' dirty' : '');
+  st.textContent = shareBusy ? '저장 중…' : S.dirty ? '저장 안 한 변경 있음' : shareHead ? `공유됨 · ${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''}` : '아직 공유 저장본 없음';
+}
+async function loadShared(head) {
+  const parts = [];
+  for (let i = 0; i < head.parts; i++) { const snap = await shareDb.doc(`save/part-${i}`).get(); const d = snap.exists ? snap.data() : null; if (!d || d.rev !== head.rev) throw new Error('part'); parts.push(d.s); }
+  const data = JSON.parse(parts.join(''));
+  const step = S.step; applyingShared = true;
+  try { adoptState(data); S.step = step; S.baseRev = head.rev; S.dirty = false; flush(); } finally { applyingShared = false; }
+  $('#shareBar').hidden = true; render(); renderShare();
+}
+function showShareBar(html) { const b = $('#shareBar'); b.innerHTML = html; b.hidden = false; }
+async function onShareHead(snap) {
+  if (!snap.exists) { shareHead = null; renderShare(); return; }
+  shareHead = snap.data(); shareWho = await whoName2(shareHead.savedBy); renderShare();
+  if (shareHead.rev === S.baseRev) { $('#shareBar').hidden = true; return; }
+  if (!S.dirty || (!S.teachers.length && !S.students.length)) { try { await loadShared(shareHead); toast(`공유 저장본(${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''})을 불러왔어요.`); } catch (e) { /* parts still arriving: the next snapshot retries */ } return; }
+  showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
+}
+async function doShareSave(force) {
+  if (!shareDb || shareBusy) return;
+  if (!force && shareHead && shareHead.rev !== S.baseRev) {
+    showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 저장한 공유본이 있어요. 내 화면 내용으로 덮어쓸까요?</span><span class="spacer"></span><button class="btn small danger" type="button" data-act="shareForce">덮어쓰기</button><button class="btn small" type="button" data-act="shareLoad">공유본 먼저 보기</button>`);
+    return;
+  }
+  shareBusy = true; renderShare();
+  try {
+    const json = JSON.stringify(shareSnapshot()); const rev = nid('r'); const parts = Math.max(1, Math.ceil(json.length / SHARE_CHUNK));
+    for (let i = 0; i < parts; i++) await shareDb.doc(`save/part-${i}`).set({ rev, i, s: json.slice(i * SHARE_CHUNK, (i + 1) * SHARE_CHUNK) });
+    let me = ''; try { me = shareUser ? (await shareUser.id()) || '' : ''; } catch (e) {}
+    await shareDb.doc('save/head').set({ rev, parts, savedAt: Date.now(), savedBy: me, size: json.length });
+    S.baseRev = rev; S.dirty = false; flush(); $('#shareBar').hidden = true;
+    toast('공유 저장했어요. 링크를 연 모든 분이 지금 내용을 보게 돼요.');
+  } catch (e) {
+    const c = e && e.code;
+    toast(c === 'permission_denied' || c === 'not_granted' ? '저장 권한이 없어요. 보기 전용으로 공유받은 경우엔 저장할 수 없어요.' : c === 'quota_exceeded' ? '저장 공간이 가득 찼어요.' : '공유 저장에 실패했어요. 잠시 후 다시 눌러 주세요.');
+  } finally { shareBusy = false; renderShare(); }
+}
+async function initShare() {
+  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  try { shareDb = await window.claude.use('db'); } catch (e) { shareDb = null; }
+  if (!shareDb) return;
+  try { shareUser = await window.claude.use('user'); } catch (e) { shareUser = null; }
+  renderShare();
+  shareDb.doc('save/head').onSnapshot(snap => { onShareHead(snap); }, () => { $('#shareSt').textContent = '공유 저장소에 연결하지 못했어요'; });
 }
 /* ================= Google Sheets live sync ================= */
 // 툴 → 구글 시트 한 방향. 바뀔 때마다 몇 초 뒤 전체 내용을 Apps Script 웹 앱으로 보낸다.
@@ -1685,12 +1752,14 @@ let drag = null, justDragged = false, delMode = false, verDel = false;
 function init() {
   if (!load() || S.sample) { S = blank(); try { localStorage.removeItem(STORE); } catch (e) {} }
   ensureVersions(S);
-  if (!S.info.tfList.length) { applyDefaultOrg(); save(); }
+  if (!S.info.tfList.length) { applyDefaultOrg(); applyingShared = true; save(); applyingShared = false; }
   const h = location.hash.slice(1); if (STEPS.some(s => s[0] === h)) S.step = h;
   render();
   window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (STEPS.some(s => s[0] === k) && k !== S.step) go(k); });
   $('#btnTemplate').onclick = () => doDownload('template');
   $('#btnData').onclick = () => doDownload('data');
+  $('#btnShare').onclick = () => doShareSave(false);
+  initShare();
   $('#btnSync').onclick = () => { const P = $('#syncPanel'); P.hidden = !P.hidden; $('#btnSync').setAttribute('aria-expanded', String(!P.hidden)); if (!P.hidden) renderSyncPanel(); };
   setSyncState(SY.url ? (SY.last ? 'on' : '') : '', SY.url ? (SY.last ? `마지막 전송 ${SY.last}` : '') : '');
   if (SY.url && SY.auto) setTimeout(() => pushSync(false), 1500);
@@ -1719,6 +1788,9 @@ function init() {
       else if (a === 'attReset') { S.att = JSON.parse(JSON.stringify(S.attX || {})); save(); render(); toast('참석을 엑셀 값으로 되돌렸어요.'); }
       else if (a === 'aAdd') { const k = S.step; const A = S.alloc[k]; const gg = act.dataset.g || ''; const n = A.groups.filter(g => k === 'bus' || g.gender === gg).length + 1; const g = { id: nid(k === 'bus' ? 'b' : 'r'), name: k === 'bus' ? `${A.groups.length + 1}호차` : `${gg}자 ${n}호`, cap: '', gender: k === 'room' ? gg : '' }; A.groups.push(g); save(); render(); const el = $('#an-' + g.id); if (el) { el.focus(); el.select(); } }
       else if (a === 'aFill') allocFill(S.step);
+      else if (a === 'shareLoad') { if (shareHead) loadShared(shareHead).then(() => toast('공유본을 불러왔어요.'), () => toast('공유본을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
+      else if (a === 'shareKeep') { $('#shareBar').hidden = true; }
+      else if (a === 'shareForce') { $('#shareBar').hidden = true; doShareSave(true); }
       else if (a === 'aClear') { allocClear = true; render(); }
       else if (a === 'aClearNo') { allocClear = false; render(); }
       else if (a === 'aClearYes') { S.alloc[S.step].at = {}; allocClear = false; save(); render(); toast('배정을 모두 비웠어요.'); }
