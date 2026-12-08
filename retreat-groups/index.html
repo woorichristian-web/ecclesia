@@ -313,6 +313,37 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .trayclass { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .trayclass select { max-width: 130px; }
 .steps .tab { flex: 1 0 auto; }
+/* 게임 구성 */
+.gamecards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
+@media (max-width: 480px) { .gamecards { grid-template-columns: minmax(0, 1fr); } }
+.gamecard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); min-width: 0; }
+.gamehead { display: flex; align-items: center; gap: 8px; }
+.gno { font-family: var(--f-num); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--stone); color: var(--stone-ink); font-size: 12px; flex: none; }
+.gname { font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.gamegrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.gamegrid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 560px) { .gamegrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.gamecard .fld > span, .gamecard .flab { font-size: 12px; color: var(--muted); }
+.gamecard .chips { align-items: center; }
+.x.sm { font-size: 12px; padding: 0 0 0 4px; }
+/* 전체 스케줄 */
+.schedwrap { overflow: auto; max-height: calc(100vh - 220px); border: 1px solid var(--line); border-radius: 10px; }
+table.sched { border-collapse: separate; border-spacing: 0; min-width: 640px; font-size: 13px; }
+table.sched th, table.sched td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; vertical-align: top; }
+table.sched thead th { position: sticky; top: 0; z-index: 2; background: var(--sunken); padding: 8px 10px; text-align: left; min-width: 200px; }
+table.sched .tcol { position: sticky; left: 0; z-index: 1; background: var(--surface); padding: 6px 10px; min-width: 92px; font-family: var(--f-num); font-weight: 500; white-space: nowrap; }
+table.sched thead .tcol { z-index: 3; background: var(--sunken); }
+table.sched .tcol small { display: block; font-size: 10.5px; color: var(--muted); }
+table.sched .tcol i { display: block; font-style: normal; font-size: 10.5px; color: var(--warn); font-family: var(--f-body); }
+table.sched tr.hour th, table.sched tr.hour td { border-top: 1px solid var(--muted); }
+table.sched tr.midnight th, table.sched tr.midnight td { border-top: 2px solid var(--warn); }
+table.sched td input { display: block; width: 100%; border: 0; background: transparent; padding: 4px 8px; min-width: 0; }
+table.sched td .sp { font-weight: 600; }
+table.sched td .sw { font-size: 11.5px; color: var(--muted); padding-top: 0; }
+table.sched td input:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface); }
+table.sched td.has { background: var(--accent-soft); }
+table.sched td.has.cont { border-top-color: transparent; }
+table.sched td.has.cont .sp { color: var(--muted); font-weight: 400; }
 /* 반 카드 */
 .tiles.cardgrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .tile.card > header { padding: 12px 14px 10px; gap: 6px; border-radius: 12px 12px 0 0; }
@@ -460,7 +491,7 @@ function migrateOrg(info, teachers) {
   });
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['board', '반 배치'], ['bus', '버스 배정'], ['room', '숙소 배정']];
+const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['schedule', '전체 스케줄'], ['games', '게임 구성'], ['board', '반 배치'], ['bus', '버스 배정'], ['room', '숙소 배정']];
 const DRAG_STEPS = new Set(['teams', 'bus', 'board', 'room']);
 
 /* ================= state ================= */
@@ -498,7 +529,7 @@ function applyDefaultOrg() { const o = parseOrg(DEFAULT_ORG); S.info.tfList = o.
 // 수련회 기본 일정: 2027년 1월 29일(금) ~ 31일(일)
 const RETREAT_START = '2027-01-29', RETREAT_END = '2027-01-31';
 const blank = () => ({ v: 2, sample: false, meta: { title: '', start: RETREAT_START, end: RETREAT_END }, classes: [], teachers: [], students: [],
-  info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, step: 'roster', day: null });
+  info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, schedule: {}, games: [], step: 'roster', day: null });
 let S = blank();
 let saveT, applyingShared = false;
 // 반 배치는 수련회 전체를 하나의 구성('base')으로 짜고, 날짜별로는 선생님 변경만 기록한다.
@@ -899,7 +930,7 @@ async function importFile(file) {
       });
     }
   }
-  ensureAlloc(st); readAlloc(find(/^버스\s*배정$/), st, 'bus'); readAlloc(find(/^숙소\s*배정$/), st, 'room');
+  ensureAlloc(st); readAlloc(find(/^버스\s*배정$/), st, 'bus'); readAlloc(find(/^숙소\s*배정$/), st, 'room'); readSchedule(find(/스케줄/), st); readGames(find(/^게임/), st);
   ensureGenders(st);
   return { st, issues, hasOrg: hadOrg || st.info.tfList.length > 0 || st.info.teams.length > 0 };
 }
@@ -951,6 +982,10 @@ async function buildData() {
     const gs = wb.addWorksheet(`${l} 배정표`); gs.columns = R.grid[0].map(h => ({ header: h, width: 18 })); const h1 = gs.getRow(1); h1.font = { bold: true, color: { argb: 'FFFFFFFF' } }; h1.fill = HEAD_FILL; gs.views = [{ state: 'frozen', ySplit: 2 }];
     R.grid.slice(1).forEach(r => gs.addRow(r)); gs.getRow(2).font = { bold: true };
   });
+  const gws = wb.addWorksheet('게임 구성'); const grows = gameRows(); gws.columns = grows[0].map((h, i) => ({ header: h, width: [6, 18, 14, 8, 8, 14, 20, 24, 24, 36][i] })); const hg = gws.getRow(1); hg.font = { bold: true, color: { argb: 'FFFFFFFF' } }; hg.fill = HEAD_FILL; gws.views = [{ state: 'frozen', ySplit: 1 }];
+  grows.slice(1).forEach(r => gws.addRow(r).alignment = { wrapText: true, vertical: 'top' });
+  const sc = wb.addWorksheet('전체 스케줄'); const srows = scheduleRows(); sc.columns = srows[0].map((h, i) => ({ header: h, width: i ? 28 : 14 })); const hs = sc.getRow(1); hs.font = { bold: true, color: { argb: 'FFFFFFFF' } }; hs.fill = HEAD_FILL; sc.views = [{ state: 'frozen', ySplit: 1, xSplit: 1 }];
+  srows.slice(1).forEach(r => sc.addRow(r));
   const ch = wb.addWorksheet('선생님 변경'); styleSheet(ch, [['버전', 8], ['날짜', 12], ['일차', 16], ['반', 18], ['원래 선생님', 14], ['바뀐 선생님', 14], ['메모', 18]]);
   changeRows().forEach(r => ch.addRow(r));
   return wb.xlsx.writeBuffer();
@@ -1063,6 +1098,8 @@ function sheetData() {
   S.plans = keep;
   out['반배치(전체)'] = all;
   [['bus', '버스'], ['room', '숙소']].forEach(([k, l]) => { const R = allocSheetRows(k); out[`${l} 배정`] = R.list; out[`${l} 배정표`] = R.grid; });
+  out['전체 스케줄'] = scheduleRows();
+  out['게임 구성'] = gameRows();
   out['선생님 변경'] = [['버전', '날짜', '일차', '반', '원래 선생님', '바뀐 선생님', '메모'], ...changeRows()];
   return out;
 }
@@ -1230,8 +1267,8 @@ function render() {
   const meta = { bus: S.alloc && S.alloc.bus.groups.length ? `${S.alloc.bus.groups.length}대` : '', room: S.alloc && S.alloc.room.groups.length ? `${S.alloc.room.groups.length}개` : '', roster: S.teachers.length + S.students.length ? `${S.teachers.length + S.students.length}명` : '', board: S.versions.length > 1 ? `버전 ${S.versions.length}개` : '' };
   $('#steps').innerHTML = STEPS.map(([k, l], i) => `<button class="tab${S.step === k ? ' on' : ''}" type="button" data-step="${k}" aria-current="${S.step === k ? 'page' : 'false'}"><span class="n">${i + 1}</span>${l}${meta[k] ? `<span class="meta">${meta[k]}</span>` : ''}</button>`).join('');
   document.body.classList.toggle('picking', !!sel && DRAG_STEPS.has(S.step));
-  ({ roster: renderRoster, info: renderInfo, attendance: renderAtt, teams: renderTeams, bus: () => renderAlloc('bus'), board: renderBoard, room: () => renderAlloc('room') })[S.step]();
-  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="teams">← 팀원 구성</button><span class="spacer"></span><button class="btn primary" type="button" data-go="bus">다음: 버스 배정 →</button></div>`);
+  ({ roster: renderRoster, info: renderInfo, attendance: renderAtt, teams: renderTeams, schedule: renderSchedule, games: renderGames, bus: () => renderAlloc('bus'), board: renderBoard, room: () => renderAlloc('room') })[S.step]();
+  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="games">← 게임 구성</button><span class="spacer"></span><button class="btn primary" type="button" data-go="bus">다음: 버스 배정 →</button></div>`);
 }
 function go(step) { S.step = step; sel = null; $('#selbar').hidden = true; save(); render(); try { if (location.hash !== '#' + step) history.replaceState(null, '', '#' + step); } catch (e) {} window.scrollTo({ top: 0 }); }
 
@@ -1296,6 +1333,8 @@ function applyImport(res) {
     relinkOrg(keep, old.teachers, res.st.teachers); res.st.info.tfList = keep.tfList; res.st.info.teams = keep.teams;
   }
   ensureAlloc(res.st); carryAlloc(old, res.st);
+  if ((!res.st.schedule || !Object.keys(res.st.schedule).length) && old.schedule) res.st.schedule = JSON.parse(JSON.stringify(old.schedule));
+  if ((!res.st.games || !res.st.games.length) && old.games && old.games.length) { res.st.games = JSON.parse(JSON.stringify(old.games)); res.st.games.forEach(g => { g.leaders = g.leaders.map(id => { const t = old.teachers.find(x => x.id === id); const n = t && res.st.teachers.find(x => x.name === t.name); return n ? n.id : ''; }).filter(Boolean); }); }
   S = res.st; ensureVersions(S); S.step = step; S.day = null; lastIssues = res.issues; save(); render();
   toast(`교사 ${S.teachers.length}명, 학생 ${S.students.length}명을 불러왔어요.`);
 }
@@ -1397,7 +1436,7 @@ function renderTeams() {
           <div class="sslot" data-drop="${tm.id}:m"><span class="slotlab">팀원</span>${tm.members.map(tStone).join('') || '<span class="empty">여기에 놓으세요</span>'}</div>
         </section>`).join('') || '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르세요.</p>'}</div>
     </div>
-    <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="board">다음: 반 배치 →</button></div>
+    <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="schedule">다음: 전체 스케줄 →</button></div>
   </div>`;
 }
 // from/target: '' = 왼쪽 명단, 'tid:m' = 팀원 칸, 'tid:s:slotId' = 직책 칸
@@ -1574,6 +1613,94 @@ function tile(x) {
     <div class="sslot cards"><span class="slotlab">학생 ${x.students.length}명</span>${x.students.map((p, i) => personCard(p, false, x.g.id, false, i + 1)).join('') || '<span class="empty">학생을 끌어 놓으세요</span>'}</div>
     ${x.offStudents.length ? `<div class="absent">이날 불참 ${x.offStudents.length}명 · ${x.offStudents.map(p => esc(p.name)).join(', ')}</div>` : ''}
   </section>`;
+}
+/* ================= 전체 스케줄 ================= */
+// Day별로 07:00 ~ 다음날 01:00, 30분 단위 칸에 프로그램과 담당·장소를 적는다.
+const SLOTS = (() => { const out = []; for (let m = 7 * 60; m < 25 * 60; m += 30) { const h = Math.floor(m / 60) % 24, mm = m % 60; out.push(`${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`); } return out; })();
+const slotEnd = t => { const [h, m] = t.split(':').map(Number); const e = (h * 60 + m + 30) % (24 * 60); return `${String(Math.floor(e / 60)).padStart(2, '0')}:${String(e % 60).padStart(2, '0')}`; };
+function schedDays() { const ds = dayList(); return ds.length ? ds : [{ key: 'd1', label: '1일차', short: '' }]; }
+function cellOf(day, t) { const d = S.schedule[day] || {}; return d[t] || { t: '', w: '' }; }
+function renderSchedule() {
+  S.schedule = S.schedule || {};
+  const days = schedDays();
+  const filled = days.map(d => SLOTS.filter(t => cellOf(d.key, t).t).length);
+  $('#view').innerHTML = `
+  <section class="panel">
+    <div class="row"><h2>전체 스케줄</h2><span class="hint">Day별로 아침 7시부터 새벽 1시까지 30분 단위로 적어요. 위 칸은 프로그램, 아래 칸은 담당·장소예요.</span></div>
+    <div class="chips">${days.map((d, i) => `<span class="chip">Day${i + 1} ${esc(d.short)} · <b>${filled[i]}</b>칸</span>`).join('')}</div>
+    <div class="schedwrap"><table class="sched">
+      <thead><tr><th class="tcol">시간</th>${days.map((d, i) => `<th><b>Day${i + 1}</b> <span class="mute">${esc(d.short)}</span></th>`).join('')}</tr></thead>
+      <tbody>${SLOTS.map((t, ri) => `<tr class="${t.endsWith(':00') ? 'hour' : ''}${t === '00:00' ? ' midnight' : ''}"><th class="tcol">${t}<small>~${slotEnd(t)}</small>${t === '00:00' ? '<i>다음날</i>' : ''}</th>${days.map(d => { const c = cellOf(d.key, t); const prev = ri ? cellOf(d.key, SLOTS[ri - 1]) : null; const cont = c.t && prev && prev.t === c.t; return `<td class="${c.t ? 'has' : ''}${cont ? ' cont' : ''}"><input class="sp" data-sday="${d.key}" data-stime="${t}" data-sf="t" value="${esc(c.t)}" placeholder="" aria-label="${esc(d.label)} ${t} 프로그램"><input class="sw" data-sday="${d.key}" data-stime="${t}" data-sf="w" value="${esc(c.w)}" placeholder="담당·장소" aria-label="${esc(d.label)} ${t} 담당·장소"></td>`; }).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <p class="hint">같은 프로그램이 여러 칸에 이어지면 색이 이어져 보여요. 저장은 자동으로 돼요.</p>
+  </section>
+  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="teams">← 팀원 구성</button><span class="spacer"></span><button class="btn primary" type="button" data-go="games">다음: 게임 구성 →</button></div>`;
+}
+function scheduleRows() {
+  const days = schedDays();
+  const rows = [['시간', ...days.map((d, i) => `Day${i + 1} ${d.short}`.trim())]];
+  SLOTS.forEach(t => rows.push([`${t}~${slotEnd(t)}`, ...days.map(d => { const c = cellOf(d.key, t); return c.t ? c.t + (c.w ? ` [${c.w}]` : '') : (c.w ? `[${c.w}]` : ''); })]));
+  return rows;
+}
+function readSchedule(ws, st) {
+  if (!ws) return;
+  const rows = []; ws.eachRow({ includeEmpty: false }, r => rows.push(r.values));
+  const hi = rows.findIndex(r => r.some(v => cellText(v) === '시간')); if (hi < 0) return;
+  const head = rows[hi]; const tcol = head.findIndex(v => cellText(v) === '시간');
+  const dayKeys = (() => { const keep = S; S = st; const k = schedDays().map(d => d.key); S = keep; return k; })();
+  const cols = []; head.forEach((v, i) => { if (i !== tcol && cellText(v)) cols.push(i); });
+  st.schedule = {};
+  rows.slice(hi + 1).forEach(r => {
+    const t = (cellText(r[tcol]).match(/^(\d{2}:\d{2})/) || [])[1]; if (!t) return;
+    cols.forEach((ci, k) => { const v = cellText(r[ci]); if (!v || !dayKeys[k]) return; const m = v.match(/^(.*?)\s*\[(.*)\]$/); const cell = m ? { t: m[1], w: m[2] } : { t: v, w: '' }; (st.schedule[dayKeys[k]] = st.schedule[dayKeys[k]] || {})[t] = cell; });
+  });
+}
+/* ================= 게임 구성 ================= */
+// 게임마다 이름·날짜·시간·장소·진행 담당 선생님·준비물·진행 방식·팀 구성을 적는다.
+function gameWhen(g) { const ds = schedDays(); const i = ds.findIndex(d => d.key === g.day); return [i >= 0 ? `Day${i + 1}` : '', g.start ? `${g.start}${g.end ? '~' + g.end : ''}` : ''].filter(Boolean).join(' '); }
+function sortedGames() { const ds = schedDays().map(d => d.key); const ord = t => { if (!t) return 9999; const [h, m] = t.split(':').map(Number); return (h < 7 ? h + 24 : h) * 60 + m; }; return S.games.map((g, i) => [g, i]).sort((a, b) => ((ds.indexOf(a[0].day) + 1 || 99) - (ds.indexOf(b[0].day) + 1 || 99)) || ord(a[0].start) - ord(b[0].start) || a[1] - b[1]).map(x => x[0]); }
+function renderGames() {
+  S.games = S.games || [];
+  const days = schedDays(); const T = sortedTeachers();
+  const opt = (list, v, empty) => `<option value="">${empty}</option>` + list.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  const timeOpts = SLOTS.map(t => [t, t]).concat([['01:00', '01:00']]);
+  const card = (g, n) => `<section class="gamecard">
+    <div class="gamehead"><span class="gno">${n}</span><input class="inp gname" id="gm-${g.id}" data-gm="${g.id}" data-gf="name" value="${esc(g.name)}" placeholder="게임 이름" aria-label="게임 이름"><button class="x" type="button" data-gdel="${g.id}" aria-label="게임 지우기" title="게임 지우기">×</button></div>
+    <div class="gamegrid">
+      <label class="fld"><span>날짜</span><select class="inp" data-gm="${g.id}" data-gf="day">${opt(days.map((d, i) => [d.key, `Day${i + 1} ${d.short}`.trim()]), g.day, '정하지 않음')}</select></label>
+      <label class="fld"><span>시작</span><select class="inp" data-gm="${g.id}" data-gf="start">${opt(timeOpts, g.start, '-')}</select></label>
+      <label class="fld"><span>끝</span><select class="inp" data-gm="${g.id}" data-gf="end">${opt(timeOpts, g.end, '-')}</select></label>
+      <label class="fld"><span>장소</span><input class="inp" data-gm="${g.id}" data-gf="place" value="${esc(g.place)}" placeholder="예: 대강당"></label>
+    </div>
+    <div class="fld"><span class="flab">진행 담당 선생님</span><div class="chips">${g.leaders.map(id => `<span class="chip ok">${esc(tName(id))}<button class="x sm" type="button" data-gunlead="${g.id}:${id}" aria-label="${esc(tName(id))} 빼기">×</button></span>`).join('')}<select class="inp sm" data-glead="${g.id}" aria-label="진행 담당 선생님 추가"><option value="">+ 선생님 추가</option>${T.filter(t => !g.leaders.includes(t.id)).map(t => `<option value="${t.id}">${esc(t.name)} · ${esc(t.role)}</option>`).join('')}</select></div></div>
+    <div class="gamegrid two">
+      <label class="fld"><span>준비물</span><textarea class="inp" rows="2" data-gm="${g.id}" data-gf="items" placeholder="예: 풍선 50개, 호루라기">${esc(g.items)}</textarea></label>
+      <label class="fld"><span>팀 구성</span><textarea class="inp" rows="2" data-gm="${g.id}" data-gf="teams" placeholder="예: 청팀 1부 전체 / 백팀 2부 전체">${esc(g.teams)}</textarea></label>
+    </div>
+    <label class="fld"><span>진행 방식·규칙</span><textarea class="inp" rows="3" data-gm="${g.id}" data-gf="rules" placeholder="진행 순서, 점수 규칙 등">${esc(g.rules)}</textarea></label>
+  </section>`;
+  const list = sortedGames();
+  $('#view').innerHTML = `
+  <div class="stack" style="gap:12px">
+    <section class="panel">
+      <div class="row"><h2>게임 구성</h2><span class="hint">게임마다 날짜·시간·장소·진행 담당·준비물·팀 구성을 적어요. 날짜와 시작 시간 순서로 정렬돼요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="gAdd">+ 게임 추가</button></div>
+      ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>게임</th><th>언제</th><th>장소</th><th>진행 담당</th></tr></thead><tbody>${list.map((g, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(g.name || '(이름 없음)')}</b></td><td class="num">${esc(gameWhen(g)) || '<span class="mute">–</span>'}</td><td>${esc(g.place) || '<span class="mute">–</span>'}</td><td>${g.leaders.map(id => esc(tName(id))).join(', ') || '<span class="flag soft">미정</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">아직 게임이 없어요. <b>+ 게임 추가</b>를 누르세요.</p>'}
+    </section>
+    <div class="gamecards">${list.map((g, i) => card(g, i + 1)).join('')}</div>
+    <div class="row"><button class="btn" type="button" data-go="schedule">← 전체 스케줄</button><span class="spacer"></span><button class="btn primary" type="button" data-go="board">다음: 반 배치 →</button></div>
+  </div>`;
+}
+function gameRows() {
+  return [['순서', '게임', '날짜', '시작', '끝', '장소', '진행 담당', '준비물', '팀 구성', '진행 방식·규칙'], ...sortedGames().map((g, i) => { const ds = schedDays(); const di = ds.findIndex(d => d.key === g.day); return [i + 1, g.name, di >= 0 ? `Day${di + 1} ${ds[di].short}`.trim() : '', g.start || '', g.end || '', g.place || '', g.leaders.map(tName).join(', '), g.items || '', g.teams || '', g.rules || '']; })];
+}
+function readGames(ws, st) {
+  const rows = readSheet(ws, /^게임$/); if (!rows.length) return;
+  const keep = S; S = st; const ds = schedDays(); S = keep;
+  st.games = rows.filter(o => cellText(pickCol(o, '게임'))).map(o => {
+    const dayTxt = cellText(pickCol(o, '날짜')); const m = dayTxt.match(/Day\s*(\d+)/i);
+    return { id: nid('gm'), name: cellText(pickCol(o, '게임')), day: m && ds[+m[1] - 1] ? ds[+m[1] - 1].key : '', start: cellText(pickCol(o, '시작')), end: cellText(pickCol(o, '끝')), place: cellText(pickCol(o, '장소')),
+      leaders: splitNames(cellText(pickCol(o, '진행담당'))).map(n => (st.teachers.find(t => t.name === n) || {}).id).filter(Boolean), items: cellText(pickCol(o, '준비물')), teams: cellText(pickCol(o, '팀구성')), rules: cellText(pickCol(o, '진행방식·규칙', '진행방식')) };
+  });
 }
 /* ================= 버스 배정 · 숙소 배정 ================= */
 const ALLOC = {
@@ -1799,6 +1926,7 @@ function init() {
       else if (a === 'attReset') { S.att = JSON.parse(JSON.stringify(S.attX || {})); save(); render(); toast('참석을 엑셀 값으로 되돌렸어요.'); }
       else if (a === 'aAdd') { const k = S.step; const A = S.alloc[k]; const gg = act.dataset.g || ''; const n = A.groups.filter(g => k === 'bus' || g.gender === gg).length + 1; const g = { id: nid(k === 'bus' ? 'b' : 'r'), name: k === 'bus' ? `${A.groups.length + 1}호차` : `${gg}자 ${n}호`, cap: '', gender: k === 'room' ? gg : '' }; A.groups.push(g); save(); render(); const el = $('#an-' + g.id); if (el) { el.focus(); el.select(); } }
       else if (a === 'aFill') allocFill(S.step);
+      else if (a === 'gAdd') { const g = { id: nid('gm'), name: '', day: '', start: '', end: '', place: '', leaders: [], items: '', teams: '', rules: '' }; S.games.push(g); save(); render(); const el = $('#gm-' + g.id); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }
       else if (a === 'shareLoad') { if (shareHead) loadShared(shareHead).then(() => toast('공유본을 불러왔어요.'), () => toast('공유본을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
       else if (a === 'shareKeep') { $('#shareBar').hidden = true; }
       else if (a === 'shareForce') { $('#shareBar').hidden = true; doShareSave(true); }
@@ -1817,6 +1945,8 @@ function init() {
       return;
     }
     const ad = t.closest('[data-adel]'); if (ad) { const A = S.alloc[S.step]; const g = A.groups.find(x => x.id === ad.dataset.adel); A.groups = A.groups.filter(x => x.id !== ad.dataset.adel); for (const k in A.at) if (A.at[k] === ad.dataset.adel) delete A.at[k]; save(); render(); toast(`${g ? g.name : ''}을(를) 지웠어요. 타고 있던 사람은 왼쪽 목록으로 돌아갔어요.`); return; }
+    const gdl = t.closest('[data-gdel]'); if (gdl) { S.games = S.games.filter(g => g.id !== gdl.dataset.gdel); save(); render(); toast('게임을 지웠어요.'); return; }
+    const gul = t.closest('[data-gunlead]'); if (gul) { const [gid, tid] = gul.dataset.gunlead.split(':'); const g = S.games.find(x => x.id === gid); if (g) { g.leaders = g.leaders.filter(x => x !== tid); save(); render(); } return; }
     const dch = t.closest('[data-delchg]'); if (dch) { const v = curVer(); v.changes = v.changes.filter(c => c.id !== dch.dataset.delchg); save(); render(); return; }
     const dtf = t.closest('[data-deltf]'); if (dtf) { S.info.tfList = S.info.tfList.filter(r => r.id !== dtf.dataset.deltf); save(); render(); return; }
     const ads = t.closest('[data-addslot]'); if (ads) { const tm = S.info.teams.find(x => x.id === ads.dataset.addslot); if (tm) { const x = { id: nid('s'), title: '', who: '', note: '' }; tm.slots.push(x); save(); render(); const el = $('#pt-' + x.id); if (el) el.focus(); } return; }
@@ -1849,6 +1979,8 @@ function init() {
     if (t.dataset.tft) { const r = S.info.tfList.find(x => x.id === t.dataset.tft); if (r) { r.title = t.value; save(); } return; }
     if (t.dataset.tfw) { const r = S.info.tfList.find(x => x.id === t.dataset.tfw); if (r) { r.who = whoOf(t.value); save(); } return; }
     if (t.dataset.slottitle) { const [tid, sid] = t.dataset.slottitle.split(':'); const tm = S.info.teams.find(x => x.id === tid); const x = tm && tm.slots.find(y => y.id === sid); if (x) { x.title = t.value; save(); } return; }
+    if (t.dataset.gm && t.dataset.gf && t.tagName !== 'SELECT') { const g = S.games.find(x => x.id === t.dataset.gm); if (g) { g[t.dataset.gf] = t.value; save(); } return; }
+    if (t.dataset.sday) { const d = S.schedule[t.dataset.sday] = S.schedule[t.dataset.sday] || {}; const c = d[t.dataset.stime] = Object.assign({ t: '', w: '' }, d[t.dataset.stime]); c[t.dataset.sf] = t.value; if (!c.t && !c.w) delete d[t.dataset.stime]; t.closest('td').classList.toggle('has', !!c.t); save(); return; }
     if (t.dataset.ano) { const g = S.alloc[S.step].groups.find(x => x.id === t.dataset.ano); if (g) { g.no = t.value; save(); } return; }
     if (t.dataset.aname) { const g = S.alloc[S.step].groups.find(x => x.id === t.dataset.aname); if (g) { g.name = t.value; save(); } return; }
     if (t.dataset.teamname) { const tm = S.info.teams.find(x => x.id === t.dataset.teamname); if (tm) { tm.name = t.value; save(); } return; }
@@ -1863,6 +1995,9 @@ function init() {
       save(); render(); toast(`${t.dataset.abulk} ${moved}명을 ${g.name}에 넣었어요.${skipped ? ` 성별이 다른 ${skipped}명은 남겨 뒀어요.` : ''}`); return;
     }
     if (t.dataset.acap !== undefined) { const g = S.alloc[S.step].groups.find(x => x.id === t.dataset.acap); if (g) { g.cap = t.value; save(); render(); } return; }
+    if (t.dataset.gm && t.dataset.gf && t.tagName === 'SELECT') { const g = S.games.find(x => x.id === t.dataset.gm); if (g) { g[t.dataset.gf] = t.value; save(); render(); } return; }
+    if (t.dataset.glead !== undefined) { const g = S.games.find(x => x.id === t.dataset.glead); if (g && t.value && !g.leaders.includes(t.value)) { g.leaders.push(t.value); save(); render(); } return; }
+    if (t.dataset.gm && t.dataset.gf === 'name') { render(); return; }
     if (t.dataset.chg) {
       const f = t.dataset.chg;
       if (f === 'to') setChange(t.dataset.day, t.dataset.group, t.dataset.from, t.value, t.dataset.cid);
