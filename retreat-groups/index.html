@@ -290,6 +290,15 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .cardchg { margin: 0 12px; padding: 6px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
 .cardchg .pending { color: var(--bad); }
 .pc .tg.pt { background: var(--warn-soft); color: var(--warn); font-family: var(--f-num); }
+/* 버스·숙소 */
+.tile.card.bus > header { background: var(--accent-soft); box-shadow: inset 0 4px 0 var(--accent); }
+.capin { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-left: auto; }
+.capin .inp { width: 64px; }
+.slotlab.sub { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line); color: var(--ink); font-weight: 600; }
+.slotlab.sub:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.trayclass { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.trayclass select { max-width: 130px; }
+.steps .tab { flex: 1 0 auto; }
 /* 반 카드 */
 .tiles.cardgrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .tile.card > header { padding: 12px 14px 10px; gap: 6px; border-radius: 12px 12px 0 0; }
@@ -435,7 +444,8 @@ function migrateOrg(info, teachers) {
   });
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['board', '반 배치']];
+const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['bus', '버스 배정'], ['board', '반 배치'], ['room', '숙소 배정']];
+const DRAG_STEPS = new Set(['teams', 'bus', 'board', 'room']);
 
 /* ================= state ================= */
 // 기본 조직도 (TF·팀). 명단을 올리면 같은 이름의 선생님과 자동으로 이어진다.
@@ -472,13 +482,18 @@ function applyDefaultOrg() { const o = parseOrg(DEFAULT_ORG); S.info.tfList = o.
 // 수련회 기본 일정: 2027년 1월 29일(금) ~ 31일(일)
 const RETREAT_START = '2027-01-29', RETREAT_END = '2027-01-31';
 const blank = () => ({ v: 2, sample: false, meta: { title: '', start: RETREAT_START, end: RETREAT_END }, classes: [], teachers: [], students: [],
-  info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, step: 'roster', day: null });
+  info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, step: 'roster', day: null });
 let S = blank();
 let saveT;
 // 반 배치는 수련회 전체를 하나의 구성('base')으로 짜고, 날짜별로는 선생님 변경만 기록한다.
 const BASE = 'base';
 const BASE_DAY = { key: BASE, label: '반배치', short: '' };
+function ensureAlloc(st) {
+  st.alloc = st.alloc || {};
+  ['bus', 'room'].forEach(k => { const a = st.alloc[k] = st.alloc[k] || {}; a.groups = a.groups || []; a.at = a.at || {}; });
+}
 function ensureVersions(st) {
+  ensureAlloc(st);
   if (!Array.isArray(st.versions) || !st.versions.length) st.versions = [{ id: 'v1', name: 'Ver.1', plans: st.plans || {} }];
   st.versions.forEach(v => {
     v.plans = v.plans || {};
@@ -863,6 +878,7 @@ async function importFile(file) {
       });
     }
   }
+  ensureAlloc(st); readAlloc(find(/^버스\s*배정$/), st, 'bus'); readAlloc(find(/^숙소\s*배정$/), st, 'room');
   ensureGenders(st);
   return { st, issues, hasOrg: hadOrg || st.info.tfList.length > 0 || st.info.teams.length > 0 };
 }
@@ -907,6 +923,13 @@ async function buildData() {
     cols.forEach(x => { [...x.teachers.map(p => ['교사', p]), ...x.students.map(p => ['학생', p])].forEach(([k, p]) => all.addRow([v.name, '전체', `${d.label} ${d.short}`.trim(), x.g.name, k, p.name, p.gender, k === '교사' ? p.role : '', clsName(p.cls)])); });
   }); });
   S.plans = keepPlans;
+  [['bus', '버스'], ['room', '숙소']].forEach(([k, l]) => {
+    const R = allocSheetRows(k);
+    const ls = wb.addWorksheet(`${l} 배정`); ls.columns = R.list[0].map(h => ({ header: h, width: h === '이름' || h === '버스' || h === '방' ? 14 : 9 })); const h0 = ls.getRow(1); h0.font = { bold: true, color: { argb: 'FFFFFFFF' } }; h0.fill = HEAD_FILL; ls.views = [{ state: 'frozen', ySplit: 1 }];
+    R.list.slice(1).forEach(r => ls.addRow(r));
+    const gs = wb.addWorksheet(`${l} 배정표`); gs.columns = R.grid[0].map(h => ({ header: h, width: 18 })); const h1 = gs.getRow(1); h1.font = { bold: true, color: { argb: 'FFFFFFFF' } }; h1.fill = HEAD_FILL; gs.views = [{ state: 'frozen', ySplit: 2 }];
+    R.grid.slice(1).forEach(r => gs.addRow(r)); gs.getRow(2).font = { bold: true };
+  });
   const ch = wb.addWorksheet('선생님 변경'); styleSheet(ch, [['버전', 8], ['날짜', 12], ['일차', 16], ['반', 18], ['원래 선생님', 14], ['바뀐 선생님', 14], ['메모', 18]]);
   changeRows().forEach(r => ch.addRow(r));
   return wb.xlsx.writeBuffer();
@@ -960,6 +983,7 @@ function sheetData() {
   }); });
   S.plans = keep;
   out['반배치(전체)'] = all;
+  [['bus', '버스'], ['room', '숙소']].forEach(([k, l]) => { const R = allocSheetRows(k); out[`${l} 배정`] = R.list; out[`${l} 배정표`] = R.grid; });
   out['선생님 변경'] = [['버전', '날짜', '일차', '반', '원래 선생님', '바뀐 선생님', '메모'], ...changeRows()];
   return out;
 }
@@ -1124,10 +1148,11 @@ function render() {
   const ds = dates();
   setSub();
   $('#sampleBar').hidden = !S.sample;
-  const meta = { roster: S.teachers.length + S.students.length ? `${S.teachers.length + S.students.length}명` : '', board: S.versions.length > 1 ? `버전 ${S.versions.length}개` : '' };
+  const meta = { bus: S.alloc && S.alloc.bus.groups.length ? `${S.alloc.bus.groups.length}대` : '', room: S.alloc && S.alloc.room.groups.length ? `${S.alloc.room.groups.length}개` : '', roster: S.teachers.length + S.students.length ? `${S.teachers.length + S.students.length}명` : '', board: S.versions.length > 1 ? `버전 ${S.versions.length}개` : '' };
   $('#steps').innerHTML = STEPS.map(([k, l], i) => `<button class="tab${S.step === k ? ' on' : ''}" type="button" data-step="${k}" aria-current="${S.step === k ? 'page' : 'false'}"><span class="n">${i + 1}</span>${l}${meta[k] ? `<span class="meta">${meta[k]}</span>` : ''}</button>`).join('');
-  document.body.classList.toggle('picking', !!sel && (S.step === 'board' || S.step === 'teams'));
-  ({ roster: renderRoster, info: renderInfo, attendance: renderAtt, teams: renderTeams, board: renderBoard })[S.step]();
+  document.body.classList.toggle('picking', !!sel && DRAG_STEPS.has(S.step));
+  ({ roster: renderRoster, info: renderInfo, attendance: renderAtt, teams: renderTeams, bus: () => renderAlloc('bus'), board: renderBoard, room: () => renderAlloc('room') })[S.step]();
+  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="bus">← 버스 배정</button><span class="spacer"></span><button class="btn primary" type="button" data-go="room">다음: 숙소 배정 →</button></div>`);
 }
 function go(step) { S.step = step; sel = null; $('#selbar').hidden = true; save(); render(); try { if (location.hash !== '#' + step) history.replaceState(null, '', '#' + step); } catch (e) {} window.scrollTo({ top: 0 }); }
 
@@ -1191,6 +1216,7 @@ function applyImport(res) {
     const keep = JSON.parse(JSON.stringify({ tfList: old.info.tfList, teams: old.info.teams }));
     relinkOrg(keep, old.teachers, res.st.teachers); res.st.info.tfList = keep.tfList; res.st.info.teams = keep.teams;
   }
+  ensureAlloc(res.st); carryAlloc(old, res.st);
   S = res.st; ensureVersions(S); S.step = step; S.day = null; lastIssues = res.issues; save(); render();
   toast(`교사 ${S.teachers.length}명, 학생 ${S.students.length}명을 불러왔어요.`);
 }
@@ -1292,7 +1318,7 @@ function renderTeams() {
           <div class="sslot" data-drop="${tm.id}:m"><span class="slotlab">팀원</span>${tm.members.map(tStone).join('') || '<span class="empty">여기에 놓으세요</span>'}</div>
         </section>`).join('') || '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르세요.</p>'}</div>
     </div>
-    <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="board">다음: 반 배치 →</button></div>
+    <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="bus">다음: 버스 배정 →</button></div>
   </div>`;
 }
 // from/target: '' = 왼쪽 명단, 'tid:m' = 팀원 칸, 'tid:s:slotId' = 직책 칸
@@ -1307,7 +1333,7 @@ function teamMove(pid, target, from) {
   }
   sel = null; selFrom = ''; $('#selbar').hidden = true; save(); render();
 }
-const dropTo = (pid, target, from) => S.step === 'teams' ? teamMove(pid, target, from || '') : moveTo(pid, target);
+const dropTo = (pid, target, from) => S.step === 'teams' ? teamMove(pid, target, from || '') : (S.step === 'bus' || S.step === 'room') ? allocMove(S.step, pid, target) : moveTo(pid, target);
 
 /* ================= step 3 ================= */
 let attFilter = '', attTab = 'class';
@@ -1470,8 +1496,145 @@ function tile(x) {
     ${x.offStudents.length ? `<div class="absent">이날 불참 ${x.offStudents.length}명 · ${x.offStudents.map(p => esc(p.name)).join(', ')}</div>` : ''}
   </section>`;
 }
+/* ================= 버스 배정 · 숙소 배정 ================= */
+const ALLOC = {
+  bus: { title: '버스 배정', unit: '대', item: '버스', hint: '버스마다 몇 호차인지와 정원을 적고, 선생님과 학생을 끌어 태우세요. 성별 제한은 없어요.', prev: ['teams', '팀원 구성'], next: ['board', '반 배치'] },
+  room: { title: '숙소 배정', unit: '개 방', item: '방', hint: '방 이름(호수)과 정원을 적고, 같은 성별끼리 끌어 넣으세요. 남자 방에는 남자만, 여자 방에는 여자만 들어가요.', prev: ['board', '반 배치'], next: null }
+};
+function allocPeople() {
+  return { teachers: sortedTeachers().filter(t => attendsAny(t.id)), students: sortedStudents().filter(p => attendsAny(p.id)) };
+}
+function allocLayout(kind) {
+  const A = S.alloc[kind]; const ids = new Set(A.groups.map(g => g.id));
+  const groups = A.groups.map(g => ({ g, teachers: [], students: [] })); const by = new Map(groups.map(x => [x.g.id, x]));
+  const tray = { teachers: [], students: [] }; const P = allocPeople();
+  P.teachers.forEach(t => { const g = A.at[t.id]; (g && ids.has(g) ? by.get(g).teachers : tray.teachers).push(t); });
+  P.students.forEach(t => { const g = A.at[t.id]; (g && ids.has(g) ? by.get(g).students : tray.students).push(t); });
+  return { groups, tray };
+}
+function allocMove(kind, pid, gid) {
+  const A = S.alloc[kind];
+  if (gid && kind === 'room') {
+    const g = A.groups.find(x => x.id === gid); const p = S.students.find(x => x.id === pid) || S.teachers.find(x => x.id === pid);
+    if (g && p && g.gender && p.gender && g.gender !== p.gender) { toast(`${p.name}은(는) ${p.gender}자라 ${g.name}(${g.gender}자 방)에 넣을 수 없어요.`); sel = null; $('#selbar').hidden = true; render(); return; }
+  }
+  if (gid) A.at[pid] = gid; else delete A.at[pid];
+  sel = null; $('#selbar').hidden = true; save(); render();
+}
+function homeClassOf(p) {
+  // 숙소는 반 배치(기본 구성) 기준, 버스는 원래 학년반 기준으로 묶는다
+  if (S.step === 'room') { const pl = plan(BASE); const g = p.id in pl.at ? pl.at[p.id] : p.cls; const gr = pl.groups.find(x => x.id === g); return gr ? gr.name : ''; }
+  return clsName(p.cls);
+}
+function allocFill(kind) {
+  const A = S.alloc[kind]; if (!A.groups.length) { toast(`먼저 ${ALLOC[kind].item}을(를) 추가해 주세요.`); return; }
+  const P = allocPeople(); const free = p => !A.at[p.id] || !A.groups.some(g => g.id === A.at[p.id]);
+  const units = new Map(); // 반 이름 → 사람들 (선생님 먼저)
+  const keyOf = p => homeClassOf(p) || '(반 없음)';
+  P.teachers.filter(t => free(t) && CLASS_ROLES.has(t.role)).forEach(t => { const k = keyOf(t); if (!units.has(k)) units.set(k, []); units.get(k).push(t); });
+  P.students.filter(free).forEach(p => { const k = keyOf(p); if (!units.has(k)) units.set(k, []); units.get(k).push(p); });
+  const count = g => Object.values(A.at).filter(x => x === g.id).length;
+  const capOf = g => { const c = parseInt(g.cap, 10); return c > 0 ? c : Infinity; };
+  let placed = 0;
+  if (kind === 'bus') {
+    const total = [...units.values()].reduce((a, u) => a + u.length, 0) + A.groups.reduce((a, g) => a + count(g), 0);
+    const soft = Math.ceil(total / A.groups.length);
+    let i = 0;
+    [...units.entries()].sort((a, b) => ko(a[0], b[0])).forEach(([, list]) => {
+      while (i < A.groups.length - 1) { const g = A.groups[i]; const lim = Math.min(capOf(g), capOf(g) === Infinity ? soft : capOf(g)); if (count(g) === 0 || count(g) + list.length <= lim) break; i++; }
+      list.forEach(p => { let g = A.groups[i]; while (count(g) >= capOf(g) && i < A.groups.length - 1) g = A.groups[++i]; if (count(g) < capOf(g)) { A.at[p.id] = g.id; placed++; } });
+    });
+  } else {
+    ['남', '여'].forEach(sex => {
+      const rooms = A.groups.filter(g => g.gender === sex); let i = 0;
+      [...units.entries()].sort((a, b) => ko(a[0], b[0])).forEach(([, list]) => {
+        list.filter(p => p.gender === sex).forEach(p => { while (i < rooms.length && count(rooms[i]) >= capOf(rooms[i])) i++; if (i < rooms.length) { A.at[p.id] = rooms[i].id; placed++; } });
+      });
+    });
+  }
+  save(); render();
+  const left = allocLayout(kind).tray; const n = left.teachers.length + left.students.length;
+  toast(`${placed}명을 ${kind === 'bus' ? '반별로 버스에' : '반별로 같은 성별 방에'} 채웠어요.${n ? ` 아직 ${n}명이 남았어요${kind === 'room' ? '(방이 모자라거나 성별이 비어 있는 사람)' : ''}.` : ''}`);
+}
+let allocClear = false;
+function renderAlloc(kind) {
+  const C = ALLOC[kind]; const A = S.alloc[kind]; const L = allocLayout(kind);
+  const P = allocPeople(); const total = P.teachers.length + P.students.length;
+  const left = L.tray.teachers.length + L.tray.students.length;
+  const capOf = g => { const c = parseInt(g.cap, 10); return c > 0 ? c : 0; };
+  const byClass = new Map(); L.tray.students.forEach(p => { const k = homeClassOf(p) || '반 없음'; if (!byClass.has(k)) byClass.set(k, []); byClass.get(k).push(p); });
+  const opts = A.groups.map(g => `<option value="${g.id}">${esc(g.name)}${g.gender ? ` (${g.gender})` : ''}</option>`).join('');
+  const card = x => {
+    const n = x.teachers.length + x.students.length, cap = capOf(x.g), over = cap && n > cap;
+    const m = [...x.teachers, ...x.students].filter(p => p.gender === '남').length, f = n - m;
+    return `<section class="tile card ${kind === 'room' ? gCode(x.g.gender) : 'bus'}${over ? ' noteacher' : ''}" data-drop="${x.g.id}" ${kind === 'room' ? `data-g="${esc(x.g.gender || '')}"` : ''}>
+      <header>
+        <div class="tname"><input id="an-${x.g.id}" data-aname="${x.g.id}" value="${esc(x.g.name)}" aria-label="${C.item} 이름"><button class="x" type="button" data-adel="${x.g.id}" aria-label="${C.item} 지우기" title="${C.item} 지우기">×</button></div>
+        <div class="cardmeta">${kind === 'room' && x.g.gender ? `<span class="badge ${gCode(x.g.gender)}">${x.g.gender}자 방</span>` : ''}<span class="big"><b>${n}</b>${cap ? ` / ${cap}` : ''}명</span><span class="mute">선생님 ${x.teachers.length} · 학생 ${x.students.length}${kind === 'bus' && n ? ` · 남 ${m} 여 ${f}` : ''}</span>${over ? '<span class="flag">정원 초과</span>' : ''}
+          <label class="capin">정원 <input class="inp sm num" type="number" min="0" id="ac-${x.g.id}" data-acap="${x.g.id}" value="${esc(x.g.cap || '')}" placeholder="-"></label></div>
+      </header>
+      <div class="tslot cards"><span class="slotlab">${kind === 'bus' ? '인솔 · 탑승 선생님' : '선생님'}</span>${x.teachers.map(t => personCard(t, true, '_', false)).join('') || '<span class="empty">선생님을 끌어 놓으세요</span>'}</div>
+      <div class="sslot cards"><span class="slotlab">학생 ${x.students.length}명</span>${(() => { if (!x.students.length) return '<span class="empty">학생을 끌어 놓으세요</span>'; const grp = new Map(); x.students.forEach(p => { const k = homeClassOf(p) || '반 없음'; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p); }); let n = 0; return [...grp.entries()].sort((a2, b2) => ko(a2[0], b2[0])).map(([k, list]) => `<span class="slotlab sub">${esc(k)} · ${list.length}명</span>${list.map(p => personCard(p, false, '', false, ++n)).join('')}`).join(''); })()}</div>
+    </section>`;
+  };
+  $('#view').innerHTML = `
+  <div class="stack" style="gap:12px">
+    <div class="boardbar">
+      <div class="kpis"><div><b>${A.groups.length}</b><span>${C.unit}</span></div><div><b>${total - left}</b><span>/ ${total}명 배정</span></div>${left ? `<div class="bad"><b>${left}</b><span>명 남음</span></div>` : ''}</div>
+      <span class="spacer"></span>
+      ${kind === 'bus' ? '<button class="btn small" type="button" data-act="aAdd">+ 버스 추가</button>' : '<button class="btn small" type="button" data-act="aAdd" data-g="남">+ 남자 방</button><button class="btn small" type="button" data-act="aAdd" data-g="여">+ 여자 방</button>'}
+      <button class="btn small" type="button" data-act="aFill">반별로 자동 채우기</button>
+      ${allocClear ? '<span class="hint">배정을 모두 비울까요?</span><button class="btn small danger" type="button" data-act="aClearYes">비우기</button><button class="btn small ghost" type="button" data-act="aClearNo">취소</button>' : `<button class="btn small ghost danger" type="button" data-act="aClear"${Object.keys(A.at).length ? '' : ' disabled'}>모두 비우기</button>`}
+    </div>
+    <div class="legend"><span>${C.hint} 왼쪽 목록의 반 이름 옆에서 ${C.item}을(를) 고르면 그 반 전체를 한 번에 넣을 수 있어요. <b>반별로 자동 채우기</b>는 ${kind === 'bus' ? '원래 학년반을 묶어 정원(없으면 고르게)만큼 차례로 채워요' : '반 배치 결과대로 같은 성별 방에 정원만큼 차례로 채워요'}.</span></div>
+    <div class="board">
+      <aside class="tray" data-drop="">
+        <header><h3>아직 안 정해진 사람</h3><span class="hint">${left}명</span></header>
+        <div class="body">
+          ${L.tray.teachers.length ? `<div class="lab">선생님 · ${L.tray.teachers.length}명</div><div class="stones">${L.tray.teachers.map(t => stone(t, true, '', false)).join('')}</div>` : ''}
+          ${[...byClass.entries()].sort((a, b) => ko(a[0], b[0])).map(([k, list]) => `<div class="lab trayclass"><span>${esc(k)} · ${list.length}명</span>${A.groups.length ? `<select class="inp sm" data-abulk="${esc(k)}" aria-label="${esc(k)} 전체 넣기"><option value="">반 전체 →</option>${opts}</select>` : ''}</div><div class="stones">${list.map(p => stone(p, false, '', false)).join('')}</div>`).join('')}
+          ${!left ? '<span class="empty">모두 정해졌어요</span>' : ''}
+        </div>
+      </aside>
+      <div class="tiles cardgrid">${L.groups.map(card).join('') || `<p class="hint">아직 ${C.item}이(가) 없어요. 위의 <b>${kind === 'bus' ? '+ 버스 추가' : '+ 남자 방 / + 여자 방'}</b>을 누르세요.</p>`}</div>
+    </div>
+    <div class="row"><button class="btn" type="button" data-go="${C.prev[0]}">← ${C.prev[1]}</button><span class="spacer"></span>${C.next ? `<button class="btn primary" type="button" data-go="${C.next[0]}">다음: ${C.next[1]} →</button>` : ''}</div>
+  </div>`;
+}
+function allocSheetRows(kind) {
+  const A = S.alloc[kind]; const L = allocLayout(kind);
+  const list = [kind === 'bus' ? ['버스', '정원', '구분', '이름', '성별', '역할', '학년반'] : ['방', '방 구분', '정원', '구분', '이름', '성별', '역할', '학년반']];
+  L.groups.forEach(x => [...x.teachers.map(p => ['교사', p]), ...x.students.map(p => ['학생', p])].forEach(([k, p]) => list.push(kind === 'bus' ? [x.g.name, x.g.cap || '', k, p.name, p.gender, k === '교사' ? p.role : '', clsName(p.cls)] : [x.g.name, x.g.gender || '', x.g.cap || '', k, p.name, p.gender, k === '교사' ? p.role : '', clsName(p.cls)])));
+  A.groups.filter(g => !L.groups.find(x => x.g.id === g.id && (x.teachers.length || x.students.length))).forEach(g => list.push(kind === 'bus' ? [g.name, g.cap || '', '', '', '', '', ''] : [g.name, g.gender || '', g.cap || '', '', '', '', '', '']));
+  const cols = L.groups.slice(); if (L.tray.teachers.length || L.tray.students.length) cols.push({ g: { name: '미배정' }, teachers: L.tray.teachers, students: L.tray.students });
+  const grid = [cols.map(x => x.g.name + (x.g.gender ? ` (${x.g.gender})` : '')), cols.map(x => x.teachers.map(p => p.name).join(', ') || '-')];
+  const max = Math.max(0, ...cols.map(x => x.students.length));
+  for (let i = 0; i < max; i++) grid.push(cols.map(x => x.students[i] ? `${x.students[i].name} (${clsName(x.students[i].cls)})` : ''));
+  grid.push(cols.map(() => ''), cols.map(x => `${x.teachers.length + x.students.length}명`));
+  return { list, grid };
+}
+function readAlloc(ws, st, kind) {
+  const rows = readSheet(ws, kind === 'bus' ? /^버스$/ : /^방$/); if (!rows.length) return;
+  const A = st.alloc[kind]; const by = new Map();
+  rows.forEach(o => {
+    const gname = cellText(pickCol(o, kind === 'bus' ? '버스' : '방')); if (!gname) return;
+    let g = A.groups.find(x => x.name === gname);
+    if (!g) { g = { id: nid(kind === 'bus' ? 'b' : 'r'), name: gname, cap: cellText(pickCol(o, '정원')), gender: kind === 'room' ? normGender(cellText(pickCol(o, '방구분'))) : '' }; A.groups.push(g); }
+    const kindP = cellText(pickCol(o, '구분')), name = cellText(pickCol(o, '이름')); if (!name) return;
+    const p = (kindP === '교사' ? st.teachers : st.students).find(x => x.name === name); if (p) A.at[p.id] = g.id;
+  });
+}
+function carryAlloc(oldS, newS) {
+  ['bus', 'room'].forEach(k => {
+    if (newS.alloc[k].groups.length || !oldS.alloc || !oldS.alloc[k] || !oldS.alloc[k].groups.length) return;
+    const O = oldS.alloc[k]; newS.alloc[k].groups = JSON.parse(JSON.stringify(O.groups));
+    const find = id => { const t = oldS.teachers.find(x => x.id === id); if (t) return newS.teachers.find(x => x.name === t.name); const s2 = oldS.students.find(x => x.id === id); return s2 ? newS.students.find(x => x.name === s2.name) : null; };
+    Object.entries(O.at).forEach(([pid, gid]) => { const p = find(pid); if (p) newS.alloc[k].at[p.id] = gid; });
+  });
+}
 function markNoDrop(pid) {
-  const st = pid && S.students.find(x => x.id === pid);
+  if (S.step === 'bus') return;
+  const st = pid && (S.students.find(x => x.id === pid) || (S.step === 'room' ? S.teachers.find(x => x.id === pid) : null));
   document.querySelectorAll('.tile[data-g]').forEach(t => t.classList.toggle('nodrop', !!(st && st.gender && t.dataset.g && t.dataset.g !== st.gender)));
 }
 function moveTo(pid, gid) {
@@ -1552,6 +1715,11 @@ function init() {
       else if (a === 'orgApply') { const txt = ($('#orgPaste') || {}).value || ''; const o = parseOrg(txt); if (!o.tf.length && !o.teams.length) { toast('조직도를 읽지 못했어요. <TF팀>, "1. 팀이름", "직책 : 이름" 모양인지 확인해 주세요.'); return; } S.info.tfList = o.tf; S.info.teams = o.teams; save(); render(); const miss = [...o.tf.map(r => r.who), ...o.teams.flatMap(t => [...t.slots.map(x => x.who), ...t.members])].filter(w => w && w.startsWith('n:')).length; toast(`TF ${o.tf.length}명, 팀 ${o.teams.length}개를 넣었어요.${miss ? ` 명단에 없는 이름 ${miss}건은 노랑으로 표시돼요.` : ''}`); }
       else if (a === 'addTeam') { const tm = { id: nid('g'), name: `새 팀 ${S.info.teams.length + 1}`, slots: [{ id: nid('s'), title: '팀장', who: '', note: '' }], members: [] }; S.info.teams.push(tm); save(); render(); const el = $('#tmn-' + tm.id) || $('#itn-' + tm.id); if (el) { el.focus(); el.select(); } }
       else if (a === 'attReset') { S.att = JSON.parse(JSON.stringify(S.attX || {})); save(); render(); toast('참석을 엑셀 값으로 되돌렸어요.'); }
+      else if (a === 'aAdd') { const k = S.step; const A = S.alloc[k]; const gg = act.dataset.g || ''; const n = A.groups.filter(g => k === 'bus' || g.gender === gg).length + 1; const g = { id: nid(k === 'bus' ? 'b' : 'r'), name: k === 'bus' ? `${A.groups.length + 1}호차` : `${gg}자 ${n}호`, cap: '', gender: k === 'room' ? gg : '' }; A.groups.push(g); save(); render(); const el = $('#an-' + g.id); if (el) { el.focus(); el.select(); } }
+      else if (a === 'aFill') allocFill(S.step);
+      else if (a === 'aClear') { allocClear = true; render(); }
+      else if (a === 'aClearNo') { allocClear = false; render(); }
+      else if (a === 'aClearYes') { S.alloc[S.step].at = {}; allocClear = false; save(); render(); toast('배정을 모두 비웠어요.'); }
       else if (a === 'addChange') { const d = dayList()[0]; const g = layout(BASE).groups[0]; if (!d || !g) return; curVer().changes.push({ id: nid('k'), day: d.key, group: g.g.id, from: '', to: '' }); save(); render(); }
       else if (a === 'copyPrev') { const ds = dates(); const i = ds.findIndex(d => d.key === S.day); if (i > 0) { S.plans[S.day] = JSON.parse(JSON.stringify(plan(ds[i - 1].key))); save(); render(); toast(`${ds[i - 1].label} 배치를 가져왔어요. 이날 불참한 사람은 빠져요.`); } }
       else if (a === 'addVer') { const n = Math.max(0, ...S.versions.map(v => parseInt(String(v.name).replace(/\D/g, ''), 10) || 0)) + 1; const v = { id: nid('v'), name: `Ver.${n}`, plans: JSON.parse(JSON.stringify(S.plans)), changes: JSON.parse(JSON.stringify(curVer().changes || [])) }; const from = curVer().name; S.versions.push(v); S.ver = v.id; S.plans = v.plans; verDel = false; save(); render(); toast(`${from}을(를) 복사해 ${v.name}을(를) 만들었어요. 이제 ${v.name}에서 옮기면 ${from}은(는) 그대로 남아요.`); }
@@ -1563,6 +1731,7 @@ function init() {
       else if (a === 'spread') spread();
       return;
     }
+    const ad = t.closest('[data-adel]'); if (ad) { const A = S.alloc[S.step]; const g = A.groups.find(x => x.id === ad.dataset.adel); A.groups = A.groups.filter(x => x.id !== ad.dataset.adel); for (const k in A.at) if (A.at[k] === ad.dataset.adel) delete A.at[k]; save(); render(); toast(`${g ? g.name : ''}을(를) 지웠어요. 타고 있던 사람은 왼쪽 목록으로 돌아갔어요.`); return; }
     const dch = t.closest('[data-delchg]'); if (dch) { const v = curVer(); v.changes = v.changes.filter(c => c.id !== dch.dataset.delchg); save(); render(); return; }
     const dtf = t.closest('[data-deltf]'); if (dtf) { S.info.tfList = S.info.tfList.filter(r => r.id !== dtf.dataset.deltf); save(); render(); return; }
     const ads = t.closest('[data-addslot]'); if (ads) { const tm = S.info.teams.find(x => x.id === ads.dataset.addslot); if (tm) { const x = { id: nid('s'), title: '', who: '', note: '' }; tm.slots.push(x); save(); render(); const el = $('#pt-' + x.id); if (el) el.focus(); } return; }
@@ -1576,7 +1745,7 @@ function init() {
     const at = t.closest('[data-att]'); if (at) { setAtt(at.closest('[data-pid]').dataset.pid, at.dataset.att); save(); render(); return; }
     const dd = t.closest('[data-day]'); if (dd) { const pid = dd.closest('[data-pid]').dataset.pid; const days = new Set(attOf(pid).days || []); days.has(dd.dataset.day) ? days.delete(dd.dataset.day) : days.add(dd.dataset.day); S.att[pid] = { s: 'part', days: [...days].sort() }; save(); render(); return; }
     const bk = t.closest('[data-bulk]'); if (bk) { const sc = bk.dataset.scope; const list = sc === 'T:class' ? S.teachers.filter(t => CLASS_ROLES.has(t.role)) : sc === 'T:staff' ? S.teachers.filter(t => !CLASS_ROLES.has(t.role)) : S.students.filter(s => (s.cls || '') === sc.slice(2)); list.forEach(p => setAtt(p.id, bk.dataset.bulk)); save(); render(); return; }
-    if (S.step === 'board' || S.step === 'teams') {
+    if (DRAG_STEPS.has(S.step)) {
       if (t.closest('input')) return;
       const pc = t.closest('.pc[data-pid]');
       if (pc) { const pid = pc.dataset.pid; const here = pc.closest('[data-drop]').dataset.drop; if (sel && sel !== pid) dropTo(sel, here, selFrom); else setSel(sel === pid ? null : pid, here); return; }
@@ -1594,11 +1763,19 @@ function init() {
     if (t.dataset.tft) { const r = S.info.tfList.find(x => x.id === t.dataset.tft); if (r) { r.title = t.value; save(); } return; }
     if (t.dataset.tfw) { const r = S.info.tfList.find(x => x.id === t.dataset.tfw); if (r) { r.who = whoOf(t.value); save(); } return; }
     if (t.dataset.slottitle) { const [tid, sid] = t.dataset.slottitle.split(':'); const tm = S.info.teams.find(x => x.id === tid); const x = tm && tm.slots.find(y => y.id === sid); if (x) { x.title = t.value; save(); } return; }
+    if (t.dataset.aname) { const g = S.alloc[S.step].groups.find(x => x.id === t.dataset.aname); if (g) { g.name = t.value; save(); } return; }
     if (t.dataset.teamname) { const tm = S.info.teams.find(x => x.id === t.dataset.teamname); if (tm) { tm.name = t.value; save(); } return; }
     if (t.dataset.gname) { const g = plan(S.day).groups.find(x => x.id === t.dataset.gname); if (g) { g.name = t.value; save(); } }
   });
   document.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset.abulk !== undefined && t.value) {
+      const k = S.step; const A = S.alloc[k]; const g = A.groups.find(x => x.id === t.value); const L = allocLayout(k);
+      const members = [...L.tray.students, ...L.tray.teachers.filter(x => CLASS_ROLES.has(x.role))].filter(p => (homeClassOf(p) || '반 없음') === t.dataset.abulk);
+      let moved = 0, skipped = 0; members.forEach(p => { if (k === 'room' && g.gender && p.gender && p.gender !== g.gender) { skipped++; return; } A.at[p.id] = g.id; moved++; });
+      save(); render(); toast(`${t.dataset.abulk} ${moved}명을 ${g.name}에 넣었어요.${skipped ? ` 성별이 다른 ${skipped}명은 남겨 뒀어요.` : ''}`); return;
+    }
+    if (t.dataset.acap !== undefined) { const g = S.alloc[S.step].groups.find(x => x.id === t.dataset.acap); if (g) { g.cap = t.value; save(); render(); } return; }
     if (t.dataset.chg) {
       const f = t.dataset.chg;
       if (f === 'to') setChange(t.dataset.day, t.dataset.group, t.dataset.from, t.value, t.dataset.cid);
@@ -1612,7 +1789,7 @@ function init() {
   });
 
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch' || e.button !== 0 || (S.step !== 'board' && S.step !== 'teams')) return;
+    if (e.pointerType === 'touch' || e.button !== 0 || !DRAG_STEPS.has(S.step)) return;
     const pc = e.target.closest('.pc[data-pid]'); if (!pc) return;
     const r = pc.getBoundingClientRect();
     const fromZ = pc.closest('[data-drop]');
