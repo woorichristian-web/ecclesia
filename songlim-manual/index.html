@@ -708,11 +708,11 @@ details[open]>summary .pchev{transform:rotate(180deg)}
 .asteps{list-style:none;margin:6px 0 0!important;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;counter-reset:none}
 .asteps li{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 16px 18px;border-radius:14px;background:var(--bg);border:1px solid var(--line);box-shadow:var(--sh);margin:0!important}
 .asteps li p{margin:0;font-size:15.5px;line-height:1.6;color:var(--ink)}
-.as-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--k,var(--k4));color:#fff;font-weight:800;font-size:15px}
+.as-n{flex:0 0 30px;display:grid;place-items:center;width:30px;height:30px;line-height:1;border-radius:50%;background:var(--k,var(--k4));color:#fff;font-weight:800;font-size:15px}
 .asteps li+li::before{content:"";position:absolute;left:-12px;top:30px;width:12px;height:2px;background:color-mix(in srgb,var(--k,var(--k4)) 55%,var(--bg))}
 .asteps.n1{grid-template-columns:minmax(0,1fr)}
 .asteps.n1 li{flex-direction:row;align-items:center}
-@media(max-width:620px){.asteps{grid-template-columns:minmax(0,1fr)}.asteps li{flex-direction:row;align-items:flex-start}.asteps li+li::before{left:30px;top:-12px;width:2px;height:12px}}
+@media(max-width:620px){.asteps{grid-template-columns:minmax(0,1fr)}.asteps li{flex-direction:row;align-items:flex-start;gap:12px}.asteps li p{padding-top:2px}.asteps li+li::before{left:30px;top:-12px;width:2px;height:12px}}
 </style>
 
 <header class="top pad">
