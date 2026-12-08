@@ -444,7 +444,7 @@ function migrateOrg(info, teachers) {
   });
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['bus', '버스 배정'], ['board', '반 배치'], ['room', '숙소 배정']];
+const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['board', '반 배치'], ['bus', '버스 배정'], ['room', '숙소 배정']];
 const DRAG_STEPS = new Set(['teams', 'bus', 'board', 'room']);
 
 /* ================= state ================= */
@@ -1152,7 +1152,7 @@ function render() {
   $('#steps').innerHTML = STEPS.map(([k, l], i) => `<button class="tab${S.step === k ? ' on' : ''}" type="button" data-step="${k}" aria-current="${S.step === k ? 'page' : 'false'}"><span class="n">${i + 1}</span>${l}${meta[k] ? `<span class="meta">${meta[k]}</span>` : ''}</button>`).join('');
   document.body.classList.toggle('picking', !!sel && DRAG_STEPS.has(S.step));
   ({ roster: renderRoster, info: renderInfo, attendance: renderAtt, teams: renderTeams, bus: () => renderAlloc('bus'), board: renderBoard, room: () => renderAlloc('room') })[S.step]();
-  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="bus">← 버스 배정</button><span class="spacer"></span><button class="btn primary" type="button" data-go="room">다음: 숙소 배정 →</button></div>`);
+  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="teams">← 팀원 구성</button><span class="spacer"></span><button class="btn primary" type="button" data-go="bus">다음: 버스 배정 →</button></div>`);
 }
 function go(step) { S.step = step; sel = null; $('#selbar').hidden = true; save(); render(); try { if (location.hash !== '#' + step) history.replaceState(null, '', '#' + step); } catch (e) {} window.scrollTo({ top: 0 }); }
 
@@ -1318,7 +1318,7 @@ function renderTeams() {
           <div class="sslot" data-drop="${tm.id}:m"><span class="slotlab">팀원</span>${tm.members.map(tStone).join('') || '<span class="empty">여기에 놓으세요</span>'}</div>
         </section>`).join('') || '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르세요.</p>'}</div>
     </div>
-    <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="bus">다음: 버스 배정 →</button></div>
+    <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="board">다음: 반 배치 →</button></div>
   </div>`;
 }
 // from/target: '' = 왼쪽 명단, 'tid:m' = 팀원 칸, 'tid:s:slotId' = 직책 칸
@@ -1498,8 +1498,8 @@ function tile(x) {
 }
 /* ================= 버스 배정 · 숙소 배정 ================= */
 const ALLOC = {
-  bus: { title: '버스 배정', unit: '대', item: '버스', hint: '버스마다 몇 호차인지와 정원을 적고, 선생님과 학생을 끌어 태우세요. 성별 제한은 없어요.', prev: ['teams', '팀원 구성'], next: ['board', '반 배치'] },
-  room: { title: '숙소 배정', unit: '개 방', item: '방', hint: '방 이름(호수)과 정원을 적고, 같은 성별끼리 끌어 넣으세요. 남자 방에는 남자만, 여자 방에는 여자만 들어가요.', prev: ['board', '반 배치'], next: null }
+  bus: { title: '버스 배정', unit: '대', item: '버스', hint: '버스마다 몇 호차인지와 정원을 적고, 선생님과 학생을 끌어 태우세요. 성별 제한은 없어요.', prev: ['board', '반 배치'], next: ['room', '숙소 배정'] },
+  room: { title: '숙소 배정', unit: '개 방', item: '방', hint: '방 이름(호수)과 정원을 적고, 같은 성별끼리 끌어 넣으세요. 남자 방에는 남자만, 여자 방에는 여자만 들어가요.', prev: ['bus', '버스 배정'], next: null }
 };
 function allocPeople() {
   return { teachers: sortedTeachers().filter(t => attendsAny(t.id)), students: sortedStudents().filter(p => attendsAny(p.id)) };
@@ -1522,8 +1522,8 @@ function allocMove(kind, pid, gid) {
   sel = null; $('#selbar').hidden = true; save(); render();
 }
 function homeClassOf(p) {
-  // 숙소는 반 배치(기본 구성) 기준, 버스는 원래 학년반 기준으로 묶는다
-  if (S.step === 'room') { const pl = plan(BASE); const g = p.id in pl.at ? pl.at[p.id] : p.cls; const gr = pl.groups.find(x => x.id === g); return gr ? gr.name : ''; }
+  // 버스·숙소 모두 반 배치(기본 구성) 결과 기준으로 묶는다
+  if (S.step === 'room' || S.step === 'bus') { const pl = plan(BASE); const g = p.id in pl.at ? pl.at[p.id] : p.cls; const gr = pl.groups.find(x => x.id === g); return gr ? gr.name : ''; }
   return clsName(p.cls);
 }
 function allocFill(kind) {
@@ -1531,7 +1531,7 @@ function allocFill(kind) {
   const P = allocPeople(); const free = p => !A.at[p.id] || !A.groups.some(g => g.id === A.at[p.id]);
   const units = new Map(); // 반 이름 → 사람들 (선생님 먼저)
   const keyOf = p => homeClassOf(p) || '(반 없음)';
-  P.teachers.filter(t => free(t) && CLASS_ROLES.has(t.role)).forEach(t => { const k = keyOf(t); if (!units.has(k)) units.set(k, []); units.get(k).push(t); });
+  P.teachers.filter(t => free(t) && homeClassOf(t)).forEach(t => { const k = keyOf(t); if (!units.has(k)) units.set(k, []); units.get(k).push(t); });
   P.students.filter(free).forEach(p => { const k = keyOf(p); if (!units.has(k)) units.set(k, []); units.get(k).push(p); });
   const count = g => Object.values(A.at).filter(x => x === g.id).length;
   const capOf = g => { const c = parseInt(g.cap, 10); return c > 0 ? c : Infinity; };
@@ -1586,7 +1586,7 @@ function renderAlloc(kind) {
       <button class="btn small" type="button" data-act="aFill">반별로 자동 채우기</button>
       ${allocClear ? '<span class="hint">배정을 모두 비울까요?</span><button class="btn small danger" type="button" data-act="aClearYes">비우기</button><button class="btn small ghost" type="button" data-act="aClearNo">취소</button>' : `<button class="btn small ghost danger" type="button" data-act="aClear"${Object.keys(A.at).length ? '' : ' disabled'}>모두 비우기</button>`}
     </div>
-    <div class="legend"><span>${C.hint} 왼쪽 목록의 반 이름 옆에서 ${C.item}을(를) 고르면 그 반 전체를 한 번에 넣을 수 있어요. <b>반별로 자동 채우기</b>는 ${kind === 'bus' ? '원래 학년반을 묶어 정원(없으면 고르게)만큼 차례로 채워요' : '반 배치 결과대로 같은 성별 방에 정원만큼 차례로 채워요'}.</span></div>
+    <div class="legend"><span>${C.hint} 왼쪽 목록의 반 이름 옆에서 ${C.item}을(를) 고르면 그 반 전체를 한 번에 넣을 수 있어요. <b>반별로 자동 채우기</b>는 ${kind === 'bus' ? '반 배치 결과대로 반을 묶어 정원(없으면 고르게)만큼 차례로 채워요' : '반 배치 결과대로 같은 성별 방에 정원만큼 차례로 채워요'}.</span></div>
     <div class="board">
       <aside class="tray" data-drop="">
         <header><h3>아직 안 정해진 사람</h3><span class="hint">${left}명</span></header>
@@ -1771,7 +1771,7 @@ function init() {
     const t = e.target;
     if (t.dataset.abulk !== undefined && t.value) {
       const k = S.step; const A = S.alloc[k]; const g = A.groups.find(x => x.id === t.value); const L = allocLayout(k);
-      const members = [...L.tray.students, ...L.tray.teachers.filter(x => CLASS_ROLES.has(x.role))].filter(p => (homeClassOf(p) || '반 없음') === t.dataset.abulk);
+      const members = [...L.tray.students, ...L.tray.teachers.filter(x => homeClassOf(x))].filter(p => (homeClassOf(p) || '반 없음') === t.dataset.abulk);
       let moved = 0, skipped = 0; members.forEach(p => { if (k === 'room' && g.gender && p.gender && p.gender !== g.gender) { skipped++; return; } A.at[p.id] = g.id; moved++; });
       save(); render(); toast(`${t.dataset.abulk} ${moved}명을 ${g.name}에 넣었어요.${skipped ? ` 성별이 다른 ${skipped}명은 남겨 뒀어요.` : ''}`); return;
     }
