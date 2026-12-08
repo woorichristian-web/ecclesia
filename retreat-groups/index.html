@@ -491,6 +491,8 @@ const BASE_DAY = { key: BASE, label: '반배치', short: '' };
 function ensureAlloc(st) {
   st.alloc = st.alloc || {};
   ['bus', 'room'].forEach(k => { const a = st.alloc[k] = st.alloc[k] || {}; a.groups = a.groups || []; a.at = a.at || {}; });
+  // 기본 버스 1~3호차 (한 번만 만들고, 지우면 다시 만들지 않는다)
+  if (!st.alloc.bus.seeded) { if (!st.alloc.bus.groups.length) st.alloc.bus.groups = [1, 2, 3].map(n => ({ id: 'bus' + n, name: `${n}호차`, cap: '', gender: '' })); st.alloc.bus.seeded = true; }
 }
 function ensureVersions(st) {
   ensureAlloc(st);
@@ -1615,7 +1617,7 @@ function allocSheetRows(kind) {
 }
 function readAlloc(ws, st, kind) {
   const rows = readSheet(ws, kind === 'bus' ? /^버스$/ : /^방$/); if (!rows.length) return;
-  const A = st.alloc[kind]; const by = new Map();
+  const A = st.alloc[kind]; A.groups = []; A.at = {};
   rows.forEach(o => {
     const gname = cellText(pickCol(o, kind === 'bus' ? '버스' : '방')); if (!gname) return;
     let g = A.groups.find(x => x.name === gname);
@@ -1626,7 +1628,7 @@ function readAlloc(ws, st, kind) {
 }
 function carryAlloc(oldS, newS) {
   ['bus', 'room'].forEach(k => {
-    if (newS.alloc[k].groups.length || !oldS.alloc || !oldS.alloc[k] || !oldS.alloc[k].groups.length) return;
+    if (Object.keys(newS.alloc[k].at).length || !oldS.alloc || !oldS.alloc[k] || !oldS.alloc[k].groups.length) return;
     const O = oldS.alloc[k]; newS.alloc[k].groups = JSON.parse(JSON.stringify(O.groups));
     const find = id => { const t = oldS.teachers.find(x => x.id === id); if (t) return newS.teachers.find(x => x.name === t.name); const s2 = oldS.students.find(x => x.id === id); return s2 ? newS.students.find(x => x.name === s2.name) : null; };
     Object.entries(O.at).forEach(([pid, gid]) => { const p = find(pid); if (p) newS.alloc[k].at[p.id] = gid; });
