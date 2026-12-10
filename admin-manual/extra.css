@@ -1,0 +1,42 @@
+
+/* 행정 매뉴얼 화면: 반편성 Tool과 같은 색·글꼴·패널을 그대로 쓰고, 위쪽 전환 막대로 두 화면을 오갑니다. */
+.modes { max-width: 1480px; margin: 0 auto 16px; display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.modes button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 500; font-size: 14px; min-height: 44px; }
+.modes button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.modes button:focus-visible, .mnav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#manualView .top h1 { font-size: clamp(24px, 3vw, 32px); }
+#manualView .top .sub { font-size: 14px; max-width: 62ch; }
+#manualView p, #manualView li { font-size: 14.5px; line-height: 1.6; }
+.mnav { display: flex; gap: 4px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.mnav a { flex: none; padding: 8px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.mnav a:hover { background: var(--accent-soft); color: var(--accent); }
+@media (min-width: 900px) { .mnav { position: sticky; top: 8px; z-index: 5; } html { scroll-padding-top: 72px; } }
+.year { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.mo { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--sunken); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.mo b { font-family: var(--f-num); font-size: 20px; font-weight: 500; color: var(--accent); line-height: 1; }
+.mo .ev { background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: 2px 8px; font-size: 13px; font-weight: 600; }
+.mo p { color: var(--muted); font-size: 13px !important; }
+.ck, .dots, .nums { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.ck, .dots { list-style: none; }
+.ck li, .dots li { position: relative; padding-left: 24px; }
+.ck li::before { content: ""; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border: 1.5px solid var(--accent); border-radius: 4px; }
+.dots li::before { content: ""; position: absolute; left: 6px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.nums { padding-left: 22px; }
+.nums li::marker { font-family: var(--f-num); color: var(--accent); }
+.flow .card b { font-family: var(--f-display); font-size: 14px; font-weight: 600; }
+.tline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tline li { padding: 12px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; background: var(--sunken); }
+.tline li:last-child { border-right: 0; }
+.tline b { color: var(--accent); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.tline span { font-size: 13px; color: var(--ink); }
+#manualView code { font-family: var(--f-num); font-size: 13px; background: var(--sunken); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+#manualView .notice .btn { margin-left: 6px; }
+@media (max-width: 600px) {
+  .stk thead { display: none; }
+  .stk tr { display: grid; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .stk tr:last-child { border-bottom: 0; }
+  .stk td { border: 0; padding: 3px 12px; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; }
+  .stk td::before { content: attr(data-l); color: var(--muted); font-size: 12px; }
+  .tline li { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media print { .modes, .mnav, #toolView { display: none !important; } }
