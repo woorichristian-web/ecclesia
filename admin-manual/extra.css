@@ -91,3 +91,33 @@ a.ev:hover { filter: brightness(1.15); }
 .tline.vert li { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; gap: 14px; align-items: baseline; }
 .tline.vert li:last-child { border-bottom: 0; }
 .tline.vert b { min-width: 6.5em; }
+/* 메인 메뉴(허브)와 상세 페이지 */
+.hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.hubcard { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 12px; border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--surface); text-decoration: none; color: var(--ink) !important; text-align: left; font: inherit; cursor: pointer; min-height: 120px; }
+.hubcard b { font-size: 18px; letter-spacing: -.01em; }
+.hubcard span { color: var(--ink); font-size: 14px; line-height: 1.45; }
+.hubcard small { color: var(--muted); font-size: 12.5px; margin-top: auto; line-height: 1.5; }
+.hubcard:hover, .hubcard:focus-visible { background: var(--accent-soft); outline: none; }
+.hubcard.tool { border-top-color: #1f6b52; }
+.pcover .back, .evcover .back { color: #b9d3da !important; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 14px; }
+.pcover .back:hover { color: #fff !important; }
+.pcover p { max-width: 70ch; line-height: 1.55; }
+.ptoc { display: flex; flex-wrap: wrap; gap: 6px; }
+.ptoc .chip, .bfilt .chip, .bcat { text-decoration: none; color: var(--ink) !important; font-size: 13px; padding: 4px 12px; }
+.bcat { font-size: 12px; padding: 1px 9px; color: var(--accent) !important; background: var(--accent-soft); border-color: transparent; }
+.ptoc .chip:hover, .bfilt .chip:hover { border-color: var(--accent); }
+.bfilt .chip.on { background: var(--deep); border-color: var(--deep); color: #fff !important; }
+.bfilt .chip i { font-style: normal; opacity: .7; margin-left: 2px; }
+/* 주보 아카이브 */
+.btabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.btabs a { padding: 8px 14px; text-decoration: none; color: var(--muted) !important; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.btabs a.on { color: var(--accent) !important; border-bottom-color: var(--accent); }
+.bday + .bday { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 14px; }
+.bday h3 { font-size: 15px; color: var(--accent); margin-bottom: 8px; }
+.bday .notice { margin-bottom: 8px; font-size: 13px; }
+.bitems { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.bit-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bit-h b { font-size: 15px; }
+.bdate { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 92px; }
+.bit .dots { margin-top: 4px; }
+.bit .hint { margin-top: 2px; font-size: 12.5px; }

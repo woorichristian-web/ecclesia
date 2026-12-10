@@ -1,33 +1,24 @@
 <div class="wrap" id="manualView">
-<div class="mstack" id="manualHome">
+<div class="mstack mpage" id="p-home">
   <header class="cover">
     <div>
-      <h1>송림청소년부 행정 매뉴얼</h1>
+      <h1>송림청소년부 행정 매뉴얼 &amp; 아카이브</h1>
       <p>2026. 12 · 송림청소년부 행정팀</p>
     </div>
-    <button class="btn" type="button" data-mode="tool">반편성 Tool 열기 →</button>
   </header>
-
-  <section class="panel" id="m-overview">
-    <div class="cgh"><h2>행정팀 주요 업무 개요</h2><span class="hint">항목을 누르면 해당 설명으로 이동합니다. <span class="blank">빈칸</span>은 송청 기준으로 채울 곳입니다.</span></div>
-    <div class="ov">
-      <div class="ovc"><h3>1. 주일 현장 업무</h3>
-        <a href="#m-report">주일 현장 보고</a><a href="#m-sub">대체 반사 수배</a><a href="#m-snack">간식 준비</a><a href="#m-req">반 요청 사항 처리</a></div>
-      <div class="ovc"><h3>2. 정기 행정 업무</h3>
-        <a href="#m-regroup">연말 신규 반 개편</a><a href="#m-att">출석부 제작 / 출결 정리</a><a href="#m-weekly">주중 교사 보고</a><a href="#m-new">새 친구 반 배정</a><a href="#m-sheet">행정시트 관리</a><a href="#m-docs">문서·개인정보</a></div>
-      <div class="ovc"><h3>3. 비용 관련</h3>
-        <a href="#m-acct">회계 담당 업무</a><a href="#m-fee">교사회비 관리 / 집행</a><a href="#m-dona">후원금 관리</a><a href="#m-receipt">영수증 처리</a></div>
-      <div class="ovc"><h3>4. 주요 행사·프로그램 준비</h3>
-        <a href="#m-year">연간 일정</a><a href="#m-retreat">수련회 - 프로세스</a><a href="#m-rsheet">수련회 - 통합시트·반편성</a><a href="#m-events">행사별 페이지·공지 →</a></div>
-    </div>
+  <section class="panel">
+    <div class="cgh"><h2>행정 매뉴얼</h2><span class="hint">메뉴를 누르면 상세 내용이 열립니다. <span class="blank">빈칸</span>은 송청 기준으로 채울 곳입니다.</span></div>
+    <div class="hub"><a class="hubcard" href="#p-basic"><b>기본 정보</b><span>역할 분담과 결재선, 한 해 행사 달력</span><small>역할 분담 · 연간 일정</small></a><a class="hubcard" href="#p-sunday"><b>1. 주일 현장 업무</b><span>주일 아침부터 예배 후까지 현장에서 하는 일</span><small>주일 현장 보고 · 대체 반사 수배 · 간식 준비 · 반 요청 사항</small></a><a class="hubcard" href="#p-regular"><b>2. 정기 행정 업무</b><span>매주·매달·연말에 돌아오는 행정</span><small>반 개편 · 출석부·출결 · 주중 교사 보고 · 새 친구 반 배정 · 행정시트 · 문서·개인정보</small></a><a class="hubcard" href="#p-money"><b>3. 비용 관련</b><span>회계, 교사회비, 후원금, 영수증</span><small>회계 담당 업무 · 교사회비 · 후원금 · 영수증 처리</small></a><a class="hubcard" href="#p-program"><b>4. 주요 행사·프로그램 준비</b><span>수련회 진행 절차와 큰 행사 준비</span><small>수련회 프로세스 · 통합시트·반편성 · 신앙훈련 · 새생명 축제 · 크리스마스</small></a><a class="hubcard" href="#p-forms"><b>서식·채울 빈칸</b><span>서식 목록과 송청 기준으로 채울 항목</span><small>서식 목록 · 빈칸 체크리스트</small></a></div>
   </section>
-
-  <section class="panel" id="m-events">
-    <div class="cgh"><h2>행사별 페이지</h2><span class="hint">행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</span></div>
-    <div class="evgrid" id="evGrid"></div>
+  <section class="panel">
+    <div class="cgh"><h2>아카이브·도구</h2></div>
+    <div class="hub"><a class="hubcard" href="#p-events"><b>행사별 페이지·공지</b><span>행사마다 준비 사항, 일정, 공지 초안, 올라온 공지</span><small>겨울·여름 수련회 · 학생총회 · 크리스마스 외</small></a><a class="hubcard" href="#bulletin"><b>주보 아카이브</b><span>2026년 주보의 교회 소식을 월별·행사별로</span><small>월별 보기 · 행사별 보기</small></a><button type="button" class="hubcard tool" data-mode="tool"><b>반편성 Tool</b><span>엑셀 명단으로 반·버스·숙소 배정</span><small>명단 올리기 · 반 배치 · 버스 · 숙소</small></button></div>
   </section>
-
-  <section class="panel" id="m-roles">
+</div>
+<div class="mstack mpage" id="p-basic" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>기본 정보</h1><p>역할 분담과 한 해 일정</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-roles">
     <h2>역할 분담</h2>
     <div class="tbl-wrap"><table class="stk">
       <thead><tr><th>역할</th><th>주요 업무</th><th>담당자</th></tr></thead>
@@ -43,9 +34,27 @@
     <ul class="dots"><li>결재선: 반사 → 기획·행정(또는 회계) → 부장 → 담당 교역자. 교회 재정 규정과 다르면 교회 규정을 따릅니다.</li></ul>
   </section>
 
-  <h2 class="part">1. 주일 현장 업무</h2>
-
-  <section class="panel" id="m-report">
+<section class="panel" id="m-year">
+    <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 행사를 누르면 행사 페이지와 공지가 열립니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
+    <div class="year">
+      <div class="mo"><b>1월</b><a class="ev" href="#ev-winter">겨울 수련회</a><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
+      <div class="mo"><b>2월</b><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
+      <div class="mo"><b>3월</b><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
+      <div class="mo"><b>5월</b><a class="ev" href="#ev-teachers-day">스승의날 주일</a><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
+      <div class="mo"><b>6월</b><p>여름 수련회 신청·동의서·보험·반편성</p></div>
+      <div class="mo"><b>7월</b><a class="ev" href="#ev-summer">여름 수련회</a></div>
+      <div class="mo"><b>8월</b><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
+      <div class="mo"><b>10월</b><a class="ev" href="#ev-festival">새생명 축제</a><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
+      <div class="mo"><b>11월</b><p>다음 해 예산안, 교사 계속 여부 조사, 양육카드 배부, 겨울 수련회 기획</p></div>
+      <div class="mo"><b>12월</b><a class="ev" href="#ev-assembly">정기총회</a><a class="ev" href="#ev-christmas">크리스마스 연합예배</a><a class="ev" href="#ev-awards">연말 시상식</a><p>정기총회(학생총회)는 보통 셋째 주 주일: 다음 해 학생임원 선출. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
+    </div>
+    <p class="hint"><a href="#ev-teacher-mt">교사 단합대회</a>는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
+  </section>
+</div>
+<div class="mstack mpage" id="p-sunday" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>1. 주일 현장 업무</h1><p>주일 현장에서 행정팀이 하는 일</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-report">
     <h2>주일 현장 보고</h2>
     <p class="lead">주일에는 헌금을 계수해 계수표로 넘기고, 오후까지 학생·교사 참석 인원과 헌금을 보고합니다.</p>
     <ol class="nums">
@@ -101,10 +110,11 @@
       </ul>
     </section>
   </div>
-
-  <h2 class="part">2. 정기 행정 업무</h2>
-
-  <section class="panel" id="m-regroup">
+</div>
+<div class="mstack mpage" id="p-regular" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>2. 정기 행정 업무</h1><p>반 개편, 출결, 보고, 새 친구, 시트와 문서</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-regroup">
     <h2>연말 신규 반 개편</h2>
     <p class="lead">매년 11월부터 다음 해 반 편성을 준비합니다. 순서는 교사 계속 여부 조사 → 양육카드 배부 → 신규 반 편성입니다.</p>
     <ol class="proc four">
@@ -203,10 +213,11 @@
       </ul>
     </section>
   </div>
-
-  <h2 class="part">3. 비용 관련</h2>
-
-  <section class="panel" id="m-acct">
+</div>
+<div class="mstack mpage" id="p-money" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>3. 비용 관련</h1><p>회계, 교사회비, 후원금, 영수증</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-acct">
     <h2>회계 담당 업무</h2>
     <div class="tbl-wrap"><table class="stk">
       <thead><tr><th>구분</th><th>내용</th></tr></thead>
@@ -266,27 +277,11 @@
       </ul>
     </section>
   </div>
-
-  <h2 class="part">4. 주요 행사·프로그램 준비</h2>
-
-  <section class="panel" id="m-year">
-    <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 행사를 누르면 행사 페이지와 공지가 열립니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
-    <div class="year">
-      <div class="mo"><b>1월</b><a class="ev" href="#ev-winter">겨울 수련회</a><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
-      <div class="mo"><b>2월</b><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
-      <div class="mo"><b>3월</b><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
-      <div class="mo"><b>5월</b><a class="ev" href="#ev-teachers-day">스승의날 주일</a><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
-      <div class="mo"><b>6월</b><p>여름 수련회 신청·동의서·보험·반편성</p></div>
-      <div class="mo"><b>7월</b><a class="ev" href="#ev-summer">여름 수련회</a></div>
-      <div class="mo"><b>8월</b><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
-      <div class="mo"><b>10월</b><a class="ev" href="#ev-festival">새생명 축제</a><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
-      <div class="mo"><b>11월</b><p>다음 해 예산안, 교사 계속 여부 조사, 양육카드 배부, 겨울 수련회 기획</p></div>
-      <div class="mo"><b>12월</b><a class="ev" href="#ev-assembly">정기총회</a><a class="ev" href="#ev-christmas">크리스마스 연합예배</a><a class="ev" href="#ev-awards">연말 시상식</a><p>정기총회는 보통 셋째 주 주일: 연간 출석 통계·결산 보고. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
-    </div>
-    <p class="hint"><a href="#ev-teacher-mt">교사 단합대회</a>는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
-  </section>
-
-  <section class="panel" id="m-retreat">
+</div>
+<div class="mstack mpage" id="p-program" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>4. 주요 행사·프로그램 준비</h1><p>수련회와 큰 행사의 준비 절차</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-retreat">
     <h2>수련회 - 프로세스</h2>
     <p class="lead">수련회 준비 기간은 보통 여름 2달, 겨울 1달 정도입니다. 겨울 수련회는 연말·연시와 겹쳐 준비 착수가 늦어지기 쉬우므로 초기에 집중해서 준비합니다.</p>
     <div class="tbl-wrap"><table class="stk rt">
@@ -369,7 +364,19 @@
     </ul>
   </section>
 
-  <section class="panel" id="m-forms">
+<details class="panel ref">
+    <summary><b>참고: 기본 양식에만 있는 행사</b> <span class="hint">송청에서 하지 않으면 무시해도 됩니다.</span></summary>
+    <div class="cols">
+      <div class="stack"><h3>왕의 자녀 서약식</h3><p>개학 시즌에 진행합니다.</p><ul class="dots"><li>예배실 데코(창고 물품 활용, 예배 후 정리·철수 필수)</li><li>뱃지 확인(주로 교역자가 주문, 점검만)</li><li>교사 드레스코드 안내(가급적 정장·세미정장)</li></ul></div>
+      <div class="stack"><h3>사역박람회</h3><ul class="dots"><li>전날까지 나눠 줄 간식과 홍보 팻말 준비 완료</li><li>당일은 대예배 전후 홍보가 필요하므로 사전 인원 배치</li></ul></div>
+      <div class="stack"><h3>플리마켓</h3><ul class="dots"><li>연말 봉사 비용 마련 등 목적을 정하고 매출 목표를 세움</li><li>분식·음료는 반사가, 굿즈 판매는 다른 교사가 담당</li><li>교역자가 바쁘면 행정팀이 굿즈 디자인·제작과 메뉴 확정을 주도</li></ul></div>
+    </div>
+  </details>
+</div>
+<div class="mstack mpage" id="p-forms" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>서식·채울 빈칸</h1><p>서식 목록과 송청 기준으로 채울 항목</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-forms">
     <div class="cgh"><h2>서식 목록</h2><span class="hint">공유 폴더 06_서식에 보관</span></div>
     <div class="tbl-wrap"><table class="stk">
       <thead><tr><th>서식</th><th>쓰는 때</th><th>관리자</th></tr></thead>
@@ -394,15 +401,15 @@
       <li>부장 결재가 필요한 지출 금액 기준, 영수증·동의서 보관 기간</li>
     </ul>
   </section>
-
-  <details class="panel ref">
-    <summary><b>참고: 기본 양식에만 있는 행사</b> <span class="hint">송청에서 하지 않으면 무시해도 됩니다.</span></summary>
-    <div class="cols">
-      <div class="stack"><h3>왕의 자녀 서약식</h3><p>개학 시즌에 진행합니다.</p><ul class="dots"><li>예배실 데코(창고 물품 활용, 예배 후 정리·철수 필수)</li><li>뱃지 확인(주로 교역자가 주문, 점검만)</li><li>교사 드레스코드 안내(가급적 정장·세미정장)</li></ul></div>
-      <div class="stack"><h3>사역박람회</h3><ul class="dots"><li>전날까지 나눠 줄 간식과 홍보 팻말 준비 완료</li><li>당일은 대예배 전후 홍보가 필요하므로 사전 인원 배치</li></ul></div>
-      <div class="stack"><h3>플리마켓</h3><ul class="dots"><li>연말 봉사 비용 마련 등 목적을 정하고 매출 목표를 세움</li><li>분식·음료는 반사가, 굿즈 판매는 다른 교사가 담당</li><li>교역자가 바쁘면 행정팀이 굿즈 디자인·제작과 메뉴 확정을 주도</li></ul></div>
-    </div>
-  </details>
 </div>
-<div class="mstack" id="evView" hidden></div>
+<div class="mstack mpage" id="p-events" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>행사별 페이지·공지</h1><p>행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-events">
+    <div class="cgh"><h2>행사 목록</h2><span class="hint">행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</span></div>
+    <div class="evgrid" id="evGrid"></div>
+  </section>
+</div>
+<div class="mstack mpage" id="p-bulletin" hidden></div>
+<div class="mstack mpage" id="evView" hidden></div>
 </div>

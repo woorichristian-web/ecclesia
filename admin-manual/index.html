@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>송청 행정 매뉴얼</title>
-<meta name="claude:search" content="송림청소년부(송청) 행정 업무 매뉴얼과 반편성 도구를 한 페이지에 담았습니다. 매뉴얼은 역할 분담, 주간 흐름, 출석, 새친구, 재정·회계, 행사, 교사 행정, 문서 관리, 연간 일정, 서식을 녹색 패널로 보여 주고, 위쪽 전환 막대로 엑셀 명단을 올려 반·버스·숙소를 배정하는 도구로 넘어갑니다. 교회 청소년부 행정 핸드북, 수련회 조 편성기.">
+<title>송청 행정 매뉴얼 &amp; 아카이브</title>
+<meta name="claude:search" content="송림청소년부(송청) 행정 업무 매뉴얼, 2026년 주보 소식 아카이브, 행사별 공지, 반편성 도구를 한 페이지에 담았습니다. 메인 메뉴에서 주일 현장 업무, 정기 행정, 비용, 행사 준비, 서식, 주보 아카이브(월별·행사별)로 들어갑니다. 매뉴얼은 역할 분담, 주간 흐름, 출석, 새친구, 재정·회계, 행사, 교사 행정, 문서 관리, 연간 일정, 서식을 녹색 패널로 보여 주고, 위쪽 전환 막대로 엑셀 명단을 올려 반·버스·숙소를 배정하는 도구로 넘어갑니다. 교회 청소년부 행정 핸드북, 수련회 조 편성기.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -487,42 +487,63 @@ a.ev:hover { filter: brightness(1.15); }
 .tline.vert li { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; gap: 14px; align-items: baseline; }
 .tline.vert li:last-child { border-bottom: 0; }
 .tline.vert b { min-width: 6.5em; }
+/* 메인 메뉴(허브)와 상세 페이지 */
+.hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.hubcard { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 12px; border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--surface); text-decoration: none; color: var(--ink) !important; text-align: left; font: inherit; cursor: pointer; min-height: 120px; }
+.hubcard b { font-size: 18px; letter-spacing: -.01em; }
+.hubcard span { color: var(--ink); font-size: 14px; line-height: 1.45; }
+.hubcard small { color: var(--muted); font-size: 12.5px; margin-top: auto; line-height: 1.5; }
+.hubcard:hover, .hubcard:focus-visible { background: var(--accent-soft); outline: none; }
+.hubcard.tool { border-top-color: #1f6b52; }
+.pcover .back, .evcover .back { color: #b9d3da !important; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 14px; }
+.pcover .back:hover { color: #fff !important; }
+.pcover p { max-width: 70ch; line-height: 1.55; }
+.ptoc { display: flex; flex-wrap: wrap; gap: 6px; }
+.ptoc .chip, .bfilt .chip, .bcat { text-decoration: none; color: var(--ink) !important; font-size: 13px; padding: 4px 12px; }
+.bcat { font-size: 12px; padding: 1px 9px; color: var(--accent) !important; background: var(--accent-soft); border-color: transparent; }
+.ptoc .chip:hover, .bfilt .chip:hover { border-color: var(--accent); }
+.bfilt .chip.on { background: var(--deep); border-color: var(--deep); color: #fff !important; }
+.bfilt .chip i { font-style: normal; opacity: .7; margin-left: 2px; }
+/* 주보 아카이브 */
+.btabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.btabs a { padding: 8px 14px; text-decoration: none; color: var(--muted) !important; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.btabs a.on { color: var(--accent) !important; border-bottom-color: var(--accent); }
+.bday + .bday { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 14px; }
+.bday h3 { font-size: 15px; color: var(--accent); margin-bottom: 8px; }
+.bday .notice { margin-bottom: 8px; font-size: 13px; }
+.bitems { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.bit-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bit-h b { font-size: 15px; }
+.bdate { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 92px; }
+.bit .dots { margin-top: 4px; }
+.bit .hint { margin-top: 2px; font-size: 12.5px; }
 </style>
 </head>
 <body>
 
 
-<nav class="modes" id="modes" aria-label="화면 전환"><button type="button" data-mode="manual">행정 매뉴얼</button><button type="button" data-mode="tool">반편성 Tool</button></nav>
+<nav class="modes" id="modes" aria-label="화면 전환"><button type="button" data-mode="manual">행정 매뉴얼 &amp; 아카이브</button><button type="button" data-mode="tool">반편성 Tool</button></nav>
 <div class="wrap" id="manualView">
-<div class="mstack" id="manualHome">
+<div class="mstack mpage" id="p-home">
   <header class="cover">
     <div>
-      <h1>송림청소년부 행정 매뉴얼</h1>
+      <h1>송림청소년부 행정 매뉴얼 &amp; 아카이브</h1>
       <p>2026. 12 · 송림청소년부 행정팀</p>
     </div>
-    <button class="btn" type="button" data-mode="tool">반편성 Tool 열기 →</button>
   </header>
-
-  <section class="panel" id="m-overview">
-    <div class="cgh"><h2>행정팀 주요 업무 개요</h2><span class="hint">항목을 누르면 해당 설명으로 이동합니다. <span class="blank">빈칸</span>은 송청 기준으로 채울 곳입니다.</span></div>
-    <div class="ov">
-      <div class="ovc"><h3>1. 주일 현장 업무</h3>
-        <a href="#m-report">주일 현장 보고</a><a href="#m-sub">대체 반사 수배</a><a href="#m-snack">간식 준비</a><a href="#m-req">반 요청 사항 처리</a></div>
-      <div class="ovc"><h3>2. 정기 행정 업무</h3>
-        <a href="#m-regroup">연말 신규 반 개편</a><a href="#m-att">출석부 제작 / 출결 정리</a><a href="#m-weekly">주중 교사 보고</a><a href="#m-new">새 친구 반 배정</a><a href="#m-sheet">행정시트 관리</a><a href="#m-docs">문서·개인정보</a></div>
-      <div class="ovc"><h3>3. 비용 관련</h3>
-        <a href="#m-acct">회계 담당 업무</a><a href="#m-fee">교사회비 관리 / 집행</a><a href="#m-dona">후원금 관리</a><a href="#m-receipt">영수증 처리</a></div>
-      <div class="ovc"><h3>4. 주요 행사·프로그램 준비</h3>
-        <a href="#m-year">연간 일정</a><a href="#m-retreat">수련회 - 프로세스</a><a href="#m-rsheet">수련회 - 통합시트·반편성</a><a href="#m-events">행사별 페이지·공지 →</a></div>
-    </div>
+  <section class="panel">
+    <div class="cgh"><h2>행정 매뉴얼</h2><span class="hint">메뉴를 누르면 상세 내용이 열립니다. <span class="blank">빈칸</span>은 송청 기준으로 채울 곳입니다.</span></div>
+    <div class="hub"><a class="hubcard" href="#p-basic"><b>기본 정보</b><span>역할 분담과 결재선, 한 해 행사 달력</span><small>역할 분담 · 연간 일정</small></a><a class="hubcard" href="#p-sunday"><b>1. 주일 현장 업무</b><span>주일 아침부터 예배 후까지 현장에서 하는 일</span><small>주일 현장 보고 · 대체 반사 수배 · 간식 준비 · 반 요청 사항</small></a><a class="hubcard" href="#p-regular"><b>2. 정기 행정 업무</b><span>매주·매달·연말에 돌아오는 행정</span><small>반 개편 · 출석부·출결 · 주중 교사 보고 · 새 친구 반 배정 · 행정시트 · 문서·개인정보</small></a><a class="hubcard" href="#p-money"><b>3. 비용 관련</b><span>회계, 교사회비, 후원금, 영수증</span><small>회계 담당 업무 · 교사회비 · 후원금 · 영수증 처리</small></a><a class="hubcard" href="#p-program"><b>4. 주요 행사·프로그램 준비</b><span>수련회 진행 절차와 큰 행사 준비</span><small>수련회 프로세스 · 통합시트·반편성 · 신앙훈련 · 새생명 축제 · 크리스마스</small></a><a class="hubcard" href="#p-forms"><b>서식·채울 빈칸</b><span>서식 목록과 송청 기준으로 채울 항목</span><small>서식 목록 · 빈칸 체크리스트</small></a></div>
   </section>
-
-  <section class="panel" id="m-events">
-    <div class="cgh"><h2>행사별 페이지</h2><span class="hint">행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</span></div>
-    <div class="evgrid" id="evGrid"></div>
+  <section class="panel">
+    <div class="cgh"><h2>아카이브·도구</h2></div>
+    <div class="hub"><a class="hubcard" href="#p-events"><b>행사별 페이지·공지</b><span>행사마다 준비 사항, 일정, 공지 초안, 올라온 공지</span><small>겨울·여름 수련회 · 학생총회 · 크리스마스 외</small></a><a class="hubcard" href="#bulletin"><b>주보 아카이브</b><span>2026년 주보의 교회 소식을 월별·행사별로</span><small>월별 보기 · 행사별 보기</small></a><button type="button" class="hubcard tool" data-mode="tool"><b>반편성 Tool</b><span>엑셀 명단으로 반·버스·숙소 배정</span><small>명단 올리기 · 반 배치 · 버스 · 숙소</small></button></div>
   </section>
-
-  <section class="panel" id="m-roles">
+</div>
+<div class="mstack mpage" id="p-basic" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>기본 정보</h1><p>역할 분담과 한 해 일정</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-roles">
     <h2>역할 분담</h2>
     <div class="tbl-wrap"><table class="stk">
       <thead><tr><th>역할</th><th>주요 업무</th><th>담당자</th></tr></thead>
@@ -538,9 +559,27 @@ a.ev:hover { filter: brightness(1.15); }
     <ul class="dots"><li>결재선: 반사 → 기획·행정(또는 회계) → 부장 → 담당 교역자. 교회 재정 규정과 다르면 교회 규정을 따릅니다.</li></ul>
   </section>
 
-  <h2 class="part">1. 주일 현장 업무</h2>
-
-  <section class="panel" id="m-report">
+<section class="panel" id="m-year">
+    <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 행사를 누르면 행사 페이지와 공지가 열립니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
+    <div class="year">
+      <div class="mo"><b>1월</b><a class="ev" href="#ev-winter">겨울 수련회</a><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
+      <div class="mo"><b>2월</b><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
+      <div class="mo"><b>3월</b><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
+      <div class="mo"><b>5월</b><a class="ev" href="#ev-teachers-day">스승의날 주일</a><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
+      <div class="mo"><b>6월</b><p>여름 수련회 신청·동의서·보험·반편성</p></div>
+      <div class="mo"><b>7월</b><a class="ev" href="#ev-summer">여름 수련회</a></div>
+      <div class="mo"><b>8월</b><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
+      <div class="mo"><b>10월</b><a class="ev" href="#ev-festival">새생명 축제</a><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
+      <div class="mo"><b>11월</b><p>다음 해 예산안, 교사 계속 여부 조사, 양육카드 배부, 겨울 수련회 기획</p></div>
+      <div class="mo"><b>12월</b><a class="ev" href="#ev-assembly">정기총회</a><a class="ev" href="#ev-christmas">크리스마스 연합예배</a><a class="ev" href="#ev-awards">연말 시상식</a><p>정기총회(학생총회)는 보통 셋째 주 주일: 다음 해 학생임원 선출. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
+    </div>
+    <p class="hint"><a href="#ev-teacher-mt">교사 단합대회</a>는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
+  </section>
+</div>
+<div class="mstack mpage" id="p-sunday" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>1. 주일 현장 업무</h1><p>주일 현장에서 행정팀이 하는 일</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-report">
     <h2>주일 현장 보고</h2>
     <p class="lead">주일에는 헌금을 계수해 계수표로 넘기고, 오후까지 학생·교사 참석 인원과 헌금을 보고합니다.</p>
     <ol class="nums">
@@ -596,10 +635,11 @@ a.ev:hover { filter: brightness(1.15); }
       </ul>
     </section>
   </div>
-
-  <h2 class="part">2. 정기 행정 업무</h2>
-
-  <section class="panel" id="m-regroup">
+</div>
+<div class="mstack mpage" id="p-regular" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>2. 정기 행정 업무</h1><p>반 개편, 출결, 보고, 새 친구, 시트와 문서</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-regroup">
     <h2>연말 신규 반 개편</h2>
     <p class="lead">매년 11월부터 다음 해 반 편성을 준비합니다. 순서는 교사 계속 여부 조사 → 양육카드 배부 → 신규 반 편성입니다.</p>
     <ol class="proc four">
@@ -698,10 +738,11 @@ a.ev:hover { filter: brightness(1.15); }
       </ul>
     </section>
   </div>
-
-  <h2 class="part">3. 비용 관련</h2>
-
-  <section class="panel" id="m-acct">
+</div>
+<div class="mstack mpage" id="p-money" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>3. 비용 관련</h1><p>회계, 교사회비, 후원금, 영수증</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-acct">
     <h2>회계 담당 업무</h2>
     <div class="tbl-wrap"><table class="stk">
       <thead><tr><th>구분</th><th>내용</th></tr></thead>
@@ -761,27 +802,11 @@ a.ev:hover { filter: brightness(1.15); }
       </ul>
     </section>
   </div>
-
-  <h2 class="part">4. 주요 행사·프로그램 준비</h2>
-
-  <section class="panel" id="m-year">
-    <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 행사를 누르면 행사 페이지와 공지가 열립니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
-    <div class="year">
-      <div class="mo"><b>1월</b><a class="ev" href="#ev-winter">겨울 수련회</a><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
-      <div class="mo"><b>2월</b><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
-      <div class="mo"><b>3월</b><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
-      <div class="mo"><b>5월</b><a class="ev" href="#ev-teachers-day">스승의날 주일</a><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
-      <div class="mo"><b>6월</b><p>여름 수련회 신청·동의서·보험·반편성</p></div>
-      <div class="mo"><b>7월</b><a class="ev" href="#ev-summer">여름 수련회</a></div>
-      <div class="mo"><b>8월</b><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
-      <div class="mo"><b>10월</b><a class="ev" href="#ev-festival">새생명 축제</a><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
-      <div class="mo"><b>11월</b><p>다음 해 예산안, 교사 계속 여부 조사, 양육카드 배부, 겨울 수련회 기획</p></div>
-      <div class="mo"><b>12월</b><a class="ev" href="#ev-assembly">정기총회</a><a class="ev" href="#ev-christmas">크리스마스 연합예배</a><a class="ev" href="#ev-awards">연말 시상식</a><p>정기총회는 보통 셋째 주 주일: 연간 출석 통계·결산 보고. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
-    </div>
-    <p class="hint"><a href="#ev-teacher-mt">교사 단합대회</a>는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
-  </section>
-
-  <section class="panel" id="m-retreat">
+</div>
+<div class="mstack mpage" id="p-program" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>4. 주요 행사·프로그램 준비</h1><p>수련회와 큰 행사의 준비 절차</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-retreat">
     <h2>수련회 - 프로세스</h2>
     <p class="lead">수련회 준비 기간은 보통 여름 2달, 겨울 1달 정도입니다. 겨울 수련회는 연말·연시와 겹쳐 준비 착수가 늦어지기 쉬우므로 초기에 집중해서 준비합니다.</p>
     <div class="tbl-wrap"><table class="stk rt">
@@ -864,7 +889,19 @@ a.ev:hover { filter: brightness(1.15); }
     </ul>
   </section>
 
-  <section class="panel" id="m-forms">
+<details class="panel ref">
+    <summary><b>참고: 기본 양식에만 있는 행사</b> <span class="hint">송청에서 하지 않으면 무시해도 됩니다.</span></summary>
+    <div class="cols">
+      <div class="stack"><h3>왕의 자녀 서약식</h3><p>개학 시즌에 진행합니다.</p><ul class="dots"><li>예배실 데코(창고 물품 활용, 예배 후 정리·철수 필수)</li><li>뱃지 확인(주로 교역자가 주문, 점검만)</li><li>교사 드레스코드 안내(가급적 정장·세미정장)</li></ul></div>
+      <div class="stack"><h3>사역박람회</h3><ul class="dots"><li>전날까지 나눠 줄 간식과 홍보 팻말 준비 완료</li><li>당일은 대예배 전후 홍보가 필요하므로 사전 인원 배치</li></ul></div>
+      <div class="stack"><h3>플리마켓</h3><ul class="dots"><li>연말 봉사 비용 마련 등 목적을 정하고 매출 목표를 세움</li><li>분식·음료는 반사가, 굿즈 판매는 다른 교사가 담당</li><li>교역자가 바쁘면 행정팀이 굿즈 디자인·제작과 메뉴 확정을 주도</li></ul></div>
+    </div>
+  </details>
+</div>
+<div class="mstack mpage" id="p-forms" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>서식·채울 빈칸</h1><p>서식 목록과 송청 기준으로 채울 항목</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-forms">
     <div class="cgh"><h2>서식 목록</h2><span class="hint">공유 폴더 06_서식에 보관</span></div>
     <div class="tbl-wrap"><table class="stk">
       <thead><tr><th>서식</th><th>쓰는 때</th><th>관리자</th></tr></thead>
@@ -889,17 +926,17 @@ a.ev:hover { filter: brightness(1.15); }
       <li>부장 결재가 필요한 지출 금액 기준, 영수증·동의서 보관 기간</li>
     </ul>
   </section>
-
-  <details class="panel ref">
-    <summary><b>참고: 기본 양식에만 있는 행사</b> <span class="hint">송청에서 하지 않으면 무시해도 됩니다.</span></summary>
-    <div class="cols">
-      <div class="stack"><h3>왕의 자녀 서약식</h3><p>개학 시즌에 진행합니다.</p><ul class="dots"><li>예배실 데코(창고 물품 활용, 예배 후 정리·철수 필수)</li><li>뱃지 확인(주로 교역자가 주문, 점검만)</li><li>교사 드레스코드 안내(가급적 정장·세미정장)</li></ul></div>
-      <div class="stack"><h3>사역박람회</h3><ul class="dots"><li>전날까지 나눠 줄 간식과 홍보 팻말 준비 완료</li><li>당일은 대예배 전후 홍보가 필요하므로 사전 인원 배치</li></ul></div>
-      <div class="stack"><h3>플리마켓</h3><ul class="dots"><li>연말 봉사 비용 마련 등 목적을 정하고 매출 목표를 세움</li><li>분식·음료는 반사가, 굿즈 판매는 다른 교사가 담당</li><li>교역자가 바쁘면 행정팀이 굿즈 디자인·제작과 메뉴 확정을 주도</li></ul></div>
-    </div>
-  </details>
 </div>
-<div class="mstack" id="evView" hidden></div>
+<div class="mstack mpage" id="p-events" hidden>
+  <header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>행사별 페이지·공지</h1><p>행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</p></div></header>
+  <nav class="ptoc" aria-label="이 페이지 목차"></nav>
+<section class="panel" id="m-events">
+    <div class="cgh"><h2>행사 목록</h2><span class="hint">행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</span></div>
+    <div class="evgrid" id="evGrid"></div>
+  </section>
+</div>
+<div class="mstack mpage" id="p-bulletin" hidden></div>
+<div class="mstack mpage" id="evView" hidden></div>
 </div>
 
 <div class="wrap" id="toolView">
@@ -2559,28 +2596,128 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 
 <script>
+/* 주보 아카이브: 주보의 '교회 소식'만 옮겨 적은 자료. 같은 소식이 여러 주 실리면 처음 실린 날짜에 한 번만 두고 again에 다시 실린 날짜를 적습니다.
+   #bulletin(월별 전체) · #bulletin-m<월> · #bulletin-ev(행사별 전체) · #bulletin-ev-<분류> */
 {
-  const modes = document.getElementById('modes'), man = document.getElementById('manualView'), tool = document.getElementById('toolView');
-  const isStep = k => typeof STEPS !== 'undefined' && STEPS.some(s => s[0] === k);
-  function setMode(m, push) {
-    const t = m === 'tool';
-    man.hidden = t; tool.hidden = !t;
-    for (const b of modes.querySelectorAll('button')) { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    const sb = document.getElementById('selbar'); if (!t && sb) sb.hidden = true;
-    document.title = t ? '송청 반편성 Tool' : '송청 행정 매뉴얼';
-    if (push) {
-      try { if (t && typeof go === 'function' && typeof S !== 'undefined') go(S.step); else if (!t) history.replaceState(null, '', '#manual'); } catch (e) {}
-      window.scrollTo({ top: 0 });
+  const CATS = [
+    ['winter', '겨울 수련회', 'winter'], ['training', '신앙훈련·리더십', 'training'], ['ministry', '사역팀·특송'], ['word', '말씀·묵상'],
+    ['prayer', '기도'], ['schoolprayer', '학교기도모임'], ['outreach', '새친구·장결자'], ['teachers', '스승의 주일', 'teachers-day'],
+    ['baptism', '학습·세례·입교'], ['summer', '여름 수련회', 'summer'], ['parents', '학부모'], ['christmas', '크리스마스', 'christmas'],
+    ['assembly', '학생총회·임원 선출', 'assembly'], ['etc', '기타 행사']
+  ];
+  const CAT = Object.fromEntries(CATS.map(([k, n, ev]) => [k, { n, ev }]));
+  const B = [
+    { d: '2026-01-11', items: [
+      { c: ['winter'], t: '겨울수련회 신청', l: ['주제: 사랑하셔서 오시었네 (요일 4:9)', '일정: 1/23(금) ~ 1/25(주일), 2박 3일', '장소: 충주 켄싱턴 리조트 (충청북도 충주시 앙성면 산전장수1길 103)', '접수: 1/18(주일)까지, 회비 70,000원', '신청: 구글폼 (QR, 송청 링크 모음)'] },
+      { c: ['prayer', 'winter'], t: '토토기 기도회 (토요일 토요일은 기도회!)', l: ['수련회를 위해 학생·선생님·부모님이 함께 기도합니다.', '1/17(토) 오전 8시, 드림센터 602호'] },
+      { c: ['word'], t: '설교노트 + 필사노트 배부', l: ['26년 상반기 설교노트, 매주 말씀을 필기합니다.', "노트 앞쪽 '사오필사'(사랑하셔서 오시었네 45필사: 4가지 카테고리 말씀 5번씩)를 마치면 선물"] },
+      { c: ['word'], t: '한 구절 묵상 1·2월호 배부', l: [] }
+    ] },
+    { d: '2026-02-01', items: [
+      { c: ['winter'], t: '겨울수련회 마무리 감사', l: ['겨울수련회를 은혜 가운데 마쳤습니다.'] },
+      { c: ['training'], t: '신앙훈련 신청', l: ['모집: 2/1(주일) ~ 2/15(주일) 18시', '진행: 3/7(토) ~ 5/23(토) 오전 9:30 ~ 12시', '신청서 참고'] },
+      { c: ['ministry'], t: '사역팀(찬양팀·예배팀) 지원', l: ['모집: 2/1(주일) ~ 2/15(주일) 18시', '활동: 3/1(주일) ~ 6/21(주일)', '찬양팀, 예배팀(예배위원, 환영 등)'] },
+      { c: ['training'], t: '청소년 학생 리더십 캠프', l: ['일정: 2/27(금) ~ 2/28(토)', '대상: 서현·송림 청소년 리더십(학생임원, 사역팀, 26-1 신앙훈련생)', '신청: 2/8(주일) ~ 2/15(주일)'] }
+    ] },
+    { d: '2026-03-08', items: [
+      { c: ['word'], t: '한 구절 묵상 프리퀀시 (3·4월)', l: ['선생님께 인증받고 스티커를 붙입니다.', '쿠폰 참고'], again: ['2026-03-22'] },
+      { c: ['prayer'], t: '잘 다녀와 기도운동', l: ['자녀를 위해 매일 축복하며 기도하는 운동입니다.', '패키징을 부모님께 전해 드리고, 기도 후 자가 체크 스티커를 붙입니다.', '패키징·기도문 이미지 참고'], again: ['2026-03-22'] },
+      { c: ['training', 'ministry'], t: '사역팀·신앙훈련 시작', l: ['일정은 단톡방으로 안내합니다.'] },
+      { c: ['schoolprayer'], t: '학교기도모임 참여 및 개척', l: ['문의: 김정나 선생님 (010-5664-6903)'] }
+    ] },
+    { d: '2026-03-22', items: [
+      { c: ['etc'], t: '반별 피크닉', l: ['체육활동, 맛집 탐방, 카페 등', '기간: 3/15(주일) ~ 4/25(토)', "미션: '가장 행복한 순간' 사진을 목사님께 보내기"] },
+      { c: ['schoolprayer'], t: '학교기도모임 소그룹 교재 출간', l: ['리더가 필요하면 김정나 선생님(010-5664-6903)께 신청·수령'] }
+    ] },
+    { d: '2026-05-10', items: [
+      { c: ['outreach'], t: "'잃은 양 기프트박스' 포장", l: ['반모임 시간에 장결자·잃은 양을 위한 기프트박스를 만들며 기도로 준비합니다.'] },
+      { c: ['teachers'], t: '스승의 주일 편지 준비', l: ['다음 주가 스승의 주일입니다. 다음 주 주일까지 편지를 써 주세요.', '편지지는 예배 전후 입구에 있습니다.'] },
+      { c: ['baptism'], t: '2026 상반기 학습·세례·입교 안내', l: ['교육: 5/23, 5/30(토) 13 ~ 15시', '문답 시험: 6/7(주일) 1·2부 예배 직후', '예식: 6/14(주일) 1·2부 예배 시'], again: ['2026-05-17', '2026-06-07'] }
+    ] },
+    { d: '2026-05-17', items: [
+      { c: ['outreach'], t: '잃은 양 기프트박스 배송', l: ['배송 중입니다. 받는 친구를 위해 기도하고 연락해 주세요.'] },
+      { c: ['outreach'], t: 'WAYHOME 예배', l: ['5/31(주일), 간식과 행사', '새친구·장결자를 초청해 주세요.'] },
+      { c: ['word'], t: '한 구절 묵상 프리퀀시 시상', l: ['다음 주 시상식, 하프·완료 학생은 참석해 주세요.'] }
+    ] },
+    { d: '2026-06-07', items: [
+      { c: ['training'], t: '상반기 신앙훈련 수료식', l: ['오늘 예배 후'] },
+      { c: ['summer', 'ministry'], t: '여름수련회 찬양팀 모집', l: ['수련회: 7/24(금) ~ 7/26(주일)', '연습: 6/20부터 매주 13 ~ 15시', '신청: 구글폼'], again: ['2026-06-14'] }
+    ] },
+    { d: '2026-06-14', items: [
+      { c: ['baptism'], t: '세례·입교식', l: ['오늘 예배 시'] },
+      { c: ['summer'], t: '여름수련회 일정', l: ['7/24(금) ~ 7/26(주일), 가평 켄싱턴리조트'] },
+      { c: ['parents'], t: '청소년 학부모 세미나: 자녀의 고유한 소명을 발견하는 시간', l: ['6/20(토) 10 ~ 12시, 드림센터 602호', '강사: 신건 목사 (빌드업미니스트리 대표)', '대상: 청소년부(중1 ~ 고3) 학부모 120명', '1부 사울의 갑옷과 강점의 패러다임 / 2부 강점 사진 분석과 자녀 맞춤형 양육'] }
+    ] },
+    { d: '2026-09-13', note: "주보에는 '25.09.13'으로 인쇄됨. 안의 날짜(9/19 토, 9/20 주일, 10/10 토)가 2026년 달력과 맞아 2026년으로 정리", items: [
+      { c: ['schoolprayer'], t: '학교기도모임 신청', l: ['김정나 선생님 (010-5664-6903)'] },
+      { c: ['word'], t: '한 구절 묵상 프리퀀시 (9·10월)', l: ['매주 인증하고 스티커를 모으면 선물'] },
+      { c: ['prayer', 'ministry'], t: '특별새벽기도 특송 신청', l: ['10/10(토) 특새 청소년 특송', '연습 2회 이상 참석: 9/19(토) 13:30 ~ 15:00 부서별(드림센터 1009호), 9/20(주일) 13:30 ~ 15:00 전체(801호), 10/4(주일) 13:30 ~ 15:00 전체(202호 유치부실)', '모집: 9/13(주일) 밤 12시까지, 선착순 120명', '신청: 온라인 링크(QR)'] }
+    ] },
+    { d: '2026-11-01', items: [
+      { c: ['word'], t: '사도신경 6주 과정', l: ['오늘부터 6주간 사도신경을 주제로 말씀과 나눔', '소책자 배부'] },
+      { c: ['christmas'], t: '크리스마스 성극팀 모집', l: ['모집: 11/1(주일) ~ 11/15(주일) 13시', '분야: 연기, CCD 워십댄스, 찬양, 기획 및 연출', '공연: 12/27(주일) 예배 시, 연습 일정은 추후 공지'], again: ['2026-11-15'] },
+      { c: ['baptism'], t: '하반기 학습·입교·세례식 신청', l: ['신청: 10/25(주일) ~ 11/8(주일) 13시, QR 신청서', '예식: 11/29(주일) 예배 시'] },
+      { c: ['word'], t: '한 구절 묵상 11·12월호 배부', l: [] }
+    ] },
+    { d: '2026-11-15', items: [
+      { c: ['etc'], t: '추수감사주일', l: ['감사의 마음을 게시판에 붙여 주세요.', '헌금봉투는 입구 테이블에 있습니다.'] },
+      { c: ['christmas'], t: '크리스마스 공연팀 모집', l: ['모집: 11/15(주일) ~ 11/22(주일) 13시', '연주, CCD 워십댄스, 찬양 등 개인 또는 팀', '공연: 12/27 예배 시', '전호진 목사님께 연락 (22일 오후 확정)'] },
+      { c: ['schoolprayer'], t: '에클레시아(학교기도운동) 홈페이지 리뉴얼', l: ['학교 현황과 스토리를 볼 수 있습니다. (QR)'] }
+    ] },
+    { d: '2026-11-29', items: [
+      { c: ['baptism'], t: '하반기 세례·입교식', l: ['오늘 예배 시', '1부 조나단, 2부 장윤우'] },
+      { c: ['christmas'], t: '크리스마스 데코 참여', l: ['12/5(토) 13:30 ~ 17시 (부분 참석 가능), 누구나', '송림 도서관 5층 예배당', '문의: 노수연 선생님 (010-2781-0991)'] },
+      { c: ['assembly'], t: '2026년도 제3회 송림 청소년부 학생총회 (27년 학생임원 선출)', l: ['후보 등록: 11/29(주일) ~ 12/6(주일)', '인터뷰: 12/7(월) ~ 12/12(토)', '후보 발표: 12/13(주일)', '연설·투표: 12/20(주일) 1·2부 예배', '자격: 회장 17 ~ 18세(고1 ~ 고2), 부회장·총무 나이 제한 없음, 신앙훈련 수료, 본이 되는 자', '선출: 1·2부 회장(예배 사회, 임원진 대표), 부회장(부대표), 총무(예배 광고, 실무), 중복 출마 가능', '신청서(이름, 학년·1부/2부, 연락처, 부모님 연락처, 부모님 확인)는 출력해 비치'], again: ['2026-12-06'] },
+      { c: ['etc'], t: '사역축제 홍보 동참', l: ['오늘 본당 앞에서 선생님을 모집하는 부서 홍보, 예배 후 반별로 동참'] },
+      { c: ['training'], t: '하반기 신앙훈련 수료식', l: ["예배 광고 시간에 진행 (주보에는 '내일'로 적혀 있음)", '1부 이진호, 최민혁 / 2부 김다연, 이가희, 이서영, 이조이, 전예준'] }
+    ] },
+    { d: '2026-12-06', items: [
+      { c: ['christmas'], t: '크리스마스 특별예배', l: ['12/27(주일) 9:30 ~ 12:30', '9:30 찬양과 말씀이 있는 예배 / 10:30 나눔의 식탁교제(포틀럭 파티) / 11:30 성극과 공연이 있는 예배', '준비물: 나눠 먹을 과자 한 봉지, 예수님을 사랑하는 마음', '카드뉴스 참고'] }
+    ] }
+  ];
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const md = d => { const [, m, dd] = d.split('-').map(Number); return `${m}/${dd}`; };
+  const dayLabel = d => { const x = new Date(d + 'T00:00:00'); const w = x.getDay(); return `${x.getMonth() + 1}월 ${x.getDate()}일 (${w ? WD[w] : '주일'})`; };
+  const all = B.flatMap(b => b.items.map(it => ({ ...it, d: b.d })));
+  const months = [...new Set(B.map(b => +b.d.slice(5, 7)))];
+  const catsUsed = CATS.map(c => c[0]).filter(k => all.some(it => it.c.includes(k)));
+  const chipsOf = it => it.c.map(k => `<a class="chip bcat" href="#bulletin-ev-${k}">${h(CAT[k].n)}</a>`).join('');
+  const itemHtml = (it, withDate) => `<li class="bit">
+      <div class="bit-h">${withDate ? `<span class="bdate">${h(dayLabel(it.d))}</span>` : ''}<b>${h(it.t)}</b>${chipsOf(it)}</div>
+      ${it.l.length ? `<ul class="dots">${it.l.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : ''}
+      ${it.again ? `<p class="hint">다시 실린 주보: ${it.again.map(md).join(', ')}</p>` : ''}</li>`;
+  const page = document.getElementById('p-bulletin');
+
+  function render() {
+    const k = location.hash.slice(1);
+    if (k !== 'bulletin' && !k.startsWith('bulletin-')) return;
+    const evMode = k.startsWith('bulletin-ev');
+    const m = !evMode && /^bulletin-m(\d+)$/.test(k) ? +k.slice(10) : 0;
+    const cat = evMode && k.startsWith('bulletin-ev-') ? k.slice(12) : '';
+    const filt = evMode
+      ? `<a class="chip${cat ? '' : ' on'}" href="#bulletin-ev">전체</a>` + catsUsed.map(c => `<a class="chip${c === cat ? ' on' : ''}" href="#bulletin-ev-${c}">${h(CAT[c].n)} <i>${all.filter(it => it.c.includes(c)).length}</i></a>`).join('')
+      : `<a class="chip${m ? '' : ' on'}" href="#bulletin">전체</a>` + months.map(x => `<a class="chip${x === m ? ' on' : ''}" href="#bulletin-m${x}">${x}월</a>`).join('');
+    let body;
+    if (!evMode) {
+      body = months.filter(x => !m || x === m).map(x => `<section class="panel bmonth"><div class="cgh"><h2>${x}월</h2><span class="hint">주보 ${B.filter(b => +b.d.slice(5, 7) === x).length}주</span></div>
+        ${B.filter(b => +b.d.slice(5, 7) === x).map(b => `<article class="bday"><h3>${h(dayLabel(b.d))}</h3>${b.note ? `<p class="notice">${h(b.note)}</p>` : ''}<ol class="bitems">${b.items.map(it => itemHtml(it, false)).join('')}</ol></article>`).join('')}</section>`).join('');
+    } else {
+      body = catsUsed.filter(c => !cat || c === cat).map(c => { const its = all.filter(it => it.c.includes(c)); const ev = CAT[c].ev;
+        return `<section class="panel"><div class="cgh"><h2>${h(CAT[c].n)}</h2><span class="hint">${its.length}건${ev ? ` · <a href="#ev-${ev}">행사 페이지 →</a>` : ''}</span></div><ol class="bitems">${its.map(it => itemHtml(it, true)).join('')}</ol></section>`; }).join('');
     }
+    page.innerHTML = `<header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>주보 아카이브</h1><p>2026년 주보 ${B.length}주의 교회 소식 · 같은 소식은 처음 실린 주보에 한 번만 적었습니다.</p></div></header>
+      <section class="panel"><nav class="btabs" aria-label="보기 방식"><a href="#bulletin"${evMode ? '' : ' class="on" aria-current="page"'}>월별 보기</a><a href="#bulletin-ev"${evMode ? ' class="on" aria-current="page"' : ''}>행사별 보기</a></nav>
+        <div class="chips bfilt">${filt}</div></section>${body}`;
   }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-mode]'); if (b) { setMode(b.dataset.mode, true); return; }
-    const a = e.target.closest('#manualView a[href^="#m-"]'); if (a) { e.preventDefault(); const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
-  });
-  window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (isStep(k)) setMode('tool'); else if (k === 'manual') setMode('manual'); });
-  const h0 = location.hash.slice(1);
-  setMode(isStep(h0) ? 'tool' : 'manual');
-  for (const tb of document.querySelectorAll('.stk')) { const hs = [...tb.querySelectorAll('thead th')].map(x => x.textContent); for (const tr of tb.querySelectorAll('tbody tr')) [...tr.cells].forEach((c, i) => c.dataset.l = hs[i] || ''); }
+  window.addEventListener('hashchange', render);
+  render();
+  /* 행사 페이지에서 쓰는 '주보 소식' 목록 */
+  window.SC_BUL = {
+    count: B.length,
+    forEvent(evId) { const ks = CATS.filter(c => c[2] === evId).map(c => c[0]); const its = all.filter(it => it.c.some(c => ks.includes(c)));
+      return its.length ? { cat: ks[0], html: `<ol class="bitems">${its.map(it => itemHtml(it, true)).join('')}</ol>` } : null; }
+  };
 }
 </script>
 <script>
@@ -2618,11 +2755,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       steps: [['8주 전', '타이틀·내용 결정'], ['4주 전', '초청 명단 취합 시작'], ['1주 전', '등록 카드·선물 준비'], ['당일', '등록 카드 작성, 교역자 심방'], ['이후', '반 배정']],
       links: [['#m-new', '새 친구 반 배정']],
       drafts: [{ to: '학생·학부모', title: '새생명 축제 초청', body: '[송림청소년부] 새생명 축제에 친구를 초대해요\n\n일시: 10월 ○일 주일 ○시\n장소: ○○\n함께 오는 친구와 인도한 친구 모두에게 선물이 있어요.\n초청할 친구 이름을 ○월 ○일까지 반 선생님께 알려 주세요.' }] },
-    { id: 'assembly', name: '정기총회', when: '12월 셋째 주 주일(보통)', sum: '한 해 출석 통계와 결산을 보고하는 자리입니다.',
-      prep: ['연간 출석 통계 정리(12월까지 출결 정리 완료)', '연간 결산 보고 자료(회계)', '다음 해 예산안, 교사 계속 여부 조사 결과 공유', '회의록 작성 후 2일 안에 공유'],
-      steps: [['11월', '출결·결산 자료 정리 시작'], ['2주 전', '보고 자료 확정'], ['당일', '총회 진행'], ['2일 안', '회의록 공유']],
-      links: [['#m-att', '출석부 제작 / 출결 정리'], ['#m-acct', '회계 담당 업무']],
-      drafts: [{ to: '교사', title: '정기총회 안내', body: '[교사 공지] 정기총회 안내\n\n일시: 12월 ○일 주일 ○시\n장소: ○○\n안건: 연간 출석 통계, 결산 보고, 다음 해 예산안, 기타\n\n안건이 있으시면 ○월 ○일까지 행정팀에 알려 주세요.' }] },
+    { id: 'assembly', name: '정기총회(학생총회)', when: '12월 셋째 주 주일(보통) · 2026년 12/20', sum: '다음 해 학생임원(1·2부 회장, 부회장, 총무)을 뽑는 학생총회입니다. 3주 전 후보 등록부터 시작합니다.',
+      prep: ['학생총회 안내문과 후보 신청서(이름, 학년·1부/2부, 연락처, 부모님 연락처·확인) 출력해 비치', '후보 자격 확인: 회장 17~18세(고1~고2), 부회장·총무 나이 제한 없음, 신앙훈련 수료, 본이 되는 자', '후보 인터뷰 일정을 교역자와 조율', '연설 순서, 투표용지·투표함, 개표 인원 준비(1·2부 예배 각각)', '선출 결과 공지와 새 임원 인수인계 일정'],
+      steps: [['3주 전 주일', '안내·후보 등록 시작 (2026: 11/29~12/6)'], ['2주 전 주중', '후보 인터뷰 (12/7~12/12)'], ['1주 전 주일', '후보 발표 (12/13)'], ['당일', '1·2부 예배 연설·투표 (12/20)'], ['이후', '결과 공지, 인수인계']],
+      links: [['#m-train', '신앙훈련(수료 여부 확인)']],
+      drafts: [{ to: '학생·학부모', title: '학생총회 후보 등록 안내', body: '[송림청소년부] ○○년 학생임원 선출 학생총회\n\n후보 등록: ○/○(주일) ~ ○/○(주일)\n인터뷰: ○/○(월) ~ ○/○(토)\n후보 발표: ○/○(주일)\n연설·투표: ○/○(주일) 1·2부 예배\n\n자격: 회장 고1~고2, 부회장·총무 나이 제한 없음, 신앙훈련 수료자\n선출: 1·2부 회장, 부회장, 총무 (중복 출마 가능)\n신청서는 예배실 입구에 있습니다. 부모님 확인을 받아 제출해 주세요.' }] },
     { id: 'christmas', name: '크리스마스 연합예배', when: '12월', sum: '학생 연습 시간 등 고려할 것이 많아 적어도 2달 전(10월)부터 본격적으로 준비합니다.',
       prep: ['교사·반사 대상 공연 컨텐츠 모집, 장소 데코 계획', '연습 시간·장소 사전 조정 후 학생 모집', '부서 예산을 어디서 추가로 확보할지 미리 확인', '연습 간식비와 소품 비용을 고려해 예산을 남겨 둠', '당일 전체 간식(예: 피자) 여부 결정'],
       steps: [['10월', '컨텐츠 모집, 예산 확인'], ['11월', '학생 모집, 연습 시작'], ['12월 초', '리허설·소품 점검'], ['당일', '연합예배 진행']],
@@ -2642,7 +2779,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   const AUD = ['전체', '교사', '학생·학부모'];
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const view = $('#evView'), home = $('#manualHome'), grid = $('#evGrid');
+  const view = $('#evView'), grid = $('#evGrid');
   let db = null, usr = null, me = '', notes = [], loaded = false, failed = false, names = {}, cur = null, editing = null, draftFill = null;
 
   grid.innerHTML = EVENTS.map(e => `<a class="evcard" href="#ev-${e.id}"><b>${h(e.name)}</b><span>${h(e.when)}</span><i data-count="${e.id}"></i></a>`).join('');
@@ -2659,8 +2796,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       : !mine.length ? '<p class="hint">아직 올라온 공지가 없습니다. 아래에서 첫 공지를 올려 주세요.</p>' : '';
     const ed = editing ? notes.find(x => x.id === editing) : null;
     const pre = ed || draftFill || {};
+    const bul = window.SC_BUL ? window.SC_BUL.forEvent(e.id) : null;
     view.innerHTML = `
-      <header class="cover evcover"><div><a class="back" href="#manual">← 행정 매뉴얼</a><h1>${h(e.name)}</h1><p>${h(e.when)} · ${h(e.sum)}</p></div>
+      <header class="cover evcover"><div><a class="back" href="#p-events">← 행사별 페이지</a><h1>${h(e.name)}</h1><p>${h(e.when)} · ${h(e.sum)}</p></div>
         ${e.tool ? '<button class="btn" type="button" data-mode="tool">반편성 Tool 열기 →</button>' : ''}</header>
       <section class="panel"><div class="cgh"><h2>공지</h2><span class="hint">${mine.length ? mine.length + '건, 최신순' : ''}</span></div>
         ${state}
@@ -2675,9 +2813,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       </section>
       <div class="cols">
         <section class="panel"><h2>준비 사항</h2><ul class="ck">${e.prep.map(x => `<li>${h(x)}</li>`).join('')}</ul>
-          <p class="hint">관련 매뉴얼: ${e.links.map(([a, t]) => `<a href="${a}" data-back="${a}">${h(t)}</a>`).join(' · ')}</p></section>
+          <p class="hint">관련 매뉴얼: ${e.links.map(([a, t]) => `<a href="${a}">${h(t)}</a>`).join(' · ')}</p></section>
         <section class="panel"><h2>준비 일정</h2><ol class="tline vert">${e.steps.map(([w, t]) => `<li><b>${h(w)}</b><span>${h(t)}</span></li>`).join('')}</ol></section>
       </div>
+      ${bul ? `<section class="panel"><div class="cgh"><h2>주보 소식</h2><span class="hint">주보에 실린 관련 소식 · <a href="#bulletin-ev-${bul.cat}">주보 아카이브에서 보기 →</a></span></div>${bul.html}</section>` : ''}
       <section class="panel"><div class="cgh"><h2>공지 초안</h2><span class="hint">예시입니다. ○ 부분을 채워 쓰세요.</span></div>
         <div class="cols">${e.drafts.map((d, i) => `<article class="note draft"><header><span class="chip">${h(d.to)}</span><h3>${h(d.title)}</h3></header><p class="nbody">${h(d.body)}</p>
           <div class="row"><button class="btn small" type="button" data-dcopy="${i}">복사</button>${db ? `<button class="btn small" type="button" data-duse="${i}">이 초안으로 공지 쓰기</button>` : ''}</div></article>`).join('')}</div></section>`;
@@ -2688,15 +2827,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     const e = k.startsWith('ev-') ? EVENTS.find(x => x.id === k.slice(3)) : null;
     if (e !== cur) { editing = null; draftFill = null; }
     cur = e || null;
-    home.hidden = !!e; view.hidden = !e;
-    if (e) { render(); window.scrollTo({ top: 0 }); document.title = e.name + ' · 송청 행정 매뉴얼'; }
+    if (e) { render(); document.title = e.name + ' · 송청 행정 매뉴얼 & 아카이브'; }
   }
   window.addEventListener('hashchange', show);
 
   async function copy(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = '복사됨'; } catch (e) { btn.textContent = '복사 안 됨'; } setTimeout(() => { btn.textContent = '복사'; }, 1500); }
   view.addEventListener('click', async ev => {
     const t = ev.target;
-    const bk = t.closest('[data-back]'); if (bk) { ev.preventDefault(); location.hash = 'manual'; setTimeout(() => { const el = document.querySelector(bk.dataset.back); if (el) el.scrollIntoView(); }, 30); return; }
     const c = t.closest('[data-copy]'); if (c) { const n = notes.find(x => x.id === c.dataset.copy); if (n) copy(n.title + '\n\n' + n.body, c); return; }
     const dc = t.closest('[data-dcopy]'); if (dc) { copy(cur.drafts[+dc.dataset.dcopy].body, dc); return; }
     const du = t.closest('[data-duse]'); if (du) { editing = null; draftFill = cur.drafts[+du.dataset.duse]; render(); $('#nTitle').focus(); $('#nform').scrollIntoView({ block: 'center' }); return; }
@@ -2740,6 +2877,59 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   show();
   initDb();
+}
+</script>
+<script>
+/* 화면 이동: #home(메인 메뉴) · #p-<페이지> · #m-<항목>(그 항목이 든 페이지를 열고 이동) · #ev-<행사> · #bulletin… · 반편성 Tool 단계 */
+{
+  const APP = '송청 행정 매뉴얼 & 아카이브';
+  const modes = document.getElementById('modes'), man = document.getElementById('manualView'), tool = document.getElementById('toolView');
+  const pages = [...man.querySelectorAll('.mpage')];
+  const isStep = k => typeof STEPS !== 'undefined' && STEPS.some(s => s[0] === k);
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let curPage = null;
+  function setMode(m) {
+    const t = m === 'tool';
+    man.hidden = t; tool.hidden = !t;
+    for (const b of modes.querySelectorAll('button')) { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    const sb = document.getElementById('selbar'); if (!t && sb) sb.hidden = true;
+    if (t) { document.title = '송청 반편성 Tool'; curPage = null; }
+  }
+  function pageFor(k) {
+    if (!k || k === 'home' || k === 'manual') return 'p-home';
+    if (k.startsWith('ev-')) return 'evView';
+    if (k === 'bulletin' || k.startsWith('bulletin-')) return 'p-bulletin';
+    const el = document.getElementById(k), pg = el && el.closest('.mpage');
+    return pg ? pg.id : null;
+  }
+  function route() {
+    const k = decodeURIComponent(location.hash.slice(1));
+    if (isStep(k)) { setMode('tool'); return; }
+    const p = pageFor(k) || 'p-home';
+    setMode('manual');
+    for (const x of pages) x.hidden = x.id !== p;
+    const pg = document.getElementById(p), h1 = pg.querySelector('h1');
+    if (p !== 'evView') document.title = p === 'p-home' ? APP : (h1 ? h1.textContent + ' · ' : '') + APP;
+    const target = k && k !== p && !k.startsWith('bulletin') && !k.startsWith('ev-') ? document.getElementById(k) : null;
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: p === curPage && !reduce() ? 'smooth' : 'auto' }));
+    else if (p !== curPage || p === 'evView') window.scrollTo({ top: 0 });
+    curPage = p;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    if (b.dataset.mode === 'tool') { setMode('tool'); try { if (typeof go === 'function' && typeof S !== 'undefined') go(S.step); } catch (err) {} window.scrollTo({ top: 0 }); }
+    else if (location.hash.slice(1) === 'home') route(); else location.hash = 'home';
+  });
+  window.addEventListener('hashchange', route);
+  /* 각 페이지 위쪽 목차: 그 페이지의 패널 제목 */
+  for (const pg of pages) {
+    const toc = pg.querySelector('.ptoc'); if (!toc) continue;
+    const secs = [...pg.querySelectorAll('section.panel[id]')];
+    if (secs.length < 2) { toc.remove(); continue; }
+    toc.innerHTML = secs.map(s => { const t = s.querySelector('h2'); return `<a class="chip" href="#${s.id}">${t ? t.textContent : s.id}</a>`; }).join('');
+  }
+  for (const tb of document.querySelectorAll('.stk')) { const hs = [...tb.querySelectorAll('thead th')].map(x => x.textContent); for (const tr of tb.querySelectorAll('tbody tr')) [...tr.cells].forEach((c, i) => c.dataset.l = hs[i] || ''); }
+  route();
 }
 </script>
 </body>

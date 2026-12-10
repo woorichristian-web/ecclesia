@@ -33,11 +33,11 @@
       steps: [['8주 전', '타이틀·내용 결정'], ['4주 전', '초청 명단 취합 시작'], ['1주 전', '등록 카드·선물 준비'], ['당일', '등록 카드 작성, 교역자 심방'], ['이후', '반 배정']],
       links: [['#m-new', '새 친구 반 배정']],
       drafts: [{ to: '학생·학부모', title: '새생명 축제 초청', body: '[송림청소년부] 새생명 축제에 친구를 초대해요\n\n일시: 10월 ○일 주일 ○시\n장소: ○○\n함께 오는 친구와 인도한 친구 모두에게 선물이 있어요.\n초청할 친구 이름을 ○월 ○일까지 반 선생님께 알려 주세요.' }] },
-    { id: 'assembly', name: '정기총회', when: '12월 셋째 주 주일(보통)', sum: '한 해 출석 통계와 결산을 보고하는 자리입니다.',
-      prep: ['연간 출석 통계 정리(12월까지 출결 정리 완료)', '연간 결산 보고 자료(회계)', '다음 해 예산안, 교사 계속 여부 조사 결과 공유', '회의록 작성 후 2일 안에 공유'],
-      steps: [['11월', '출결·결산 자료 정리 시작'], ['2주 전', '보고 자료 확정'], ['당일', '총회 진행'], ['2일 안', '회의록 공유']],
-      links: [['#m-att', '출석부 제작 / 출결 정리'], ['#m-acct', '회계 담당 업무']],
-      drafts: [{ to: '교사', title: '정기총회 안내', body: '[교사 공지] 정기총회 안내\n\n일시: 12월 ○일 주일 ○시\n장소: ○○\n안건: 연간 출석 통계, 결산 보고, 다음 해 예산안, 기타\n\n안건이 있으시면 ○월 ○일까지 행정팀에 알려 주세요.' }] },
+    { id: 'assembly', name: '정기총회(학생총회)', when: '12월 셋째 주 주일(보통) · 2026년 12/20', sum: '다음 해 학생임원(1·2부 회장, 부회장, 총무)을 뽑는 학생총회입니다. 3주 전 후보 등록부터 시작합니다.',
+      prep: ['학생총회 안내문과 후보 신청서(이름, 학년·1부/2부, 연락처, 부모님 연락처·확인) 출력해 비치', '후보 자격 확인: 회장 17~18세(고1~고2), 부회장·총무 나이 제한 없음, 신앙훈련 수료, 본이 되는 자', '후보 인터뷰 일정을 교역자와 조율', '연설 순서, 투표용지·투표함, 개표 인원 준비(1·2부 예배 각각)', '선출 결과 공지와 새 임원 인수인계 일정'],
+      steps: [['3주 전 주일', '안내·후보 등록 시작 (2026: 11/29~12/6)'], ['2주 전 주중', '후보 인터뷰 (12/7~12/12)'], ['1주 전 주일', '후보 발표 (12/13)'], ['당일', '1·2부 예배 연설·투표 (12/20)'], ['이후', '결과 공지, 인수인계']],
+      links: [['#m-train', '신앙훈련(수료 여부 확인)']],
+      drafts: [{ to: '학생·학부모', title: '학생총회 후보 등록 안내', body: '[송림청소년부] ○○년 학생임원 선출 학생총회\n\n후보 등록: ○/○(주일) ~ ○/○(주일)\n인터뷰: ○/○(월) ~ ○/○(토)\n후보 발표: ○/○(주일)\n연설·투표: ○/○(주일) 1·2부 예배\n\n자격: 회장 고1~고2, 부회장·총무 나이 제한 없음, 신앙훈련 수료자\n선출: 1·2부 회장, 부회장, 총무 (중복 출마 가능)\n신청서는 예배실 입구에 있습니다. 부모님 확인을 받아 제출해 주세요.' }] },
     { id: 'christmas', name: '크리스마스 연합예배', when: '12월', sum: '학생 연습 시간 등 고려할 것이 많아 적어도 2달 전(10월)부터 본격적으로 준비합니다.',
       prep: ['교사·반사 대상 공연 컨텐츠 모집, 장소 데코 계획', '연습 시간·장소 사전 조정 후 학생 모집', '부서 예산을 어디서 추가로 확보할지 미리 확인', '연습 간식비와 소품 비용을 고려해 예산을 남겨 둠', '당일 전체 간식(예: 피자) 여부 결정'],
       steps: [['10월', '컨텐츠 모집, 예산 확인'], ['11월', '학생 모집, 연습 시작'], ['12월 초', '리허설·소품 점검'], ['당일', '연합예배 진행']],
@@ -57,7 +57,7 @@
   const AUD = ['전체', '교사', '학생·학부모'];
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const view = $('#evView'), home = $('#manualHome'), grid = $('#evGrid');
+  const view = $('#evView'), grid = $('#evGrid');
   let db = null, usr = null, me = '', notes = [], loaded = false, failed = false, names = {}, cur = null, editing = null, draftFill = null;
 
   grid.innerHTML = EVENTS.map(e => `<a class="evcard" href="#ev-${e.id}"><b>${h(e.name)}</b><span>${h(e.when)}</span><i data-count="${e.id}"></i></a>`).join('');
@@ -74,8 +74,9 @@
       : !mine.length ? '<p class="hint">아직 올라온 공지가 없습니다. 아래에서 첫 공지를 올려 주세요.</p>' : '';
     const ed = editing ? notes.find(x => x.id === editing) : null;
     const pre = ed || draftFill || {};
+    const bul = window.SC_BUL ? window.SC_BUL.forEvent(e.id) : null;
     view.innerHTML = `
-      <header class="cover evcover"><div><a class="back" href="#manual">← 행정 매뉴얼</a><h1>${h(e.name)}</h1><p>${h(e.when)} · ${h(e.sum)}</p></div>
+      <header class="cover evcover"><div><a class="back" href="#p-events">← 행사별 페이지</a><h1>${h(e.name)}</h1><p>${h(e.when)} · ${h(e.sum)}</p></div>
         ${e.tool ? '<button class="btn" type="button" data-mode="tool">반편성 Tool 열기 →</button>' : ''}</header>
       <section class="panel"><div class="cgh"><h2>공지</h2><span class="hint">${mine.length ? mine.length + '건, 최신순' : ''}</span></div>
         ${state}
@@ -90,9 +91,10 @@
       </section>
       <div class="cols">
         <section class="panel"><h2>준비 사항</h2><ul class="ck">${e.prep.map(x => `<li>${h(x)}</li>`).join('')}</ul>
-          <p class="hint">관련 매뉴얼: ${e.links.map(([a, t]) => `<a href="${a}" data-back="${a}">${h(t)}</a>`).join(' · ')}</p></section>
+          <p class="hint">관련 매뉴얼: ${e.links.map(([a, t]) => `<a href="${a}">${h(t)}</a>`).join(' · ')}</p></section>
         <section class="panel"><h2>준비 일정</h2><ol class="tline vert">${e.steps.map(([w, t]) => `<li><b>${h(w)}</b><span>${h(t)}</span></li>`).join('')}</ol></section>
       </div>
+      ${bul ? `<section class="panel"><div class="cgh"><h2>주보 소식</h2><span class="hint">주보에 실린 관련 소식 · <a href="#bulletin-ev-${bul.cat}">주보 아카이브에서 보기 →</a></span></div>${bul.html}</section>` : ''}
       <section class="panel"><div class="cgh"><h2>공지 초안</h2><span class="hint">예시입니다. ○ 부분을 채워 쓰세요.</span></div>
         <div class="cols">${e.drafts.map((d, i) => `<article class="note draft"><header><span class="chip">${h(d.to)}</span><h3>${h(d.title)}</h3></header><p class="nbody">${h(d.body)}</p>
           <div class="row"><button class="btn small" type="button" data-dcopy="${i}">복사</button>${db ? `<button class="btn small" type="button" data-duse="${i}">이 초안으로 공지 쓰기</button>` : ''}</div></article>`).join('')}</div></section>`;
@@ -103,15 +105,13 @@
     const e = k.startsWith('ev-') ? EVENTS.find(x => x.id === k.slice(3)) : null;
     if (e !== cur) { editing = null; draftFill = null; }
     cur = e || null;
-    home.hidden = !!e; view.hidden = !e;
-    if (e) { render(); window.scrollTo({ top: 0 }); document.title = e.name + ' · 송청 행정 매뉴얼'; }
+    if (e) { render(); document.title = e.name + ' · 송청 행정 매뉴얼 & 아카이브'; }
   }
   window.addEventListener('hashchange', show);
 
   async function copy(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = '복사됨'; } catch (e) { btn.textContent = '복사 안 됨'; } setTimeout(() => { btn.textContent = '복사'; }, 1500); }
   view.addEventListener('click', async ev => {
     const t = ev.target;
-    const bk = t.closest('[data-back]'); if (bk) { ev.preventDefault(); location.hash = 'manual'; setTimeout(() => { const el = document.querySelector(bk.dataset.back); if (el) el.scrollIntoView(); }, 30); return; }
     const c = t.closest('[data-copy]'); if (c) { const n = notes.find(x => x.id === c.dataset.copy); if (n) copy(n.title + '\n\n' + n.body, c); return; }
     const dc = t.closest('[data-dcopy]'); if (dc) { copy(cur.drafts[+dc.dataset.dcopy].body, dc); return; }
     const du = t.closest('[data-duse]'); if (du) { editing = null; draftFill = cur.drafts[+du.dataset.duse]; render(); $('#nTitle').focus(); $('#nform').scrollIntoView({ block: 'center' }); return; }
