@@ -7,12 +7,13 @@
   const isStep = k => typeof STEPS !== 'undefined' && STEPS.some(s => s[0] === k);
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let curPage = null;
+  const fab = document.createElement('a'); fab.className = 'backfab'; fab.hidden = true; document.body.appendChild(fab);
   function setMode(m) {
     const t = m === 'tool';
     man.hidden = t; tool.hidden = !t;
     for (const b of modes.querySelectorAll('button')) { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     const sb = document.getElementById('selbar'); if (!t && sb) sb.hidden = true;
-    if (t) { document.title = '송청 반편성 Tool'; curPage = null; }
+    if (t) { document.title = '송청 반편성 Tool'; curPage = null; fab.hidden = false; fab.href = '#home'; fab.textContent = '← 메인'; }
   }
   function pageFor(k) {
     if (!k || k === 'home' || k === 'manual') return 'p-home';
@@ -33,8 +34,11 @@
     if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: p === curPage && !reduce() ? 'smooth' : 'auto' }));
     else if (p !== curPage || p === 'evView') window.scrollTo({ top: 0 });
     curPage = p;
+    const up = p === 'evView' ? ['#p-events', '← 행사 목록'] : ['#home', '← 메인'];
+    fab.hidden = p === 'p-home'; fab.href = up[0]; fab.textContent = up[1];
   }
   document.addEventListener('click', e => {
+    if (e.target.closest('.backfab') && location.hash === fab.getAttribute('href')) { e.preventDefault(); route(); return; }
     const b = e.target.closest('[data-mode]'); if (!b) return;
     if (b.dataset.mode === 'tool') { setMode('tool'); try { if (typeof go === 'function' && typeof S !== 'undefined') go(S.step); } catch (err) {} window.scrollTo({ top: 0 }); }
     else if (location.hash.slice(1) === 'home') route(); else location.hash = 'home';

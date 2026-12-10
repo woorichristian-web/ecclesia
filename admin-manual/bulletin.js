@@ -104,15 +104,35 @@
     let body;
     if (!evMode) {
       body = months.filter(x => !m || x === m).map(x => `<section class="panel bmonth"><div class="cgh"><h2>${x}월</h2><span class="hint">주보 ${B.filter(b => +b.d.slice(5, 7) === x).length}주</span></div>
-        ${B.filter(b => +b.d.slice(5, 7) === x).map(b => `<article class="bday"><h3>${h(dayLabel(b.d))}</h3>${b.note ? `<p class="notice">${h(b.note)}</p>` : ''}<ol class="bitems">${b.items.map(it => itemHtml(it, false)).join('')}</ol></article>`).join('')}</section>`).join('');
+        ${B.filter(b => +b.d.slice(5, 7) === x).map(b => `<article class="bday"><div class="bday-h"><h3>${h(dayLabel(b.d))}</h3><button class="btn small" type="button" data-bcopy="${b.d}">이 날 소식 복사</button></div>${b.note ? `<p class="notice">${h(b.note)}</p>` : ''}<ol class="bitems">${b.items.map(it => itemHtml(it, false)).join('')}</ol></article>`).join('')}</section>`).join('');
     } else {
       body = catsUsed.filter(c => !cat || c === cat).map(c => { const its = all.filter(it => it.c.includes(c)); const ev = CAT[c].ev;
-        return `<section class="panel"><div class="cgh"><h2>${h(CAT[c].n)}</h2><span class="hint">${its.length}건${ev ? ` · <a href="#ev-${ev}">행사 페이지 →</a>` : ''}</span></div><ol class="bitems">${its.map(it => itemHtml(it, true)).join('')}</ol></section>`; }).join('');
+        return `<section class="panel"><div class="cgh"><h2>${h(CAT[c].n)}</h2><span class="hint">${its.length}건${ev ? ` · <a href="#ev-${ev}">행사 페이지 →</a>` : ''}</span><button class="btn small" type="button" data-ccopy="${c}">이 행사 소식 복사</button></div><ol class="bitems">${its.map(it => itemHtml(it, true)).join('')}</ol></section>`; }).join('');
     }
     page.innerHTML = `<header class="cover pcover"><div><a class="back" href="#home">← 메인</a><h1>주보 아카이브</h1><p>2026년 주보 ${B.length}주의 교회 소식 · 같은 소식은 처음 실린 주보에 한 번만 적었습니다.</p></div></header>
       <section class="panel"><nav class="btabs" aria-label="보기 방식"><a href="#bulletin"${evMode ? '' : ' class="on" aria-current="page"'}>월별 보기</a><a href="#bulletin-ev"${evMode ? ' class="on" aria-current="page"' : ''}>행사별 보기</a></nav>
         <div class="chips bfilt">${filt}</div></section>${body}`;
   }
+  /* 날짜별 복사: 카톡·문자에 붙여 넣기 좋은 글로 */
+  function dayText(b) {
+    return `[송림청소년부 교회 소식] ${dayLabel(b.d)}\n\n` + [...b.items, ...all.filter(it => it.again && it.again.includes(b.d))].map((it, i) => `${i + 1}. ${it.t}` + it.l.map(x => `\n- ${x}`).join('')).join('\n\n');
+  }
+  function catText(c) {
+    return `[송림청소년부 교회 소식] ${CAT[c].n}\n\n` + all.filter(it => it.c.includes(c)).map((it, i) => `${i + 1}. ${it.t} (${md(it.d)} 주보${it.again ? ', ' + it.again.map(md).join(', ') + ' 재게재' : ''})` + it.l.map(x => `\n- ${x}`).join('')).join('\n\n');
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+  }
+  page.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-bcopy], [data-ccopy]'); if (!btn) return;
+    let t;
+    if (btn.dataset.bcopy) { const b = B.find(x => x.d === btn.dataset.bcopy); if (!b) return; t = dayText(b); }
+    else { const c = btn.dataset.ccopy; if (!CAT[c]) return; t = catText(c); }
+    const label = btn.textContent, ok = await copyText(t);
+    btn.textContent = ok ? '복사됨' : '복사 안 됨'; setTimeout(() => { if (btn.isConnected) btn.textContent = label; }, 1500);
+  });
   window.addEventListener('hashchange', render);
   render();
   /* 행사 페이지에서 쓰는 '주보 소식' 목록 */
