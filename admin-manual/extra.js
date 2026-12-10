@@ -7,7 +7,7 @@
     man.hidden = t; tool.hidden = !t;
     for (const b of modes.querySelectorAll('button')) { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     const sb = document.getElementById('selbar'); if (!t && sb) sb.hidden = true;
-    document.title = t ? '송청 수련회 반편성 Tool' : '송청 행정 매뉴얼';
+    document.title = t ? '송청 반편성 Tool' : '송청 행정 매뉴얼';
     if (push) {
       try { if (t && typeof go === 'function' && typeof S !== 'undefined') go(S.step); else if (!t) history.replaceState(null, '', '#manual'); } catch (e) {}
       window.scrollTo({ top: 0 });

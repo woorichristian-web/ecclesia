@@ -14,5 +14,6 @@ head = '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta
 # tool file: <title>... <style>...</style> then body markup; split at end of </style>
 i = src.index('</style>') + len('</style>')
 out = head + src[:i] + '\n</head>\n<body>\n' + src[i:] + '\n' + js + '</body>\n</html>\n'
+out = out.replace('수련회 반편성 Tool', '반편성 Tool').replace('수련회 반편성 도구', '반편성 도구')
 (here / 'index.html').write_text(out, encoding='utf-8')
 print(len(out))
