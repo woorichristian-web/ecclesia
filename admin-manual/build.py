@@ -3,7 +3,7 @@ here = pathlib.Path(__file__).parent
 src = (here.parent / 'retreat-groups' / 'index.html').read_text(encoding='utf-8')
 part = (here / 'manual.part.html').read_text(encoding='utf-8')
 css = (here / 'extra.css').read_text(encoding='utf-8')
-js = (here / 'extra.js').read_text(encoding='utf-8')
+js = (here / 'extra.js').read_text(encoding='utf-8') + (here / 'events.js').read_text(encoding='utf-8')
 def once(s, old, new):
     assert s.count(old) == 1, old
     return s.replace(old, new)

@@ -1,4 +1,5 @@
 <div class="wrap" id="manualView">
+<div class="mstack" id="manualHome">
   <header class="cover">
     <div>
       <h1>송림청소년부 행정 매뉴얼</h1>
@@ -17,8 +18,13 @@
       <div class="ovc"><h3>3. 비용 관련</h3>
         <a href="#m-acct">회계 담당 업무</a><a href="#m-fee">교사회비 관리 / 집행</a><a href="#m-dona">후원금 관리</a><a href="#m-receipt">영수증 처리</a></div>
       <div class="ovc"><h3>4. 주요 행사·프로그램 준비</h3>
-        <a href="#m-year">연간 일정</a><a href="#m-retreat">수련회 - 프로세스</a><a href="#m-rsheet">수련회 - 통합시트·반편성</a><a href="#m-train">10주 신앙훈련 / 홀리틴즈</a><a href="#m-festival">새생명 축제</a><a href="#m-xmas">크리스마스 연합예배 / 연말</a></div>
+        <a href="#m-year">연간 일정</a><a href="#m-retreat">수련회 - 프로세스</a><a href="#m-rsheet">수련회 - 통합시트·반편성</a><a href="#m-events">행사별 페이지·공지 →</a></div>
     </div>
+  </section>
+
+  <section class="panel" id="m-events">
+    <div class="cgh"><h2>행사별 페이지</h2><span class="hint">행사를 누르면 준비 사항, 준비 일정, 공지 초안과 올라온 공지를 볼 수 있습니다.</span></div>
+    <div class="evgrid" id="evGrid"></div>
   </section>
 
   <section class="panel" id="m-roles">
@@ -264,20 +270,20 @@
   <h2 class="part">4. 주요 행사·프로그램 준비</h2>
 
   <section class="panel" id="m-year">
-    <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 칸이 행사입니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
+    <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 행사를 누르면 행사 페이지와 공지가 열립니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
     <div class="year">
-      <div class="mo"><b>1월</b><span class="ev">겨울 수련회</span><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
+      <div class="mo"><b>1월</b><a class="ev" href="#ev-winter">겨울 수련회</a><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
       <div class="mo"><b>2월</b><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
-      <div class="mo"><b>3월</b><span class="ev">10주 신앙훈련 시작</span><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
-      <div class="mo"><b>5월</b><span class="ev">스승의날 주일</span><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
+      <div class="mo"><b>3월</b><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
+      <div class="mo"><b>5월</b><a class="ev" href="#ev-teachers-day">스승의날 주일</a><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
       <div class="mo"><b>6월</b><p>여름 수련회 신청·동의서·보험·반편성</p></div>
-      <div class="mo"><b>7월</b><span class="ev">여름 수련회</span></div>
+      <div class="mo"><b>7월</b><a class="ev" href="#ev-summer">여름 수련회</a></div>
       <div class="mo"><b>8월</b><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
-      <div class="mo"><b>10월</b><span class="ev">새생명 축제</span><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
+      <div class="mo"><b>10월</b><a class="ev" href="#ev-festival">새생명 축제</a><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
       <div class="mo"><b>11월</b><p>다음 해 예산안, 교사 계속 여부 조사, 양육카드 배부, 겨울 수련회 기획</p></div>
-      <div class="mo"><b>12월</b><span class="ev">정기총회</span><span class="ev">크리스마스 연합예배</span><span class="ev">연말 시상식</span><p>정기총회는 보통 셋째 주 주일: 연간 출석 통계·결산 보고. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
+      <div class="mo"><b>12월</b><a class="ev" href="#ev-assembly">정기총회</a><a class="ev" href="#ev-christmas">크리스마스 연합예배</a><a class="ev" href="#ev-awards">연말 시상식</a><p>정기총회는 보통 셋째 주 주일: 연간 출석 통계·결산 보고. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
     </div>
-    <p class="hint">교사 단합대회는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
+    <p class="hint"><a href="#ev-teacher-mt">교사 단합대회</a>는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
   </section>
 
   <section class="panel" id="m-retreat">
@@ -397,4 +403,6 @@
       <div class="stack"><h3>플리마켓</h3><ul class="dots"><li>연말 봉사 비용 마련 등 목적을 정하고 매출 목표를 세움</li><li>분식·음료는 반사가, 굿즈 판매는 다른 교사가 담당</li><li>교역자가 바쁘면 행정팀이 굿즈 디자인·제작과 메뉴 확정을 주도</li></ul></div>
     </div>
   </details>
+</div>
+<div class="mstack" id="evView" hidden></div>
 </div>

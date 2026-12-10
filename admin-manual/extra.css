@@ -63,3 +63,31 @@
 .rt td:first-child { white-space: nowrap; color: var(--accent); }
 details.ref summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; min-height: 28px; }
 html { scroll-padding-top: 16px; }
+.mstack { display: flex; flex-direction: column; gap: 16px; }
+.mstack[hidden] { display: none; }
+.evgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.evcard { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--surface); text-decoration: none; color: var(--ink) !important; min-height: 76px; }
+.evcard b { font-size: 15px; }
+.evcard span { color: var(--muted); font-size: 13px; }
+.evcard i { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; margin-top: auto; }
+.evcard:hover, .evcard:focus-visible { background: var(--accent-soft); outline: none; }
+a.ev { text-decoration: none; }
+a.ev:hover { filter: brightness(1.15); }
+.evcover { min-height: 0; }
+.evcover .back { color: #b9d3da !important; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 14px; }
+.evcover .back:hover { color: #fff !important; }
+.evcover p { max-width: 70ch; line-height: 1.55; }
+.notes { display: flex; flex-direction: column; gap: 10px; }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--sunken); }
+.note header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.note h3 { font-size: 15px; }
+.note.draft { background: var(--surface); border-style: dashed; }
+.nbody { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px !important; }
+.nform { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.nform .inp { font-size: 16px; }
+.nform .form-grid { grid-template-columns: minmax(0, 160px) minmax(0, 1fr); }
+@media (max-width: 600px) { .nform .form-grid { grid-template-columns: minmax(0, 1fr); } }
+.tline.vert { grid-template-columns: minmax(0, 1fr); }
+.tline.vert li { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; gap: 14px; align-items: baseline; }
+.tline.vert li:last-child { border-bottom: 0; }
+.tline.vert b { min-width: 6.5em; }
