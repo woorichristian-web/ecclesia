@@ -15,7 +15,7 @@
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mode]'); if (b) { setMode(b.dataset.mode, true); return; }
-    const a = e.target.closest('.mnav a'); if (a) { e.preventDefault(); const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    const a = e.target.closest('#manualView a[href^="#m-"]'); if (a) { e.preventDefault(); const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   });
   window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (isStep(k)) setMode('tool'); else if (k === 'manual') setMode('manual'); });
   const h0 = location.hash.slice(1);
