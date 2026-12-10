@@ -73,6 +73,7 @@ html { scroll-padding-top: 16px; }
 .evcard i { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; margin-top: auto; }
 .evcard:hover, .evcard:focus-visible { background: var(--accent-soft); outline: none; }
 a.ev { text-decoration: none; }
+#manualView .mo a.ev { color: var(--accent-ink); }
 a.ev:hover { filter: brightness(1.15); }
 .evcover { min-height: 0; }
 .evcover .back { color: #bfd9f4 !important; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 14px; }

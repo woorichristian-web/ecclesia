@@ -234,7 +234,8 @@ body.picking [data-drop] { cursor: pointer; border-style: dashed; border-color: 
 .tfrows { display: flex; flex-direction: column; gap: 6px; }
 .tfrow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto auto; gap: 6px; align-items: center; }
 .tfrow .chip { justify-self: start; }
-@media (max-width: 560px) { .tfrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tfrow.staffrow { grid-template-columns: minmax(0, 1fr) auto auto; }
+@media (max-width: 560px) { .tfrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tfrow.staffrow { grid-template-columns: minmax(0, 1fr) auto auto; } }
 .slotlist { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
 .team-tile .pos { flex-direction: column; align-items: flex-start; gap: 4px; }
 .poshead { display: flex; align-items: center; gap: 6px; width: 100%; }
@@ -469,6 +470,7 @@ html { scroll-padding-top: 16px; }
 .evcard i { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; margin-top: auto; }
 .evcard:hover, .evcard:focus-visible { background: var(--accent-soft); outline: none; }
 a.ev { text-decoration: none; }
+#manualView .mo a.ev { color: var(--accent-ink); }
 a.ev:hover { filter: brightness(1.15); }
 .evcover { min-height: 0; }
 .evcover .back { color: #bfd9f4 !important; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 14px; }
@@ -548,7 +550,7 @@ a.ev:hover { filter: brightness(1.15); }
   </section>
   <section class="panel">
     <div class="cgh"><h2>아카이브·도구</h2></div>
-    <div class="hub"><a class="hubcard" href="#p-events"><b>행사별 페이지·공지</b><span>행사마다 준비 사항, 일정, 공지 초안, 올라온 공지</span><small>겨울·여름 수련회 · 학생총회 · 크리스마스 외</small></a><a class="hubcard" href="#bulletin"><b>주보 아카이브</b><span>2026년 주보의 교회 소식을 월별·행사별로</span><small>월별 보기 · 행사별 보기</small></a><button type="button" class="hubcard tool" data-mode="tool"><b>반편성 Tool</b><span>엑셀 명단으로 반·버스·숙소 배정</span><small>명단 올리기 · 반 배치 · 버스 · 숙소</small></button></div>
+    <div class="hub"><a class="hubcard" href="#p-events"><b>행사별 페이지·공지</b><span>행사마다 준비 사항, 일정, 공지 초안, 올라온 공지</span><small>겨울·여름 수련회 · 학생총회 · 크리스마스 외</small></a><a class="hubcard" href="#bulletin"><b>주보 아카이브</b><span>2026년 주보의 교회 소식을 월별·행사별로</span><small>월별 보기 · 행사별 보기</small></a><button type="button" class="hubcard tool" data-mode="tool"><b>반편성 Tool</b><span>엑셀 명단을 올려 반 배치</span><small>명단 올리기 · 기본 정보 · 반 배치</small></button></div>
   </section>
 </div>
 <div class="mstack mpage" id="p-basic" hidden>
@@ -561,27 +563,28 @@ a.ev:hover { filter: brightness(1.15); }
       <tbody>
         <tr><td><b>담당 교역자</b></td><td>최종 결재, 교회 행정실·당회와 소통, 새친구 심방</td><td>전호진 목사님</td></tr>
         <tr><td><b>부장</b></td><td>예산 승인, 교사회 주관, 대외 보고, 헌금계수표 서명</td><td>1부 강현미 부장님<br>2부 전성배 부장님</td></tr>
-        <tr><td><b>기획·행정</b></td><td>출석·명단·문서 관리, 주보·공지, 행정시트, 대체 반사 수배</td><td>김정나</td></tr>
+        <tr><td><b>행정팀장</b></td><td>행정팀 총괄. 출석·명단·문서 관리, 주보·공지, 행정시트, 대체 반사 수배</td><td>김정나</td></tr>
+        <tr><td><b>행정팀원</b></td><td>행정팀장을 도와 출석·명단·자료 정리, 주일 현장 업무 지원</td><td>박인애</td></tr>
         <tr><td><b>회계</b></td><td>예산 청구·지출, 인원 파악(학생·교사), 주일 보고, 행사 재정·간식 소통, 월 결산</td><td>박진아</td></tr>
         <tr><td><b>새친구 담당</b></td><td>새친구 등록 카드, 반 배정 요청, 정착 관리</td><td>1부 이정은<br>2부 김경용</td></tr>
         <tr><td><b>반사(담임교사)</b></td><td>반 출석 체크, 결석자 연락, 심방 기록</td><td>각 반 담임</td></tr>
       </tbody>
     </table></div>
-    <ul class="dots"><li>결재선: 반사 → 기획·행정(또는 회계) → 부장 → 담당 교역자. 교회 재정 규정과 다르면 교회 규정을 따릅니다.</li></ul>
+    <ul class="dots"><li>결재선: 반사 → 행정팀장(또는 회계) → 부장 → 담당 교역자. 교회 재정 규정과 다르면 교회 규정을 따릅니다.</li></ul>
   </section>
 
 <section class="panel" id="m-year">
     <div class="cgh"><h2>연간 일정</h2><span class="hint">색칠된 행사를 누르면 행사 페이지와 공지가 열립니다. 실제 날짜는 매년 교사회에서 확정합니다.</span></div>
     <div class="year">
       <div class="mo"><b>1월</b><a class="ev" href="#ev-winter">겨울 수련회</a><p>교사 임명, 반 편성·재적 명단 확정, 연간 일정 공지, 교사회비 수납</p></div>
-      <div class="mo"><b>2월</b><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
-      <div class="mo"><b>3월</b><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
+      <div class="mo"><b>2월</b><a class="ev" href="#ev-school-send">스쿨파송 예배</a><p>졸업생 정리(청년부 연결), 겨울 수련회 정산 마감</p></div>
+      <div class="mo"><b>3월</b><a class="ev" href="#ev-kings">왕의 자녀 서약식 (첫 주)</a><a class="ev" href="#ev-training">10주 신앙훈련 시작</a><p>첫 4주 홀리틴즈. 신입생(진급) 등록, 개인정보 동의서 일괄 갱신</p></div>
       <div class="mo"><b>5월</b><a class="ev" href="#ev-teachers-day">스승의날 주일</a><p>10주 신앙훈련 마무리, 여름 수련회 기획안·장소 계약</p></div>
       <div class="mo"><b>6월</b><p>여름 수련회 신청·동의서·보험·반편성</p></div>
       <div class="mo"><b>7월</b><a class="ev" href="#ev-summer">여름 수련회</a></div>
-      <div class="mo"><b>8월</b><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
+      <div class="mo"><b>8월</b><a class="ev" href="#ev-leadership">리더십 캠프</a><p>수련회 정산·결과 보고서, 상반기 결산</p></div>
       <div class="mo"><b>10월</b><a class="ev" href="#ev-festival">새생명 축제</a><p>초청 명단·새친구 등록 카드 준비, 축제 후 새친구 정착 관리. 크리스마스 준비 시작</p></div>
-      <div class="mo"><b>11월</b><p>다음 해 예산안, 교사 계속 여부 조사, 양육카드 배부, 겨울 수련회 기획</p></div>
+      <div class="mo"><b>11월</b><a class="ev" href="#m-regroup">양육카드 마무리</a><a class="ev" href="#ev-winter">겨울 수련회 TF 구성</a><p>다음 해 예산안, 교사 계속 여부 조사, 겨울 수련회 기획</p></div>
       <div class="mo"><b>12월</b><a class="ev" href="#ev-assembly">정기총회</a><a class="ev" href="#ev-christmas">크리스마스 연합예배</a><a class="ev" href="#ev-awards">연말 시상식</a><p>정기총회(학생총회)는 보통 셋째 주 주일: 다음 해 학생임원 선출. 신규 반 편성 전달, 겨울 수련회 신청·동의서·보험·반편성, 담당자 인수인계</p></div>
     </div>
     <p class="hint"><a href="#ev-teacher-mt">교사 단합대회</a>는 상반기 1회, 하반기 1회입니다. 날짜는 1월 연간 일정 공지 때 정합니다.</p>
@@ -594,7 +597,7 @@ a.ev:hover { filter: brightness(1.15); }
     <h2>주일 현장 보고</h2>
     <p class="lead">주일에는 헌금을 계수해 계수표로 넘기고, 오후까지 학생·교사 참석 인원과 헌금을 보고합니다.</p>
     <ol class="nums">
-      <li><b>헌금 계수</b>: 성도의 이름 / 생년월일이 함께 기입된 봉투를 제외한 모든 무기명 헌금을 계수합니다(이름만 있는 봉투도 함께 계수). 계수 후 회계 서명란에 사인하고 부장 선생님의 서명을 받아, 흰색 부분을 떼어 헌금 봉투에 넣고 <span class="blank">헌금함 위치</span>에 투입합니다. 부장 선생님이 결석하면 팀장급 선생님이 대신 서명합니다.</li>
+      <li><b>헌금 계수</b>: 성도의 이름 / 생년월일이 함께 기입된 봉투를 제외한 모든 무기명 헌금을 계수합니다(이름만 있는 봉투도 함께 계수). 계수 후 회계 서명란에 사인하고 부장 선생님의 서명을 받아, 흰색 부분을 떼어 헌금 봉투에 넣고 예배당 입구에 있는 헌금함에 투입합니다. 부장 선생님이 결석하면 팀장급 선생님이 대신 서명합니다.</li>
       <li><b>참석 인원·헌금 보고</b>: 매주 주일 <span class="blank">보고 마감 시각</span>까지 <span class="blank">교회 보고 양식(구글 설문 등)</span>으로 학생·교사 참석 인원과 헌금을 보고합니다.</li>
       <li><b>현장 인원 계수</b>: 예배실 인원을 예배 담당 선생님이 세어 오면, 거기서 반사 수만큼 뺀 학생 수와 반사 수를 나누어 입력합니다. 현재 계수 담당: <span class="blank">이름</span></li>
     </ol>
@@ -652,10 +655,10 @@ a.ev:hover { filter: brightness(1.15); }
   <nav class="ptoc" aria-label="이 페이지 목차"></nav>
 <section class="panel" id="m-regroup">
     <h2>연말 신규 반 개편</h2>
-    <p class="lead">매년 11월부터 다음 해 반 편성을 준비합니다. 순서는 교사 계속 여부 조사 → 양육카드 배부 → 신규 반 편성입니다.</p>
+    <p class="lead">매년 11월부터 다음 해 반 편성을 준비합니다. 순서는 교사 계속 여부 조사 → 양육카드 배부·마무리(11월 안) → 신규 반 편성입니다.</p>
     <ol class="proc four">
-      <li><b>1</b><span><strong>양육카드 배부</strong>11월 하순 양육카드 양식 확정, 각 반 선생님에게 배부</span></li>
-      <li><b>2</b><span><strong>취합</strong>별도 요청(예: 특정 학생과 같은 반 유지)은 교역자와 논의</span></li>
+      <li><b>1</b><span><strong>양육카드 배부·마무리</strong>11월 초 양식 확정·배부, 11월 안에 작성과 취합을 마무리</span></li>
+      <li><b>2</b><span><strong>요청 사항 정리</strong>별도 요청(예: 특정 학생과 같은 반 유지)은 교역자와 논의</span></li>
       <li><b>3</b><span><strong>신규 반 편성</strong>반사 라인업 확정 후 학년·성별 인원과 출석 등급을 고루 배분. 특이 사항 있는 학생은 베테랑 교사 배정 등 추가 고려</span></li>
       <li><b>4</b><span><strong>새 반 선생님에게 전달</strong>12월 마지막 주 배부, 1월 첫 주까지 전화 심방 완료 요청</span></li>
     </ol>
@@ -842,7 +845,7 @@ a.ev:hover { filter: brightness(1.15); }
 
   <section class="panel" id="m-rsheet">
     <h2>수련회 - 통합시트·반편성</h2>
-    <p class="lead">수련회 문서는 <b>반편성 Tool</b> 하나로 관리합니다. 엑셀 템플릿(기본정보·교사·학생)을 올리고 참석 체크 후 조·버스·숙소를 배치합니다.</p>
+    <p class="lead">수련회 문서는 <b>반편성 Tool</b> 하나로 관리합니다. 명단 엑셀을 올리고, 기본 정보에 부장·행정·특별사역팀 선생님을 적은 뒤 반을 배치합니다. 버스·숙소 배정은 따로 정리합니다.</p>
     <div class="cols">
       <div class="stack">
         <h3>배치할 때 고려할 점</h3>
@@ -856,7 +859,7 @@ a.ev:hover { filter: brightness(1.15); }
         </ul>
       </div>
       <div class="stack">
-        <div class="notice ok">작업이 끝나면 <b>데이터 다운로드</b> 파일을 공유 폴더에 올립니다. 이 파일을 다시 올리면 참석과 배치까지 복원됩니다.</div>
+        <div class="notice ok">작업이 끝나면 <b>데이터 다운로드</b> 파일을 공유 폴더에 올립니다. 이 파일을 다시 올리면 반 배치까지 복원됩니다.</div>
         <button class="btn primary" type="button" data-mode="tool">반편성 Tool 열기 →</button>
       </div>
     </div>
@@ -903,8 +906,7 @@ a.ev:hover { filter: brightness(1.15); }
 <details class="panel ref">
     <summary><b>참고: 기본 양식에만 있는 행사</b> <span class="hint">송청에서 하지 않으면 무시해도 됩니다.</span></summary>
     <div class="cols">
-      <div class="stack"><h3>왕의 자녀 서약식</h3><p>개학 시즌에 진행합니다.</p><ul class="dots"><li>예배실 데코(창고 물품 활용, 예배 후 정리·철수 필수)</li><li>뱃지 확인(주로 교역자가 주문, 점검만)</li><li>교사 드레스코드 안내(가급적 정장·세미정장)</li></ul></div>
-      <div class="stack"><h3>사역박람회</h3><ul class="dots"><li>전날까지 나눠 줄 간식과 홍보 팻말 준비 완료</li><li>당일은 대예배 전후 홍보가 필요하므로 사전 인원 배치</li></ul></div>
+            <div class="stack"><h3>사역박람회</h3><ul class="dots"><li>전날까지 나눠 줄 간식과 홍보 팻말 준비 완료</li><li>당일은 대예배 전후 홍보가 필요하므로 사전 인원 배치</li></ul></div>
       <div class="stack"><h3>플리마켓</h3><ul class="dots"><li>연말 봉사 비용 마련 등 목적을 정하고 매출 목표를 세움</li><li>분식·음료는 반사가, 굿즈 판매는 다른 교사가 담당</li><li>교역자가 바쁘면 행정팀이 굿즈 디자인·제작과 메뉴 확정을 주도</li></ul></div>
     </div>
   </details>
@@ -918,19 +920,19 @@ a.ev:hover { filter: brightness(1.15); }
       <thead><tr><th>서식</th><th>쓰는 때</th><th>관리자</th></tr></thead>
       <tbody>
         <tr><td>헌금계수표</td><td>매주</td><td>회계</td></tr>
-        <tr><td>출석 폼 / 출결 관리 시트</td><td>매주</td><td>기획·행정</td></tr>
-        <tr><td>주중 교사 보고 양식</td><td>매주 화요일</td><td>기획·행정</td></tr>
+        <tr><td>출석 폼 / 출결 관리 시트</td><td>매주</td><td>행정팀</td></tr>
+        <tr><td>주중 교사 보고 양식</td><td>매주 화요일</td><td>행정팀</td></tr>
         <tr><td>새친구 등록 카드(개인정보 동의 포함)</td><td>첫 방문</td><td>새친구 담당</td></tr>
-        <tr><td>양육카드</td><td>11월 반 개편</td><td>기획·행정</td></tr>
+        <tr><td>양육카드</td><td>11월 반 개편</td><td>행정팀</td></tr>
         <tr><td>지출결의서 / 월 결산서</td><td>지출 시 / 매월</td><td>회계</td></tr>
-        <tr><td>보호자 동의서·건강 조사서</td><td>외부 행사·수련회</td><td>기획·행정</td></tr>
+        <tr><td>보호자 동의서·건강 조사서</td><td>외부 행사·수련회</td><td>행정팀</td></tr>
         <tr><td>수련회 명단 엑셀 템플릿</td><td>수련회 (Tool에서 다운로드)</td><td>수련회 TF</td></tr>
-        <tr><td>교사회 회의록</td><td>매월</td><td>기획·행정</td></tr>
+        <tr><td>교사회 회의록</td><td>매월</td><td>행정팀</td></tr>
       </tbody>
     </table></div>
     <h3>송청 기준으로 채울 빈칸</h3>
     <ul class="ck">
-      <li>헌금함 위치, 헌금계수표 보관 장소, 주일 보고 마감 시각과 양식</li>
+      <li>헌금계수표 보관 장소, 주일 보고 마감 시각과 양식</li>
       <li>현장 인원 계수 담당, 예배 담당 팀장</li>
       <li>교사회비 금액·관리 계좌, 경조사 금액</li>
       <li>교회 고유번호(현금영수증용), 올해 행정시트 링크</li>
@@ -1051,7 +1053,8 @@ function migrateOrg(info, teachers) {
   });
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['schedule', '전체 스케줄'], ['games', '게임 구성'], ['board', '반 배치'], ['bus', '버스 배정'], ['room', '숙소 배정']];
+const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['board', '반 배치']];
+const SERVE_ROLES = ['부장', '행정', '특별사역팀'];
 const DRAG_STEPS = new Set(['teams', 'bus', 'board', 'room']);
 
 /* ================= state ================= */
@@ -1089,7 +1092,7 @@ function applyDefaultOrg() { const o = parseOrg(DEFAULT_ORG); S.info.tfList = o.
 // 수련회 기본 일정: 2027년 1월 29일(금) ~ 31일(일)
 const RETREAT_START = '2027-01-29', RETREAT_END = '2027-01-31';
 const blank = () => ({ v: 2, sample: false, meta: { title: '', start: RETREAT_START, end: RETREAT_END }, classes: [], teachers: [], students: [],
-  info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, schedule: {}, games: [], step: 'roster', day: null });
+  info: { ov: {}, tfList: [], teams: [], staff: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, schedule: {}, games: [], step: 'roster', day: null });
 let S = blank();
 let saveT, applyingShared = false;
 // 반 배치는 수련회 전체를 하나의 구성('base')으로 짜고, 날짜별로는 선생님 변경만 기록한다.
@@ -1820,6 +1823,8 @@ function layout(day) {
 /* ================= render: shell ================= */
 function setSub() { const ds = dates(); const info = S.meta.start ? `${S.meta.start.replace(/-/g, '.')} – ${(S.meta.end || S.meta.start).replace(/-/g, '.')} · ${ds.length}일 · 교사 ${S.teachers.length}명 · 학생 ${S.students.length}명` : '템플릿에 명단을 채워 올리면, 참석을 체크하고 반을 짤 수 있어요.'; $('#appSub').textContent = (S.meta.title ? S.meta.title + ' · ' : '') + info; }
 function render() {
+  if (!STEPS.some(x => x[0] === S.step)) S.step = 'roster';
+  if (!Array.isArray(S.info.staff)) S.info.staff = [];
   $('#appTitle').textContent = APP_NAME;
   const ds = dates();
   setSub();
@@ -1828,7 +1833,7 @@ function render() {
   $('#steps').innerHTML = STEPS.map(([k, l], i) => `<button class="tab${S.step === k ? ' on' : ''}" type="button" data-step="${k}" aria-current="${S.step === k ? 'page' : 'false'}"><span class="n">${i + 1}</span>${l}${meta[k] ? `<span class="meta">${meta[k]}</span>` : ''}</button>`).join('');
   document.body.classList.toggle('picking', !!sel && DRAG_STEPS.has(S.step));
   ({ roster: renderRoster, info: renderInfo, attendance: renderAtt, teams: renderTeams, schedule: renderSchedule, games: renderGames, bus: () => renderAlloc('bus'), board: renderBoard, room: () => renderAlloc('room') })[S.step]();
-  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="games">← 게임 구성</button><span class="spacer"></span><button class="btn primary" type="button" data-go="bus">다음: 버스 배정 →</button></div>`);
+  if (S.step === 'board') $('#view').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="info">← 기본 정보</button><span class="spacer"></span></div>`);
 }
 function go(step) { S.step = step; sel = null; $('#selbar').hidden = true; save(); render(); try { if (location.hash !== '#' + step) history.replaceState(null, '', '#' + step); } catch (e) {} window.scrollTo({ top: 0 }); }
 
@@ -1888,6 +1893,7 @@ async function handleFile(f) {
 }
 function applyImport(res) {
   const step = S.step; const old = S;
+  res.st.info.staff = (old.info.staff || []).slice();
   if (!res.hasOrg && (old.info.tfList.length || old.info.teams.length)) {
     const keep = JSON.parse(JSON.stringify({ tfList: old.info.tfList, teams: old.info.teams }));
     relinkOrg(keep, old.teachers, res.st.teachers); res.st.info.tfList = keep.tfList; res.st.info.teams = keep.teams;
@@ -1923,33 +1929,26 @@ function renderInfo() {
   $('#view').innerHTML = `
   <div class="cols">
     <section class="panel">
-      <h2>수련회</h2>
-      <div class="fld"><label for="mTitle">수련회 이름</label><input class="inp" id="mTitle" value="${esc(S.meta.title)}" placeholder="예: 2027 겨울수련회"></div>
+      <h2>기본</h2>
+      <div class="fld"><label for="mTitle">이름</label><input class="inp" id="mTitle" value="${esc(S.meta.title)}" placeholder="예: 2027 반편성"></div>
       <div class="form-grid">
         <div class="fld"><label for="mStart">시작일</label><input class="inp" type="date" id="mStart" min="2026-01-01" max="2099-12-31" value="${esc(S.meta.start)}"></div>
         <div class="fld"><label for="mEnd">종료일</label><input class="inp" type="date" id="mEnd" min="${esc(S.meta.start || '2026-01-01')}" max="2099-12-31" value="${esc(S.meta.end)}"></div>
       </div>
-      <p class="hint">기간을 넣으면 참석 체크와 반 배치에 날짜별 탭이 생겨요.</p>
+      
       <h2 style="margin-top:6px">인원</h2>
-      <p class="hint">명단과 참석 체크로 자동 계산돼요. 다른 숫자를 쓰려면 칸에 직접 적으세요. 전참은 모든 날 참석, 부분참은 일부 날만 참석이에요.</p>
+      <p class="hint">명단으로 자동 계산돼요. 다른 숫자를 쓰려면 칸에 직접 적으세요. 전참은 모든 날 참석, 부분참은 일부 날만 참석이에요.</p>
       ${COUNT_GROUPS.map(([g, note, items]) => `<div class="cgrp"><div class="cgh"><h3>${g}</h3><span class="hint">${note}</span><span class="spacer"></span><span class="chip">합계 <b>${sum(items)}</b></span></div><div class="form-grid">${items.map(fld).join('')}</div></div>`).join('')}
     </section>
     <section class="panel">
-      <details class="paste" ${S.info.tfList.length || S.info.teams.length ? '' : 'open'}><summary>조직도 붙여넣기</summary>
-        <p class="hint">아래 모양의 글을 그대로 붙여넣고 <b>적용</b>을 누르면 TF와 팀이 한 번에 들어가요. 지금 TF·팀은 이 내용으로 바뀌어요.</p>
-        <textarea class="inp" id="orgPaste" rows="7" placeholder="&lt;TF팀&gt;&#10;홍길동 목사님&#10;기획팀장 : 김철수T&#10;&#10;&lt;전체 기획팀&gt;&#10;1. 프로그램팀&#10;팀장 : 김철수T&#10;부팀장 : 이영희T"></textarea>
-        <div class="row"><button class="btn small ghost" type="button" data-act="orgDefault">기본 조직도로 되돌리기</button><span class="spacer"></span><button class="btn small primary" type="button" data-act="orgApply">적용</button></div>
-      </details>
-      <div class="row"><h2>TF</h2><span class="spacer"></span><span class="chip">${S.info.tfList.length}명</span><button class="btn small" type="button" data-act="addTf">+ 직책 추가</button></div>
+      <h2>섬기는 선생님</h2>
+      <p class="hint">부장, 행정, 특별사역팀 선생님을 적어 주세요. 명단을 올렸다면 이름 칸에서 목록으로 고를 수 있어요.</p>
       <datalist id="tnames">${S.teachers.map(t => `<option value="${esc(t.name)}"></option>`).join('')}</datalist>
-      ${S.info.tfList.length ? `<div class="tfrows">${S.info.tfList.map(r => `<div class="tfrow"><input class="inp" id="tft-${r.id}" data-tft="${r.id}" value="${esc(r.title)}" placeholder="직책" aria-label="TF 직책"><input class="inp" id="tfw-${r.id}" data-tfw="${r.id}" list="tnames" value="${esc(whoName(r.who))}" placeholder="이름" aria-label="이름">${whoChip(r.who, r.note)}<button class="btn small ghost danger" type="button" data-deltf="${r.id}" aria-label="지우기">지우기</button></div>`).join('')}</div>` : '<p class="hint">아직 TF가 없어요.</p>'}
-      <div class="row" style="margin-top:6px"><h2>팀</h2><span class="spacer"></span><button class="btn small" type="button" data-act="addTeam">+ 팀 추가</button></div>
-      <p class="hint">팀 이름은 여기서 고치고, 직책과 팀원은 참석 체크 다음 <b>팀원 구성</b> 단계에서 끌어 놓아 정해요.</p>
-      ${S.info.teams.length ? `<div class="tbl-wrap"><table><thead><tr><th>팀</th><th>직책</th><th>팀원</th><th></th></tr></thead><tbody>${S.info.teams.map(tm => `<tr><td><input class="inp" style="min-width:120px" id="itn-${tm.id}" data-teamname="${tm.id}" value="${esc(tm.name)}" placeholder="팀 이름" aria-label="팀 이름"></td><td>${tm.slots.length ? `<div class="slotlist">${tm.slots.map(x => `<div><span class="mute">${esc(x.title)}</span> ${esc(whoName(x.who)) || '<span class="flag">비어 있음</span>'}${x.note ? ` <span class="chip warn">${esc(x.note)}</span>` : ''}</div>`).join('')}</div>` : '<span class="mute">–</span>'}</td><td>${tm.members.length ? `<div class="chips">${tm.members.map(w => `<span class="chip">${esc(whoName(w))}</span>`).join('')}</div>` : '<span class="mute">–</span>'}</td><td><button class="btn small ghost danger" type="button" data-delteam="${tm.id}">지우기</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르거나 조직도를 붙여넣으세요.</p>'}
-      <p class="hint"><span class="chip ok">초록</span> 교사 명단에 있는 이름, <span class="chip warn">노랑</span> 명단에 없는 이름이에요. 명단을 올리면 같은 이름끼리 자동으로 이어져요.</p>
+      ${SERVE_ROLES.map(role => { const rows = S.info.staff.filter(x => x.role === role); return `<div class="cgrp"><div class="cgh"><h3>${role}</h3><span class="spacer"></span><span class="chip">${rows.length}명</span><button class="btn small" type="button" data-act="addStaff" data-role="${role}">+ 선생님 추가</button></div>
+        ${rows.length ? `<div class="tfrows">${rows.map(r => { const known = S.teachers.some(t => t.name === r.name.trim()); return `<div class="tfrow staffrow"><input class="inp" id="stf-${r.id}" data-staff="${r.id}" list="tnames" value="${esc(r.name)}" placeholder="이름" aria-label="${role} 선생님 이름">${r.name.trim() ? (known ? '<span class="chip ok">명단</span>' : '<span class="chip warn">명단에 없음</span>') : '<span></span>'}<button class="btn small ghost danger" type="button" data-delstaff="${r.id}" aria-label="지우기">지우기</button></div>`; }).join('')}</div>` : '<p class="hint">아직 없어요.</p>'}</div>`; }).join('')}
     </section>
   </div>
-  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="roster">← 명단</button><span class="spacer"></span><button class="btn primary" type="button" data-go="attendance">다음: 참석 체크 →</button></div>`;
+  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="roster">← 명단</button><span class="spacer"></span><button class="btn primary" type="button" data-go="board">다음: 반 배치 →</button></div>`;
 }
 /* ================= step 4: teams ================= */
 function teamCount(w) { return S.info.teams.reduce((a, t) => a + (t.slots.some(x => x.who === w) || t.members.includes(w) ? 1 : 0), 0); }
@@ -2479,6 +2478,7 @@ function init() {
       else if (a === 'syncPing') pingSync();
       else if (a === 'syncNow') pushSync(true);
       else if (a === 'syncCopy') { const txt = appsScriptCode(); navigator.clipboard.writeText(txt).then(() => toast('코드를 복사했어요.'), () => { const r = document.createRange(); r.selectNodeContents($('#syncCode')); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('복사가 막혀 있어요. 선택된 코드를 Ctrl+C로 복사하세요.'); }); }
+      else if (a === 'addStaff') { const r = { id: nid('s'), role: act.dataset.role, name: '' }; S.info.staff.push(r); save(); render(); const el = $('#stf-' + r.id); if (el) el.focus(); }
       else if (a === 'addTf') { const r = { id: nid('s'), title: '', who: '', note: '' }; S.info.tfList.push(r); save(); render(); const el = $('#tft-' + r.id); if (el) el.focus(); }
       else if (a === 'orgDefault') { applyDefaultOrg(); save(); render(); toast('기본 조직도(TF 4명, 팀 5개)로 되돌렸어요.'); }
       else if (a === 'orgApply') { const txt = ($('#orgPaste') || {}).value || ''; const o = parseOrg(txt); if (!o.tf.length && !o.teams.length) { toast('조직도를 읽지 못했어요. <TF팀>, "1. 팀이름", "직책 : 이름" 모양인지 확인해 주세요.'); return; } S.info.tfList = o.tf; S.info.teams = o.teams; save(); render(); const miss = [...o.tf.map(r => r.who), ...o.teams.flatMap(t => [...t.slots.map(x => x.who), ...t.members])].filter(w => w && w.startsWith('n:')).length; toast(`TF ${o.tf.length}명, 팀 ${o.teams.length}개를 넣었어요.${miss ? ` 명단에 없는 이름 ${miss}건은 노랑으로 표시돼요.` : ''}`); }
@@ -2508,6 +2508,7 @@ function init() {
     const gdl = t.closest('[data-gdel]'); if (gdl) { S.games = S.games.filter(g => g.id !== gdl.dataset.gdel); save(); render(); toast('게임을 지웠어요.'); return; }
     const gul = t.closest('[data-gunlead]'); if (gul) { const [gid, tid] = gul.dataset.gunlead.split(':'); const g = S.games.find(x => x.id === gid); if (g) { g.leaders = g.leaders.filter(x => x !== tid); save(); render(); } return; }
     const dch = t.closest('[data-delchg]'); if (dch) { const v = curVer(); v.changes = v.changes.filter(c => c.id !== dch.dataset.delchg); save(); render(); return; }
+    const dst = t.closest('[data-delstaff]'); if (dst) { S.info.staff = S.info.staff.filter(r => r.id !== dst.dataset.delstaff); save(); render(); return; }
     const dtf = t.closest('[data-deltf]'); if (dtf) { S.info.tfList = S.info.tfList.filter(r => r.id !== dtf.dataset.deltf); save(); render(); return; }
     const ads = t.closest('[data-addslot]'); if (ads) { const tm = S.info.teams.find(x => x.id === ads.dataset.addslot); if (tm) { const x = { id: nid('s'), title: '', who: '', note: '' }; tm.slots.push(x); save(); render(); const el = $('#pt-' + x.id); if (el) el.focus(); } return; }
     const dls = t.closest('[data-delslot]'); if (dls) { const [tid, sid] = dls.dataset.delslot.split(':'); const tm = S.info.teams.find(x => x.id === tid); if (tm) { tm.slots = tm.slots.filter(x => x.id !== sid); save(); render(); } return; }
@@ -2535,6 +2536,7 @@ function init() {
     if (t.id === 'syncKey') { SY.key = t.value.trim(); saveSync(); const pre = $('#syncCode'); if (pre) pre.textContent = appsScriptCode(); return; }
     if (t.id === 'syncSheet') { SY.sheetUrl = t.value.trim(); saveSync(); return; }
     if (t.id === 'mTitle') { S.meta.title = t.value; save(); setSub(); return; }
+    if (t.dataset.staff) { const r = S.info.staff.find(x => x.id === t.dataset.staff); if (r) { r.name = t.value; save(); } return; }
     if (t.dataset.ov) { if (t.value === '') delete S.info.ov[t.dataset.ov]; else S.info.ov[t.dataset.ov] = t.value; save(); return; }
     if (t.dataset.tft) { const r = S.info.tfList.find(x => x.id === t.dataset.tft); if (r) { r.title = t.value; save(); } return; }
     if (t.dataset.tfw) { const r = S.info.tfList.find(x => x.id === t.dataset.tfw); if (r) { r.who = whoOf(t.value); save(); } return; }
@@ -2567,7 +2569,7 @@ function init() {
     if (t.id === 'syncAuto') { SY.auto = t.checked; saveSync(); if (SY.auto) scheduleSync(); return; }
     if (t.id === 'syncSheet') { renderSyncPanel(); return; }
     if (t.id === 'mStart' || t.id === 'mEnd') { if (t.value && t.value < '2026-01-01') { toast('2026년부터 고를 수 있어요.'); render(); return; } S.meta[t.id === 'mStart' ? 'start' : 'end'] = t.value; if (t.id === 'mStart' && (!S.meta.end || S.meta.end < t.value)) S.meta.end = t.value; save(); render(); return; }
-    if (t.dataset.ov || t.dataset.tfw) render();
+    if (t.dataset.ov || t.dataset.tfw || t.dataset.staff) render();
   });
 
   document.addEventListener('pointerdown', e => {
@@ -2611,7 +2613,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
    #bulletin(월별 전체) · #bulletin-m<월> · #bulletin-ev(행사별 전체) · #bulletin-ev-<분류> */
 {
   const CATS = [
-    ['winter', '겨울 수련회', 'winter'], ['training', '신앙훈련·리더십', 'training'], ['ministry', '사역팀·특송'], ['word', '말씀·묵상'],
+    ['winter', '겨울 수련회', 'winter'], ['training', '신앙훈련', 'training'], ['leadership', '리더십 캠프', 'leadership'], ['ministry', '사역팀·특송'], ['word', '말씀·묵상'],
     ['prayer', '기도'], ['schoolprayer', '학교기도모임'], ['outreach', '새친구·장결자'], ['teachers', '스승의 주일', 'teachers-day'],
     ['baptism', '학습·세례·입교'], ['summer', '여름 수련회', 'summer'], ['parents', '학부모'], ['christmas', '크리스마스', 'christmas'],
     ['assembly', '학생총회·임원 선출', 'assembly'], ['etc', '기타 행사']
@@ -2628,7 +2630,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       { c: ['winter'], t: '겨울수련회 마무리 감사', l: ['겨울수련회를 은혜 가운데 마쳤습니다.'] },
       { c: ['training'], t: '신앙훈련 신청', l: ['모집: 2/1(주일) ~ 2/15(주일) 18시', '진행: 3/7(토) ~ 5/23(토) 오전 9:30 ~ 12시', '신청서 참고'] },
       { c: ['ministry'], t: '사역팀(찬양팀·예배팀) 지원', l: ['모집: 2/1(주일) ~ 2/15(주일) 18시', '활동: 3/1(주일) ~ 6/21(주일)', '찬양팀, 예배팀(예배위원, 환영 등)'] },
-      { c: ['training'], t: '청소년 학생 리더십 캠프', l: ['일정: 2/27(금) ~ 2/28(토)', '대상: 서현·송림 청소년 리더십(학생임원, 사역팀, 26-1 신앙훈련생)', '신청: 2/8(주일) ~ 2/15(주일)'] }
+      { c: ['leadership'], t: '청소년 학생 리더십 캠프', l: ['일정: 2/27(금) ~ 2/28(토)', '대상: 서현·송림 청소년 리더십(학생임원, 사역팀, 26-1 신앙훈련생)', '신청: 2/8(주일) ~ 2/15(주일)'] }
     ] },
     { d: '2026-03-08', items: [
       { c: ['word'], t: '한 구절 묵상 프리퀀시 (3·4월)', l: ['선생님께 인증받고 스티커를 붙입니다.', '쿠폰 참고'], again: ['2026-03-22'] },
@@ -2756,13 +2758,23 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 {
   const EVENTS = [
     { id: 'winter', name: '겨울 수련회', when: '1월', sum: '연말·연시와 겹쳐 준비 착수가 늦어지기 쉬우므로 11월 기획, 12월 신청으로 일찍 시작합니다.',
-      prep: ['수련회 TF(전체총괄·행정·미디어/예배) 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사: 전참 / 불참 / 부분참, 이동 수단, 카풀, 자녀 동반 여부', '학생 신청·회비 수납, 보호자 동의서·건강 조사서 회수, 여행자보험 가입', '반편성 Tool로 조·버스·숙소 배정, 날짜별 인원(식수) 집계', '종료 후 2주 안에 회계 정산과 결과 보고서 제출'],
+      prep: ['수련회 TF(전체총괄·행정·미디어/예배) 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사: 전참 / 불참 / 부분참, 이동 수단, 카풀, 자녀 동반 여부', '학생 신청·회비 수납, 보호자 동의서·건강 조사서 회수, 여행자보험 가입', '반편성 Tool로 반 배치, 버스·숙소 배정, 날짜별 인원(식수) 집계', '종료 후 2주 안에 회계 정산과 결과 보고서 제출'],
       steps: [['11월', '기획안·장소 계약, TF 구성'], ['5주 전', '준비 체계 구축'], ['3~4주 전', '신청 개시, 회비 안내'], ['2~3주 전', '프로그램 확정, 동의서 회수'], ['1~2주 전', '조·버스·숙소 배정, 보험'], ['종료 2주 안', '정산·결과 보고']],
       links: [['#m-retreat', '수련회 - 프로세스'], ['#m-rsheet', '수련회 - 통합시트·반편성']], tool: true,
       drafts: [
         { to: '학생·학부모', title: '겨울 수련회 안내', body: '[송림청소년부] 겨울 수련회 안내\n\n일시: ○월 ○일(○) ~ ○일(○)\n장소: ○○\n회비: ○○원 (○월 ○일까지, 계좌 ○○)\n신청: ○월 ○일까지 담당 선생님께\n준비물: 성경, 필기도구, 세면도구, 개인 상비약\n\n보호자 동의서와 건강 조사서를 함께 제출해 주세요.\n문의: 송림청소년부 행정팀' },
         { to: '교사', title: '겨울 수련회 참석 조사', body: '[교사 공지] 겨울 수련회 참석 조사\n\n수련회 일정: ○월 ○일 ~ ○일\n○월 ○일까지 아래 내용을 행정팀에 알려 주세요.\n1. 참석 여부: 전참 / 부분참 / 불참\n2. 부분참이면 오는 날짜와 이동 수단(카풀 가능 여부)\n3. 자녀 동반 여부\n\n반 학생 신청도 ○월 ○일까지 함께 받아 주세요.' }
       ] },
+    { id: 'school-send', name: '스쿨파송 예배', when: '2월 (새 학기 직전)', sum: '새 학기를 앞두고 학생들을 각자의 학교로 파송하며 함께 기도하는 예배입니다.',
+      prep: ['학교별 학생 명단 정리(행정시트의 학교 칸 기준, 신입생 포함)', '학교기도모임과 연계해 학교별 기도 제목과 리더 확인', '파송 순서(학교별 호명, 축복 기도)와 준비물(파송장, 선물 등)을 교역자와 확정', '예배 후 학교별 사진 등 기록 담당 정하기'],
+      steps: [['3주 전', '순서·준비물 확정'], ['2주 전', '학교별 명단 정리'], ['1주 전', '학생·학부모 안내'], ['당일', '파송 예배']],
+      links: [['#m-sheet', '행정시트 관리']],
+      drafts: [{ to: '학생·학부모', title: '스쿨파송 예배 안내', body: '[송림청소년부] 스쿨파송 예배\n\n일시: 2월 ○일 주일 예배 시\n새 학기를 앞두고 우리가 다니는 학교로 파송받는 예배입니다.\n학교별로 함께 축복하고 기도하니 꼭 참석해 주세요.' }] },
+    { id: 'kings', name: '왕의 자녀 서약식', when: '3월 첫 주 주일', sum: '개학 시즌에 왕의 자녀로 살겠다고 서약하는 예배입니다.',
+      prep: ['예배실 데코 계획(창고 물품 활용, 예배 후 정리·철수 필수)', '뱃지 확인: 주로 교역자가 주문하고 행정팀은 수량 점검', '서약 학생 명단(신입생·진급생) 확인', '교사 드레스코드 안내(가급적 정장·세미정장)'],
+      steps: [['3주 전', '뱃지 주문 여부 확인'], ['2주 전', '데코 계획, 창고 물품 점검'], ['1주 전', '드레스코드 안내, 뱃지 수량 점검'], ['당일', '데코 설치 → 서약식 → 철수']],
+      links: [['#m-att', '출석부 제작 / 출결 정리']],
+      drafts: [{ to: '교사', title: '왕의 자녀 서약식 안내', body: '[교사 공지] 왕의 자녀 서약식\n\n일시: 3월 ○일 주일 예배 시\n드레스코드: 가급적 정장 또는 세미정장\n데코 설치: 예배 ○분 전, 예배 후 정리·철수에 함께해 주세요.' }] },
     { id: 'training', name: '10주 신앙훈련 · 홀리틴즈', when: '3월~5월', sum: '3월부터 10주간 진행하고, 첫 4주는 홀리틴즈로 합니다.',
       prep: ['참가 명단과 주차별 출석은 행정시트에 별도 탭으로 관리', '첫 4주 홀리틴즈 일정과 장소 확정', '수료 선물 등은 교사회비 규정에 따라 부장 선생님과 협의'],
       steps: [['2월', '일정·장소 확정, 참가 안내'], ['3월 1주', '훈련 시작(홀리틴즈 1주차)'], ['3월 4주', '홀리틴즈 마무리'], ['5월', '10주 훈련 마무리, 수료']],
@@ -2774,13 +2786,18 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       links: [['#m-receipt', '영수증 처리']],
       drafts: [{ to: '교사', title: '스승의날 주일 안내', body: '[교사 공지] 스승의날 주일 안내\n\n일시: 5월 ○일 주일\n순서: ○○\n반별 준비: ○○\n\n준비 관련 문의는 행정팀으로 부탁드립니다.' }] },
     { id: 'summer', name: '여름 수련회', when: '7월', sum: '준비 기간은 보통 2달입니다. 5월 기획안, 6월 신청·반편성 순서로 진행합니다.',
-      prep: ['수련회 TF 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사와 학생 신청·회비 수납', '보호자 동의서·건강 조사서 회수, 여행자보험 가입', '반편성 Tool로 조·버스·숙소 배정, 날짜별 인원(식수) 집계', '선발대·본대 출발 준비, 종료 후 철수 점검, 2주 안 정산'],
+      prep: ['수련회 TF 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사와 학생 신청·회비 수납', '보호자 동의서·건강 조사서 회수, 여행자보험 가입', '반편성 Tool로 반 배치, 버스·숙소 배정, 날짜별 인원(식수) 집계', '선발대·본대 출발 준비, 종료 후 철수 점검, 2주 안 정산'],
       steps: [['5월', '기획안·장소 계약'], ['5주 전', '준비 체계 구축'], ['3~4주 전', '신청 개시'], ['2~3주 전', '프로그램 확정'], ['1~2주 전', '조·버스·숙소 배정'], ['종료 2주 안', '정산·결과 보고']],
       links: [['#m-retreat', '수련회 - 프로세스'], ['#m-rsheet', '수련회 - 통합시트·반편성']], tool: true,
       drafts: [
         { to: '학생·학부모', title: '여름 수련회 안내', body: '[송림청소년부] 여름 수련회 안내\n\n일시: 7월 ○일(○) ~ ○일(○)\n장소: ○○\n회비: ○○원 (○월 ○일까지, 계좌 ○○)\n신청: ○월 ○일까지 담당 선생님께\n준비물: 성경, 필기도구, 세면도구, 여벌 옷, 개인 상비약\n\n보호자 동의서와 건강 조사서를 함께 제출해 주세요.\n문의: 송림청소년부 행정팀' },
         { to: '교사', title: '여름 수련회 참석 조사', body: '[교사 공지] 여름 수련회 참석 조사\n\n수련회 일정: 7월 ○일 ~ ○일\n○월 ○일까지 참석 여부(전참 / 부분참 / 불참), 부분참 날짜와 이동 수단, 자녀 동반 여부를 알려 주세요.' }
       ] },
+    { id: 'leadership', name: '리더십 캠프', when: '8월', sum: '학생임원, 사역팀, 신앙훈련생 등 학생 리더를 세우는 캠프입니다. 서현·송림 청소년부가 함께합니다.',
+      prep: ['대상 확인: 학생임원, 사역팀, 신앙훈련 수료생', '일정·장소와 신청 기간 확정(서현 청소년부와 조율)', '신청 명단과 회비, 보호자 동의서 회수', '여름 수련회 정산과 일정이 겹치지 않게 확인'],
+      steps: [['6주 전', '일정·대상 확정'], ['4주 전', '신청 시작'], ['2주 전', '명단 확정, 동의서 회수'], ['당일', '캠프 진행'], ['이후', '정산']],
+      links: [['#m-train', '10주 신앙훈련 / 홀리틴즈']],
+      drafts: [{ to: '학생·학부모', title: '리더십 캠프 신청 안내', body: '[송림청소년부] 청소년 학생 리더십 캠프\n\n일정: 8월 ○일(○) ~ ○일(○)\n대상: 학생임원, 사역팀, 신앙훈련생\n신청: ○/○(주일) ~ ○/○(주일)\n회비: ○○원\n문의: 담당 선생님' }] },
     { id: 'festival', name: '새생명 축제', when: '10월', sum: '외부 학생을 초청하는 새친구 초청 잔치입니다. 반들이 추가 인원을 받을 수 있는지 먼저 점검합니다.',
       prep: ['현재 반들이 추가 인원을 소화할 수 있는지 점검', '내용(야외 예배 여부, 간식 등), 타이틀, 새친구·인도자 선물 결정', '초청 명단과 새친구 등록 카드 준비', '축제 후 새 친구 반 배정 절차 진행'],
       steps: [['8주 전', '타이틀·내용 결정'], ['4주 전', '초청 명단 취합 시작'], ['1주 전', '등록 카드·선물 준비'], ['당일', '등록 카드 작성, 교역자 심방'], ['이후', '반 배정']],

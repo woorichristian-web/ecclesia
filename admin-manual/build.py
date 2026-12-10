@@ -1,6 +1,8 @@
 import pathlib, sys
 here = pathlib.Path(__file__).parent
 src = (here.parent / 'retreat-groups' / 'index.html').read_text(encoding='utf-8')
+from tool_patch import patch  # 매뉴얼용으로 단계를 줄인 반편성 Tool
+src = patch(src)
 part = (here / 'manual.part.html').read_text(encoding='utf-8')
 css = (here / 'extra.css').read_text(encoding='utf-8')
 js = ''.join((here / f).read_text(encoding='utf-8') for f in ('bulletin.js', 'events.js', 'extra.js'))
