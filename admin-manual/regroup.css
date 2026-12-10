@@ -1,0 +1,70 @@
+
+/* ===== 반편성 Tool ===== */
+#toolView { max-width: 1480px; margin: 0 auto; padding: 0 0 80px; }
+.rg { display: flex; flex-direction: column; gap: 14px; }
+.rg-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; justify-content: space-between; }
+.rg-head h1 { margin: 0 0 4px; font-size: 24px; }
+.rg-head .hint { margin: 0; }
+.rg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rg-tabs, .rg-views { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+.rg-tabs button, .rg-views button { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: none; color: var(--ink); padding: 8px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.rg-views button small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.rg-tabs button:hover, .rg-views button:hover { background: var(--accent-soft); }
+.rg-tabs button.on, .rg-views button.on { background: var(--deep, var(--stone)); color: #fff; }
+.rg-views button.on small { color: rgba(255,255,255,.8); }
+.rg .panel h2 { display: flex; align-items: center; gap: 8px; }
+.rg-tw { overflow-x: auto; margin: 6px 0 10px; }
+.rg-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rg-t th, .rg-t td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.rg-t th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.rg-t td:last-child { text-align: right; }
+.rg-t .inp { height: 32px; padding: 0 8px; font-size: 13.5px; width: auto; min-width: 84px; }
+.rg-note { color: var(--muted); font-size: 12.5px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.rg-add { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rg-add .inp { height: 34px; width: auto; flex: 1 1 160px; max-width: 260px; }
+.rg-add .rg-gr { flex: 0 1 120px; }
+.rg-add select.inp { flex: 0 0 auto; min-width: 80px; }
+.rg-staff { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 14px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.rg-sr b { color: var(--accent); margin-right: 4px; }
+.rg-kpi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; }
+.rg-kpi b { font-size: 18px; margin-right: 2px; }
+.rg-kpi .warn b { color: var(--warn); }
+.rg-board { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
+.rg-pool { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.rg-pool header, .rg-cls header { display: flex; align-items: center; gap: 8px; }
+.rg-pool h3 { margin: 0; font-size: 15px; flex: 1; }
+.rg-fs { display: flex; flex-wrap: wrap; gap: 4px; }
+.rg-f { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+.rg-f.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.rg .stones { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; min-height: 40px; }
+.rg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.rg-cls { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; transition: box-shadow .1s, border-color .1s; }
+.rg-cls header { padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.rg-cls header div { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.rg-cls header b { font-size: 15px; }
+.rg-cls header small, .rg-n small { font-size: 11.5px; color: var(--muted); }
+.rg-n { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; line-height: 1.2; }
+.rg-n b { font-size: 18px; }
+.rg-tav { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--deep, var(--stone)); color: #fff; flex: none; }
+.rg-tav.m { box-shadow: inset 0 0 0 2px var(--male); } .rg-tav.f { box-shadow: inset 0 0 0 2px var(--female); }
+.rg [data-drop].over { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.rg-empty { font-size: 12.5px; color: var(--muted); padding: 8px 2px; }
+.rg-dtag { font-size: 10px; border-radius: 4px; padding: 0 4px; background: var(--accent-soft); color: var(--accent); }
+.rg .pc { cursor: grab; }
+.rg-ghost { position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -50%) rotate(-3deg); box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+body.rg-dragging, body.rg-dragging * { cursor: grabbing !important; user-select: none; }
+.rg-secs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rg-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+.rg-sec h3 i { width: 4px; height: 16px; border-radius: 2px; background: var(--muted); }
+.rg-sec h3.m i { background: var(--male); } .rg-sec h3.f i { background: var(--female); }
+.rg-sec h3 span { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.rg-cls.m { border-top: 3px solid var(--male); } .rg-cls.f { border-top: 3px solid var(--female); }
+.rg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.rg-kind, .rg-gtag { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; background: var(--sunken); color: var(--muted); }
+.rg-kind.m { background: var(--male-soft); color: var(--male); } .rg-kind.f { background: var(--female-soft); color: var(--female); }
+.rg-kind.mix, .rg-gtag.mix { background: var(--warn-soft); color: var(--warn); }
+.rg-gtag { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 760px) {
+  .rg-board { grid-template-columns: 1fr; }
+  .rg-pool { position: static; max-height: none; }
+}

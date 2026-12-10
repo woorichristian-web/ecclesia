@@ -3,9 +3,9 @@
 {
   const EVENTS = [
     { id: 'winter', name: '겨울 수련회', when: '1월', sum: '연말·연시와 겹쳐 준비 착수가 늦어지기 쉬우므로 11월 기획, 12월 신청으로 일찍 시작합니다.',
-      prep: ['수련회 TF(전체총괄·행정·미디어/예배) 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사: 전참 / 불참 / 부분참, 이동 수단, 카풀, 자녀 동반 여부', '학생 신청·회비 수납, 보호자 동의서·건강 조사서 회수, 여행자보험 가입', '반편성 Tool로 반 배치, 버스·숙소 배정, 날짜별 인원(식수) 집계', '종료 후 2주 안에 회계 정산과 결과 보고서 제출'],
+      prep: ['수련회 TF(전체총괄·행정·미디어/예배) 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사: 전참 / 불참 / 부분참, 이동 수단, 카풀, 자녀 동반 여부', '학생 신청·회비 수납, 보호자 동의서·건강 조사서 회수, 여행자보험 가입', '수련회 준비 Tool로 조 편성, 버스·숙소 배정, 날짜별 인원(식수) 집계', '종료 후 2주 안에 회계 정산과 결과 보고서 제출'],
       steps: [['11월', '기획안·장소 계약, TF 구성'], ['5주 전', '준비 체계 구축'], ['3~4주 전', '신청 개시, 회비 안내'], ['2~3주 전', '프로그램 확정, 동의서 회수'], ['1~2주 전', '조·버스·숙소 배정, 보험'], ['종료 2주 안', '정산·결과 보고']],
-      links: [['#m-retreat', '수련회 - 프로세스'], ['#m-rsheet', '수련회 - 통합시트·반편성']], tool: true,
+      links: [['#m-retreat', '수련회 - 프로세스'], ['#m-rsheet', '수련회 - 통합시트·조 편성']], tool: true,
       drafts: [
         { to: '학생·학부모', title: '겨울 수련회 안내', body: '[송림청소년부] 겨울 수련회 안내\n\n일시: ○월 ○일(○) ~ ○일(○)\n장소: ○○\n회비: ○○원 (○월 ○일까지, 계좌 ○○)\n신청: ○월 ○일까지 담당 선생님께\n준비물: 성경, 필기도구, 세면도구, 개인 상비약\n\n보호자 동의서와 건강 조사서를 함께 제출해 주세요.\n문의: 송림청소년부 행정팀' },
         { to: '교사', title: '겨울 수련회 참석 조사', body: '[교사 공지] 겨울 수련회 참석 조사\n\n수련회 일정: ○월 ○일 ~ ○일\n○월 ○일까지 아래 내용을 행정팀에 알려 주세요.\n1. 참석 여부: 전참 / 부분참 / 불참\n2. 부분참이면 오는 날짜와 이동 수단(카풀 가능 여부)\n3. 자녀 동반 여부\n\n반 학생 신청도 ○월 ○일까지 함께 받아 주세요.' }
@@ -18,7 +18,7 @@
     { id: 'kings', name: '왕의 자녀 서약식', when: '3월 첫 주 주일', sum: '개학 시즌에 왕의 자녀로 살겠다고 서약하는 예배입니다.',
       prep: ['예배실 데코 계획(창고 물품 활용, 예배 후 정리·철수 필수)', '뱃지 확인: 주로 교역자가 주문하고 행정팀은 수량 점검', '서약 학생 명단(신입생·진급생) 확인', '교사 드레스코드 안내(가급적 정장·세미정장)'],
       steps: [['3주 전', '뱃지 주문 여부 확인'], ['2주 전', '데코 계획, 창고 물품 점검'], ['1주 전', '드레스코드 안내, 뱃지 수량 점검'], ['당일', '데코 설치 → 서약식 → 철수']],
-      links: [['#m-att', '출석부 제작 / 출결 정리']],
+      links: [['#m-att', '출석부 관리 / 출결 정리']],
       drafts: [{ to: '교사', title: '왕의 자녀 서약식 안내', body: '[교사 공지] 왕의 자녀 서약식\n\n일시: 3월 ○일 주일 예배 시\n드레스코드: 가급적 정장 또는 세미정장\n데코 설치: 예배 ○분 전, 예배 후 정리·철수에 함께해 주세요.' }] },
     { id: 'training', name: '10주 신앙훈련 · 홀리틴즈', when: '3월~5월', sum: '3월부터 10주간 진행하고, 첫 4주는 홀리틴즈로 합니다.',
       prep: ['참가 명단과 주차별 출석은 행정시트에 별도 탭으로 관리', '첫 4주 홀리틴즈 일정과 장소 확정', '수료 선물 등은 교사회비 규정에 따라 부장 선생님과 협의'],
@@ -30,10 +30,10 @@
       steps: [['4주 전', '순서·담당 확정'], ['2주 전', '학생 참여 안내'], ['당일', '진행 후 영수증 전달']],
       links: [['#m-receipt', '영수증 처리']],
       drafts: [{ to: '교사', title: '스승의날 주일 안내', body: '[교사 공지] 스승의날 주일 안내\n\n일시: 5월 ○일 주일\n순서: ○○\n반별 준비: ○○\n\n준비 관련 문의는 행정팀으로 부탁드립니다.' }] },
-    { id: 'summer', name: '여름 수련회', when: '7월', sum: '준비 기간은 보통 2달입니다. 5월 기획안, 6월 신청·반편성 순서로 진행합니다.',
-      prep: ['수련회 TF 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사와 학생 신청·회비 수납', '보호자 동의서·건강 조사서 회수, 여행자보험 가입', '반편성 Tool로 반 배치, 버스·숙소 배정, 날짜별 인원(식수) 집계', '선발대·본대 출발 준비, 종료 후 철수 점검, 2주 안 정산'],
+    { id: 'summer', name: '여름 수련회', when: '7월', sum: '준비 기간은 보통 2달입니다. 5월 기획안, 6월 신청·조 편성 순서로 진행합니다.',
+      prep: ['수련회 TF 구성, 기획안(목적·일정·장소·예산) 승인과 장소 계약', '반교사 참석 조사와 학생 신청·회비 수납', '보호자 동의서·건강 조사서 회수, 여행자보험 가입', '수련회 준비 Tool로 조 편성, 버스·숙소 배정, 날짜별 인원(식수) 집계', '선발대·본대 출발 준비, 종료 후 철수 점검, 2주 안 정산'],
       steps: [['5월', '기획안·장소 계약'], ['5주 전', '준비 체계 구축'], ['3~4주 전', '신청 개시'], ['2~3주 전', '프로그램 확정'], ['1~2주 전', '조·버스·숙소 배정'], ['종료 2주 안', '정산·결과 보고']],
-      links: [['#m-retreat', '수련회 - 프로세스'], ['#m-rsheet', '수련회 - 통합시트·반편성']], tool: true,
+      links: [['#m-retreat', '수련회 - 프로세스'], ['#m-rsheet', '수련회 - 통합시트·조 편성']], tool: true,
       drafts: [
         { to: '학생·학부모', title: '여름 수련회 안내', body: '[송림청소년부] 여름 수련회 안내\n\n일시: 7월 ○일(○) ~ ○일(○)\n장소: ○○\n회비: ○○원 (○월 ○일까지, 계좌 ○○)\n신청: ○월 ○일까지 담당 선생님께\n준비물: 성경, 필기도구, 세면도구, 여벌 옷, 개인 상비약\n\n보호자 동의서와 건강 조사서를 함께 제출해 주세요.\n문의: 송림청소년부 행정팀' },
         { to: '교사', title: '여름 수련회 참석 조사', body: '[교사 공지] 여름 수련회 참석 조사\n\n수련회 일정: 7월 ○일 ~ ○일\n○월 ○일까지 참석 여부(전참 / 부분참 / 불참), 부분참 날짜와 이동 수단, 자녀 동반 여부를 알려 주세요.' }
@@ -46,7 +46,7 @@
     { id: 'festival', name: '새생명 축제', when: '10월', sum: '외부 학생을 초청하는 새친구 초청 잔치입니다. 반들이 추가 인원을 받을 수 있는지 먼저 점검합니다.',
       prep: ['현재 반들이 추가 인원을 소화할 수 있는지 점검', '내용(야외 예배 여부, 간식 등), 타이틀, 새친구·인도자 선물 결정', '초청 명단과 새친구 등록 카드 준비', '축제 후 새 친구 반 배정 절차 진행'],
       steps: [['8주 전', '타이틀·내용 결정'], ['4주 전', '초청 명단 취합 시작'], ['1주 전', '등록 카드·선물 준비'], ['당일', '등록 카드 작성, 교역자 심방'], ['이후', '반 배정']],
-      links: [['#m-new', '새 친구 반 배정']],
+      links: [['#m-new', '새친구 등록']],
       drafts: [{ to: '학생·학부모', title: '새생명 축제 초청', body: '[송림청소년부] 새생명 축제에 친구를 초대해요\n\n일시: 10월 ○일 주일 ○시\n장소: ○○\n함께 오는 친구와 인도한 친구 모두에게 선물이 있어요.\n초청할 친구 이름을 ○월 ○일까지 반 선생님께 알려 주세요.' }] },
     { id: 'assembly', name: '정기총회(학생총회)', when: '12월 셋째 주 주일(보통) · 2026년 12/20', sum: '다음 해 학생임원(1·2부 회장, 부회장, 총무)을 뽑는 학생총회입니다. 3주 전 후보 등록부터 시작합니다.',
       prep: ['학생총회 안내문과 후보 신청서(이름, 학년·1부/2부, 연락처, 부모님 연락처·확인) 출력해 비치', '후보 자격 확인: 회장 17~18세(고1~고2), 부회장·총무 나이 제한 없음, 신앙훈련 수료, 본이 되는 자', '후보 인터뷰 일정을 교역자와 조율', '연설 순서, 투표용지·투표함, 개표 인원 준비(1·2부 예배 각각)', '선출 결과 공지와 새 임원 인수인계 일정'],
@@ -59,9 +59,11 @@
       links: [['#m-xmas', '크리스마스 연합예배 / 연말 행사']],
       drafts: [{ to: '학생·학부모', title: '크리스마스 연합예배 공연 모집', body: '[송림청소년부] 크리스마스 연합예배 공연팀 모집\n\n모집: 찬양 / 워십 / 연극 등\n연습: 11월부터 매주 ○요일 ○시, ○○\n신청: ○월 ○일까지 담당 선생님께\n연합예배: 12월 ○일' }] },
     { id: 'awards', name: '연말 시상식', when: '12월', sum: '개근 등 한 해를 정리하는 시상입니다. 출결 정리가 12월까지 끝나 있어야 합니다.',
-      prep: ['출결 시트로 개근·정근 대상 산출', '시상 부문과 대상자 확정(교역자·부장 확인)', '상장·선물 준비와 예산 확인'],
-      steps: [['11월 말', '출결 정리 마감'], ['12월 초', '대상자 확정'], ['1주 전', '상장·선물 준비'], ['당일', '시상']],
-      links: [['#m-att', '출석부 제작 / 출결 정리']],
+      awards: [['개근상', '100% 출석 완료'], ['정근상', '3회 이하 결석 (출석체크 기준)'], ['말씀상 (1) 매일 한 구절 묵상', '1년 동안 묵상을 꾸준히 한 친구'], ['말씀상 (2) 잘 한 구절 묵상', '6개월 이상 성실히 한 친구'], ['전도상', '예수님을 믿지 않던 친구를 전도하여 정착한 경우'], ['선한 사마리아상', '선행과 이웃사랑을 실천한 학생 (선생님 추천 또는 도움을 받았던 친구가 추천 사유를 반 선생님에게 전달)']],
+      awardsNote: '시상 대상 마감: 시상식 전 월요일 18시까지 (예: 22일(월) 18시)',
+      prep: ['담임 교사들에게 출석앱의 출석 정보 확인 안내', '출석앱 기준으로 개근·정근 대상 산출', '시상 부문(개근·정근·말씀·전도·선한 사마리아상)별 대상자 취합과 확정(교역자·부장 확인)', '상장·선물 준비와 예산 확인'],
+      steps: [['11월', '담임 교사 출석 확인 안내'], ['11월 말', '출결 정리 마감'], ['12월 초', '대상자 확정'], ['1주 전', '상장·선물 준비'], ['당일', '시상']],
+      links: [['#m-att', '출석부 관리 / 출결 정리']],
       drafts: [{ to: '교사', title: '연말 시상 대상 확인', body: '[교사 공지] 연말 시상 대상 확인\n\n출결 기준으로 산출한 개근·정근 대상 명단을 공유합니다.\n반별로 확인하시고 빠진 학생이 있으면 ○월 ○일까지 행정팀에 알려 주세요.' }] },
     { id: 'teacher-mt', name: '교사 단합대회', when: '상반기 1회, 하반기 1회', sum: '날짜는 1월 연간 일정 공지 때 정하고, 비용은 교사회비에서 집행합니다.',
       prep: ['날짜·장소 확정과 참석 조사', '교사회비 잔액 확인(회계)', '스탭 후원금이 있으면 스탭을 위해 사용'],
@@ -69,6 +71,7 @@
       links: [['#m-fee', '교사회비 관리 / 집행'], ['#m-dona', '후원금 관리']],
       drafts: [{ to: '교사', title: '교사 단합대회 안내', body: '[교사 공지] 교사 단합대회 안내\n\n일시: ○월 ○일(○) ○시\n장소: ○○\n참석 여부를 ○월 ○일까지 알려 주세요.' }] }
   ];
+  window.SC_EVENTS = EVENTS;
   const AUD = ['전체', '교사', '학생·학부모'];
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -90,9 +93,10 @@
     const ed = editing ? notes.find(x => x.id === editing) : null;
     const pre = ed || draftFill || {};
     const bul = window.SC_BUL ? window.SC_BUL.forEvent(e.id) : null;
+    const docs = window.SC_DOCS ? window.SC_DOCS.forEvent(e.id) : [];
     view.innerHTML = `
       <header class="cover evcover"><div><a class="back" href="#p-events">← 행사별 페이지</a><h1>${h(e.name)}</h1><p>${h(e.when)} · ${h(e.sum)}</p></div>
-        ${e.tool ? '<button class="btn" type="button" data-mode="tool">반편성 Tool 열기 →</button>' : ''}</header>
+        ${e.tool ? '<a class="btn" href="https://claude.ai/artifact/8gD8DFmKsoMYDW6PpJHVwd" target="_blank" rel="noopener">수련회 준비 Tool 열기 ↗</a>' : ''}</header>
       <section class="panel"><div class="cgh"><h2>공지</h2><span class="hint">${mine.length ? mine.length + '건, 최신순' : ''}</span></div>
         ${state}
         <div class="notes">${mine.map(n => `<article class="note"><header><span class="chip ok">${h(n.to)}</span><h3>${h(n.title)}</h3><span class="hint">${fmt(n.at)}${names[n.by] ? ' · ' + h(names[n.by]) : ''}</span></header>
@@ -109,6 +113,10 @@
           <p class="hint">관련 매뉴얼: ${e.links.map(([a, t]) => `<a href="${a}">${h(t)}</a>`).join(' · ')}</p></section>
         <section class="panel"><h2>준비 일정</h2><ol class="tline vert">${e.steps.map(([w, t]) => `<li><b>${h(w)}</b><span>${h(t)}</span></li>`).join('')}</ol></section>
       </div>
+      ${e.awards ? `<section class="panel awardlist"><div class="cgh"><h2>시상 부문</h2><span class="spacer"></span><button class="btn small" type="button" data-acopy>복사</button></div>
+        <div class="tw"><table class="tbl"><tbody>${e.awards.map(([n, c]) => `<tr><th scope="row">${h(n)}</th><td>${h(c)}</td></tr>`).join('')}</tbody></table></div>
+        ${e.awardsNote ? `<p class="hint">* ${h(e.awardsNote)}</p>` : ''}</section>` : ''}
+      ${docs.length ? `<section class="panel"><div class="cgh"><h2>관련 문서</h2><span class="hint">원문 보기·복사</span></div><ul class="dots">${docs.map(d => `<li><a href="#doc-${d.id}">${h(d.title)}</a> <span class="hint">${h(d.kind)} · ${h(d.date)}</span></li>`).join('')}</ul></section>` : ''}
       ${bul ? `<section class="panel"><div class="cgh"><h2>주보 소식</h2><span class="hint">주보에 실린 관련 소식 · <a href="#bulletin-ev-${bul.cat}">주보 아카이브에서 보기 →</a></span></div>${bul.html}</section>` : ''}
       <section class="panel"><div class="cgh"><h2>공지 초안</h2><span class="hint">예시입니다. ○ 부분을 채워 쓰세요.</span></div>
         <div class="cols">${e.drafts.map((d, i) => `<article class="note draft"><header><span class="chip">${h(d.to)}</span><h3>${h(d.title)}</h3></header><p class="nbody">${h(d.body)}</p>
@@ -128,6 +136,7 @@
   view.addEventListener('click', async ev => {
     const t = ev.target;
     const c = t.closest('[data-copy]'); if (c) { const n = notes.find(x => x.id === c.dataset.copy); if (n) copy(n.title + '\n\n' + n.body, c); return; }
+    const ac = t.closest('[data-acopy]'); if (ac && cur.awards) { copy('[연말 시상]\n' + cur.awards.map(([n, c], i) => `${i + 1}) ${n}: ${c}`).join('\n') + (cur.awardsNote ? '\n* ' + cur.awardsNote : ''), ac); return; }
     const dc = t.closest('[data-dcopy]'); if (dc) { copy(cur.drafts[+dc.dataset.dcopy].body, dc); return; }
     const du = t.closest('[data-duse]'); if (du) { editing = null; draftFill = cur.drafts[+du.dataset.duse]; render(); $('#nTitle').focus(); $('#nform').scrollIntoView({ block: 'center' }); return; }
     const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; draftFill = null; render(); $('#nform').scrollIntoView({ block: 'center' }); return; }

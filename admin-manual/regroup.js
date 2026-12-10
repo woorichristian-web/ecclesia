@@ -1,0 +1,329 @@
+<script>
+/* 반편성 Tool: 선생님·학생 명단(1부/2부)을 엑셀로 올리고, 학생 바둑알을 선생님 반으로 끌어 넣는다.
+   이름마다 1부 / 2부 / 전체를 고를 수 있다. 상태는 이 브라우저(localStorage)에 저장된다. */
+(() => {
+  const KEY = 'sc-regroup-v1';
+  const DEPTS = ['1부', '2부', '전체'];
+  const VIEWS = ['1부', '2부']; /* 전체는 반이 없는 선생님(부장·행정·에클레시아)만: 1부·2부 화면 모두에 보임 */
+  const ROLES = ['반사', '부장', '행정', '에클레시아'];
+  const root = document.getElementById('toolView');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ko = (a, b) => String(a).localeCompare(String(b), 'ko');
+  const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let S = load(), sel = null, armReset = false, filt = { grade: '', g: '' }, toastT;
+
+  function load() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    d = d && typeof d === 'object' ? d : {};
+    return { teachers: d.teachers || [], students: d.students || [], at: d.at || {}, view: VIEWS.includes(d.view) ? d.view : '1부', tab: d.tab === 'board' ? 'board' : 'roster' };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function toast(m) { let t = document.getElementById('rgToast'); if (!t) { t = document.createElement('div'); t.id = 'rgToast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+
+  const inView = p => p.dept === S.view || p.dept === '전체';
+  const deptsFor = (kind, p) => kind === 't' && !isClass(p) ? DEPTS : VIEWS;
+  const isClass = t => !t.role || t.role === '반사';
+  const gCode = g => g === '남' ? 'm' : g === '여' ? 'f' : '';
+  const gradeKey = g => { const m = String(g || '').match(/(중|고)?\s*(\d)/); if (!m) return 99; return (m[1] === '고' ? 3 : 0) + Number(m[2]); };
+  const sortS = (a, b) => gradeKey(a.grade) - gradeKey(b.grade) || ko(a.grade || '', b.grade || '') || ko(a.name, b.name);
+  /* 반 구분: 들어간 학생의 성별·학년으로 남자반/여자반과 학년을 정한다 */
+  function classInfo(t) {
+    const st = S.students.filter(s => S.at[s.id] === t.id).sort(sortS);
+    const m = st.filter(s => s.gender === '남').length, f = st.filter(s => s.gender === '여').length;
+    const kind = m && f ? '남녀 섞임' : m ? '남자반' : f ? '여자반' : '';
+    const grades = [...new Set(st.map(s => s.grade).filter(Boolean))].sort((a, b) => gradeKey(a) - gradeKey(b) || ko(a, b));
+    return { st, m, f, kind, grades, grade: grades.join('·') };
+  }
+  function normGender(v) { v = String(v || '').trim().toLowerCase(); if (/^(남|남자|남성|m|male|형제)$/.test(v)) return '남'; if (/^(여|여자|여성|f|female|자매)$/.test(v)) return '여'; return ''; }
+  function normDept(v, def) { v = String(v || '').replace(/\s+/g, ''); if (/전체|공통|모두|1,2|1·2|1\/2/.test(v)) return '전체'; if (/^1|1부/.test(v)) return '1부'; if (/^2|2부/.test(v)) return '2부'; return def; }
+  function normRole(v) { v = String(v || '').replace(/\s+/g, ''); if (!v) return '반사'; if (/부장/.test(v)) return '부장'; if (/행정|회계|총무/.test(v)) return '행정'; if (/에클레시아|특별|사역팀/.test(v)) return '에클레시아'; return '반사'; }
+
+  /* ---------- 엑셀 ---------- */
+  let xlP;
+  function loadExcel() {
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    if (xlP) return xlP;
+    const urls = ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
+    xlP = new Promise((res, rej) => {
+      const tryAt = i => { if (i >= urls.length) { xlP = null; rej(new Error('excel')); return; } const s = document.createElement('script'); s.src = urls[i]; s.onload = () => window.ExcelJS ? res(window.ExcelJS) : tryAt(i + 1); s.onerror = () => tryAt(i + 1); document.head.appendChild(s); };
+      tryAt(0);
+    });
+    return xlP;
+  }
+  function cellText(v) {
+    if (v == null) return '';
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if (typeof v === 'object') { if (v.richText) return v.richText.map(x => x.text).join('').trim(); if ('result' in v) return cellText(v.result); if (v.text) return String(v.text).trim(); return ''; }
+    return String(v).trim();
+  }
+  /* 어떤 엑셀이든: '교사' 제목 칸 아래는 교사 이름, '학생' 제목 칸 아래는 학생 이름으로 읽는다.
+     같은 제목 줄의 오른쪽 칸(성별·학년·부서·역할 등)은 다음 이름 제목 전까지 그 사람의 정보로 함께 읽는다. */
+  const norm = v => String(v == null ? '' : v).replace(/\s+/g, '');
+  const T_RE = /^(교사|교사명|교사이름|교사명단|선생님|선생님이름|선생님명단|반사|담임|담임교사)$/;
+  const S_RE = /^(학생|학생명|학생이름|학생명단)$/;
+  const N_RE = /^(이름|성명)$/;
+  function splitNames(v) {
+    return String(v == null ? '' : v).split(/[,，、\/\n;]+/).map(x => x.replace(/\(.*?\)|\[.*?\]/g, '').replace(/\s*(선생님|쌤|교사)$/, '').replace(/\s+/g, ' ').trim())
+      .filter(x => /^[가-힣A-Za-z][가-힣A-Za-z .]{0,19}$/.test(x) && !/^(합계|총계|소계|계|총|명단|없음|이름|성명|교사|학생)$/.test(x.replace(/\s+/g, '')));
+  }
+  function extract(rows, sheetName, out) {
+    const sk = /교사|선생/.test(sheetName) ? 't' : /학생/.test(sheetName) ? 's' : '';
+    const headKind = v => { const k = norm(v); return T_RE.test(k) ? 't' : S_RE.test(k) ? 's' : (N_RE.test(k) && sk) ? sk : ''; };
+    const isHead = v => { const k = norm(v); return T_RE.test(k) || S_RE.test(k) || N_RE.test(k); };
+    rows.forEach((r, ri) => {
+      const heads = []; r.forEach((v, ci) => { const kind = headKind(v); if (kind) heads.push({ ci, kind }); });
+      heads.forEach((h, hi) => {
+        const end = hi + 1 < heads.length ? heads[hi + 1].ci : Infinity, attrs = {};
+        const tcols = h.kind === 's' ? heads.filter(x => x.kind === 't').map(x => x.ci) : [];
+        /* 한 줄에 학생과 교사 제목이 함께 있으면(학생별로 교사가 적힌 표) 다른 칸은 모두 학생 정보 */
+        const mixed = heads.some(x => x.kind === 's') && heads.some(x => x.kind === 't') && heads.filter(x => x.kind === 's').length === 1;
+        r.forEach((v, ci) => { const k = norm(v); if (!k || heads.some(x => x.ci === ci)) return;
+          if (!mixed) { if (ci > h.ci && ci < end) attrs[ci] = k; return; }
+          if (h.kind === 's' ? !/^(역할|직분|직책|사역)$/.test(k) : /^(역할|직분|직책|사역|부|부서|소속)$/.test(k)) attrs[ci] = k; });
+        for (let i = ri + 1; i < rows.length; i++) {
+          const cell = (rows[i] || [])[h.ci]; if (isHead(cell)) break; if (!norm(cell)) continue;
+          const o = {}; for (const ci in attrs) o[attrs[ci]] = String((rows[i] || [])[ci] == null ? '' : rows[i][ci]).trim();
+          if (tcols.length) { for (const c of tcols) { const tn = splitNames((rows[i] || [])[c])[0]; if (tn) { o.__t = tn; break; } } }
+          for (const nm of splitNames(cell)) out[h.kind].push(Object.assign({}, o, { name: nm }));
+        }
+      });
+    });
+  }
+  function parseCsv(text) { return text.replace(/^﻿/, '').split(/\r?\n/).map(l => { const out = []; let cur = '', q = false; for (let i = 0; i < l.length; i++) { const c = l[i]; if (q) { if (c === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; } else if (c === '"') q = true; else if (c === ',') { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; }); }
+  async function readFile(file) {
+    const out = { t: [], s: [] };
+    if (/\.csv$/i.test(file.name)) { extract(parseCsv(await file.text()), file.name, out); return out; }
+    const X = await loadExcel(); const wb = new X.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+    for (const ws of wb.worksheets) { const rows = []; ws.eachRow({ includeEmpty: true }, (row, n) => { rows[n - 1] = row.values.slice(1).map(cellText); }); for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = []; extract(rows, ws.name, out); }
+    return out;
+  }
+  const pick = (o, ...ks) => { for (const k of ks) if (o[k]) return o[k]; return ''; };
+  /* 한 파일에 1부·2부, 교사, 학생을 모두 적어 올린다. 올리면 지금 명단을 이 파일 내용으로 바꾼다
+     (이름이 같은 사람은 그대로 두어 이미 한 배치가 유지됨). 학생 줄에 적힌 교사 이름이 같으면 같은 반으로 먼저 배치. */
+  async function importFile(file) {
+    let got;
+    try { got = await readFile(file); } catch (e) { toast(e && e.message === 'excel' ? '엑셀 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' : '파일을 읽지 못했어요. .xlsx 또는 .csv 파일인지 확인해 주세요.'); return; }
+    if (!got.t.length && !got.s.length) { toast("'교사'나 '학생'이라고 적힌 제목 칸을 찾지 못했어요."); return; }
+    const def = S.view === '2부' ? '2부' : '1부';
+    const roleOf = r => pick(r, '역할', '직분', '사역', '직책'), deptOf = r => pick(r, '부', '부서', '소속');
+    /* 학생 */
+    const oldS = new Map(S.students.map(p => [p.name + '|' + p.dept, p])), oldSn = new Map(S.students.map(p => [p.name, p]));
+    const students = [], sKey = new Set(), links = [];
+    for (const r of got.s) {
+      const d0 = normDept(deptOf(r), def), dept = d0 === '전체' ? def : d0, key = r.name + '|' + dept;
+      if (!sKey.has(key)) {
+        sKey.add(key); const prev = oldS.get(key) || oldSn.get(r.name);
+        students.push({ id: prev ? prev.id : nid('s'), name: r.name, gender: normGender(pick(r, '성별', '남녀')), grade: pick(r, '학년'), dept, note: pick(r, '비고', '메모', '특이사항'), prev: pick(r, '이전반', '작년반', '반', '현재반') });
+      }
+      if (r.__t) links.push([key, r.__t, dept]);
+    }
+    /* 교사: 교사 칸에 적힌 이름 + 학생 줄의 교사 이름. 부서가 안 적혀 있으면 맡은 학생의 부(둘 다면 전체) */
+    const T = new Map();
+    const tOf = n => { if (!T.has(n)) T.set(n, { role: '', dept: '', gender: '', note: '', depts: new Map() }); return T.get(n); };
+    for (const r of got.t) { const t = tOf(r.name); if (!t.role && roleOf(r)) t.role = normRole(roleOf(r)); if (!t.dept && deptOf(r)) t.dept = normDept(deptOf(r), ''); if (!t.gender) t.gender = normGender(pick(r, '성별')); if (!t.note) t.note = pick(r, '비고', '메모'); }
+    for (const [, n, d] of links) { const m = tOf(n).depts; m.set(d, (m.get(d) || 0) + 1); }
+    const oldT = new Map(S.teachers.map(p => [p.name, p]));
+    const teachers = [...T].map(([name, t]) => { const prev = oldT.get(name); const role = t.role || (t.depts.size ? '반사' : (prev && prev.role)) || '반사';
+      const most = [...t.depts].sort((a, b) => b[1] - a[1])[0];
+      let dept = t.dept || (most && most[0]) || (prev && prev.dept) || def;
+      if (dept === '전체' && role === '반사') dept = (most && most[0]) || def; /* 반사는 1부나 2부 */
+      return { id: prev ? prev.id : nid('t'), name, gender: t.gender || (prev && prev.gender) || '', grade: '', dept, note: t.note, role }; });
+    S.teachers = teachers; S.students = students;
+    clean();
+    let linked = 0;
+    for (const [key, n] of links) { const st = students.find(x => x.name + '|' + x.dept === key), t = teachers.find(x => x.name === n); if (st && t && isClass(t)) { S.at[st.id] = t.id; linked++; } }
+    clean(); save(); render();
+    toast(`선생님 ${teachers.length}명, 학생 ${students.length}명을 올렸어요.${linked ? ` 교사가 적힌 학생 ${linked}명은 그 반에 먼저 배치했어요.` : ''}`);
+  }
+  function clean() { const ts = new Set(S.teachers.filter(isClass).map(t => t.id)), ss = new Set(S.students.map(s => s.id)); for (const k in S.at) if (!ss.has(k) || !ts.has(S.at[k])) delete S.at[k]; }
+  async function saveFile(name, buf) {
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    let dl = null;
+    if (window.claude && typeof window.claude.use === 'function') { try { dl = await window.claude.use('downloads'); } catch (e) { dl = null; } }
+    if (dl) { try { await dl.save({ filename: name, data: blob }); toast(`${name} 파일을 저장했어요.`); } catch (e) { if (!(e && e.code === 'declined')) toast('이 화면에서는 파일 저장을 쓸 수 없어요.'); } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function sheet(wb, name, cols, rows) {
+    const ws = wb.addWorksheet(name); ws.columns = cols.map(c => ({ header: c, key: c, width: Math.max(10, c.length * 2 + 4) }));
+    rows.forEach(r => ws.addRow(r)); ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4C84' } }; ws.views = [{ state: 'frozen', ySplit: 1 }]; return ws;
+  }
+  async function downloadTemplate() {
+    try {
+      const X = await loadExcel(); const wb = new X.Workbook();
+      sheet(wb, '명단', ['부서', '교사', '학생', '성별', '학년', '역할', '비고'], [['1부', '홍길동', '김예시', '여', '중2', '', '같은 교사 이름을 적은 학생끼리 한 반이 됩니다'], ['1부', '홍길동', '이예시', '남', '중2', '', ''], ['2부', '김교사', '박예시', '남', '고1', '', ''], ['전체', '서부장', '', '', '', '부장', '반이 없는 선생님은 학생 칸을 비우고 역할(부장/행정/에클레시아)을 적어요. 부서 전체는 이 선생님들만 씁니다']]);
+      await saveFile('반편성_명단양식.xlsx', await wb.xlsx.writeBuffer());
+    } catch (e) { toast('엑셀 기능을 불러오지 못했어요.'); }
+  }
+  async function downloadResult() {
+    try {
+      const X = await loadExcel(); const wb = new X.Workbook();
+      const ts = S.teachers.filter(isClass).slice().sort((a, b) => ko(a.dept, b.dept) || ko(a.name, b.name));
+      const rows = [];
+      for (const t of ts) { const ci = classInfo(t); for (const s of ci.st) rows.push([t.dept, t.name, ci.kind, ci.grade, s.name, s.grade, s.gender, s.note]); }
+      for (const s of S.students.filter(s => !S.at[s.id]).sort(sortS)) rows.push([s.dept, '미배치', '', '', s.name, s.grade, s.gender, s.note]);
+      sheet(wb, '반편성', ['부서', '담당 선생님', '반 구분', '반 학년', '학생', '학년', '성별', '비고'], rows);
+      for (const d of ['1부', '2부']) {
+        const cl = ts.filter(t => t.dept === d || t.dept === '전체'); if (!cl.length) continue;
+        const cols = cl.map(t => S.students.filter(s => S.at[s.id] === t.id).sort(sortS).map(s => `${s.name}${s.grade ? ' (' + s.grade + ')' : ''}`));
+        const n = Math.max(0, ...cols.map(c => c.length)); const grid = [];
+        for (let i = 0; i < n; i++) grid.push(cols.map(c => c[i] || ''));
+        const ws = sheet(wb, `${d} 반별 보기`, cl.map(t => { const ci = classInfo(t); return `${t.name} 선생님${ci.kind || ci.grade ? ' (' + [ci.kind, ci.grade].filter(Boolean).join(' ') + ')' : ''}`; }), grid); ws.columns.forEach(c => { c.width = 16; });
+      }
+      const staff = S.teachers.filter(t => !isClass(t));
+      if (staff.length) sheet(wb, '섬기는 선생님', ['역할', '이름', '부서'], staff.map(t => [t.role, t.name, t.dept]));
+      const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      await saveFile(`송청 반편성_${stamp}.xlsx`, await wb.xlsx.writeBuffer());
+    } catch (e) { toast('엑셀 기능을 불러오지 못했어요.'); }
+  }
+
+  /* ---------- 화면 ---------- */
+  const deptSel = (kind, p) => `<select class="inp rg-dept" data-dept="${kind}:${p.id}" aria-label="${esc(p.name)} 부서">${deptsFor(kind, p).map(d => `<option${p.dept === d ? ' selected' : ''}>${d}</option>`).join('')}</select>`;
+  const roleSel = p => `<select class="inp rg-role" data-role="${p.id}" aria-label="${esc(p.name)} 역할">${ROLES.map(r => `<option${(p.role || '반사') === r ? ' selected' : ''}>${r}</option>`).join('')}</select>`;
+  function stone(s) {
+    const tip = [s.name, s.grade, s.gender && s.gender + '학생', s.dept, s.prev && '이전 반 ' + s.prev, s.note].filter(Boolean).join(' · ');
+    return `<span class="pc ${gCode(s.gender)}${sel === s.id ? ' sel' : ''}" data-sid="${s.id}" tabindex="0" role="button" title="${esc(tip)}"><span class="st">${esc(s.name.slice(0, 1))}</span><span class="nm">${esc(s.name)}</span>${s.grade ? `<span class="rl">${esc(s.grade)}</span>` : ''}</span>`;
+  }
+  function head() {
+    const cnt = d => { const v = S.view; S.view = d; const n = [S.teachers.filter(inView).length, S.students.filter(inView).length]; S.view = v; return n; };
+    return `<header class="rg-head">
+      <div><h1>반편성 Tool</h1><p class="hint">선생님·학생 명단을 엑셀로 올리고, 학생 바둑알을 선생님 반으로 끌어 넣으세요. 내용은 이 브라우저에 저장됩니다.</p></div>
+      <div class="row"><button class="btn small" type="button" data-rg="template">양식 다운로드</button><button class="btn small primary" type="button" data-rg="result">결과 엑셀 다운로드</button></div>
+    </header>
+    <div class="rg-bar">
+      <nav class="rg-tabs" aria-label="단계"><button type="button" class="${S.tab === 'roster' ? 'on' : ''}" data-tab="roster">1. 명단 올리기</button><button type="button" class="${S.tab === 'board' ? 'on' : ''}" data-tab="board">2. 반 배치</button></nav>
+      <span class="spacer"></span>
+      <div class="rg-views" role="group" aria-label="보기">${VIEWS.map(d => { const [a, b] = cnt(d); return `<button type="button" class="${S.view === d ? 'on' : ''}" data-view="${d}" aria-pressed="${S.view === d}">${d}<small>교사 ${a} · 학생 ${b}</small></button>`; }).join('')}</div>
+    </div>`;
+  }
+  function renderRoster() {
+    const T = S.teachers.filter(inView).sort((a, b) => ROLES.indexOf(a.role || '반사') - ROLES.indexOf(b.role || '반사') || ko(a.name, b.name));
+    const St = S.students.filter(inView).sort(sortS);
+    
+    const tRows = T.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.gender)}</td><td>${roleSel(t)}</td><td>${deptSel('t', t)}</td><td>${isClass(t) ? (() => { const ci = classInfo(t); return ci.st.length ? `${[ci.kind, ci.grade].filter(Boolean).map(esc).join(' · ')} · ${ci.st.length}명` : '<span class="hint">학생 없음</span>'; })() : ''}</td><td class="rg-note">${esc(t.note)}</td><td><button class="btn small ghost danger" type="button" data-del="t:${t.id}" aria-label="${esc(t.name)} 지우기">지우기</button></td></tr>`).join('');
+    const sRows = St.map(s => { const t = S.teachers.find(x => x.id === S.at[s.id]); return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.gender)}</td><td>${esc(s.grade)}</td><td>${deptSel('s', s)}</td><td>${t ? esc(t.name) + ' 반' : '<span class="hint">미배치</span>'}</td><td><button class="btn small ghost danger" type="button" data-del="s:${s.id}" aria-label="${esc(s.name)} 지우기">지우기</button></td></tr>`; }).join('');
+    const addForm = kind => `<form class="rg-add" data-add="${kind}"><input class="inp" name="n" placeholder="${kind === 't' ? '선생님' : '학생'} 이름 직접 추가" aria-label="이름">${kind === 's' ? '<input class="inp rg-gr" name="g" placeholder="학년(예: 중2)" aria-label="학년">' : ''}<select class="inp" name="d" aria-label="부서">${VIEWS.map(d => `<option${S.view === d ? ' selected' : ''}>${d}</option>`).join('')}</select><button class="btn small" type="submit">추가</button></form>`;
+    return `<section class="panel"><h2>엑셀로 올리기</h2>
+      <p>1부·2부, 교사, 학생을 <b>엑셀 한 파일</b>에 모두 적어 올려요. <b>'교사'</b>라고 적힌 제목 칸 아래 이름은 선생님, <b>'학생'</b>이라고 적힌 제목 칸 아래 이름은 학생으로 읽어요.</p>
+      <ul class="dots hint"><li><b>부서</b> 칸에 1부 / 2부를 적어요. <b>전체</b>는 반이 없는 선생님(부장·행정·에클레시아)만 쓰고, 1부·2부 화면에 모두 보여요.</li><li>성별·학년·역할 칸이 있으면 함께 읽어요.</li><li>한 줄에 학생과 교사 이름이 함께 있으면, 교사 이름이 같은 학생끼리 한 반으로 묶어 그 선생님 반에 먼저 배치해요.</li><li>부장·행정·에클레시아 선생님은 학생 칸을 비우고 역할 칸에 적어요.</li><li>다시 올리면 명단이 새 파일 내용으로 바뀌어요. 이름이 같은 학생은 이미 한 배치가 유지돼요.</li></ul>
+      <div class="row"><button class="btn primary" type="button" data-up="1">명단 엑셀 올리기</button><button class="btn" type="button" data-rg="template">양식 다운로드</button></div>
+    </section>
+    <section class="panel"><h2>선생님 명단 <span class="chip">${T.length}명</span></h2>
+      <p class="hint">역할이 <b>반사</b>인 선생님이 반이 됩니다. 부장·행정·에클레시아는 반 배치 화면 위쪽에 따로 보여요. 이름마다 부서를 바꿀 수 있어요(전체는 반이 없는 선생님만).</p>
+      ${T.length ? `<div class="rg-tw"><table class="rg-t"><thead><tr><th>이름</th><th>성별</th><th>역할</th><th>부서</th><th>반</th><th>비고</th><th></th></tr></thead><tbody>${tRows}</tbody></table></div>` : '<p class="hint">아직 없어요.</p>'}
+      ${addForm('t')}
+    </section>
+    <section class="panel"><h2>학생 명단 <span class="chip">${St.length}명</span></h2>
+      ${St.length ? `<div class="rg-tw"><table class="rg-t"><thead><tr><th>이름</th><th>성별</th><th>학년</th><th>부서</th><th>배치</th><th></th></tr></thead><tbody>${sRows}</tbody></table></div>` : '<p class="hint">아직 없어요.</p>'}
+      ${addForm('s')}
+    </section>
+    <div class="row"><span class="spacer"></span><button class="btn primary" type="button" data-tab="board">다음: 반 배치 →</button></div>`;
+  }
+  function renderBoard() {
+    const T = S.teachers.filter(inView);
+    const cls = T.filter(isClass).sort((a, b) => ko(a.dept, b.dept) || ko(a.name, b.name));
+    const staff = T.filter(t => !isClass(t));
+    const pool = S.students.filter(s => inView(s) && !S.at[s.id]).sort(sortS);
+    const grades = [...new Set(pool.map(s => s.grade).filter(Boolean))].sort((a, b) => gradeKey(a) - gradeKey(b) || ko(a, b));
+    if (filt.grade && !grades.includes(filt.grade)) filt.grade = '';
+    const shown = pool.filter(s => (!filt.grade || s.grade === filt.grade) && (!filt.g || s.gender === filt.g));
+    const placed = S.students.filter(s => inView(s) && S.at[s.id]).length;
+    const chip = (k, v, label) => `<button type="button" class="rg-f${filt[k] === v ? ' on' : ''}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${filt[k] === v}">${esc(label)}</button>`;
+    const card = t => { const { st, m, f, kind, grades, grade } = classInfo(t);
+      const tags = `${kind ? `<span class="rg-kind ${kind === '남자반' ? 'm' : kind === '여자반' ? 'f' : 'mix'}">${kind}</span>` : ''}${grade ? `<span class="rg-gtag${grades.length > 1 ? ' mix' : ''}">${esc(grade)}</span>` : ''}`;
+      return `<section class="rg-cls ${kind === '남자반' ? 'm' : kind === '여자반' ? 'f' : ''}" data-drop="${t.id}"><header><span class="rg-tav ${gCode(t.gender)}">${esc(t.name.slice(0, 1))}</span><div><b>${esc(t.name)} 선생님</b><small>${esc(t.dept)}</small><span class="rg-tags">${tags}</span></div><span class="spacer"></span><span class="rg-n"><span><b>${st.length}</b>명</span>${st.length ? `<small>남 ${m} · 여 ${f}</small>` : ''}</span></header>
+        <div class="stones">${st.map(stone).join('') || '<span class="rg-empty">학생을 여기로 끌어 넣으세요</span>'}</div></section>`; };
+    return `${staff.length ? `<div class="rg-staff"><span class="hint">섬기는 선생님</span>${ROLES.slice(1).map(r => { const l = staff.filter(t => t.role === r); return l.length ? `<span class="rg-sr"><b>${r}</b> ${l.map(t => esc(t.name)).join(', ')}</span>` : ''; }).join('')}</div>` : ''}
+    <div class="rg-kpi"><span><b>${cls.length}</b>개 반</span><span><b>${placed}</b>명 배치</span><span class="${pool.length ? 'warn' : ''}"><b>${pool.length}</b>명 남음</span><span class="spacer"></span><span class="hint rg-how">마우스로 끌어 넣거나, 이름을 누른 뒤 반을 누르세요.</span>
+      <button class="btn small ${armReset ? 'primary' : 'danger'}" type="button" data-rg="reset">${armReset ? `정말 ${esc(S.view)} 배치를 비울까요?` : '배치 비우기'}</button></div>
+    <div class="rg-board">
+      <aside class="rg-pool" data-drop="">
+        <header><h3>배치 전 학생</h3><span class="chip">${pool.length}명</span></header>
+        <div class="rg-fs">${chip('grade', '', '전체 학년')}${grades.map(g => chip('grade', g, g)).join('')}</div>
+        <div class="rg-fs">${chip('g', '', '남녀 모두')}${chip('g', '남', '남')}${chip('g', '여', '여')}</div>
+        <div class="stones">${shown.map(stone).join('') || `<span class="rg-empty">${S.students.filter(inView).length ? (pool.length ? '조건에 맞는 학생이 없어요' : '모두 배치했어요') : '학생 명단을 먼저 올려 주세요'}</span>`}</div>
+      </aside>
+      <div class="rg-secs">${cls.length ? ['남자반', '여자반', '남녀 섞임', ''].map(k => { const list = cls.filter(t => classInfo(t).kind === k).sort((a, b) => gradeKey(classInfo(a).grades[0]) - gradeKey(classInfo(b).grades[0]) || ko(a.name, b.name)); if (!list.length) return '';
+        const n = list.reduce((a, t) => a + classInfo(t).st.length, 0);
+        return `<section class="rg-sec"><h3 class="${k === '남자반' ? 'm' : k === '여자반' ? 'f' : ''}"><i></i>${k || '아직 학생이 없는 반'}<span>${list.length}개 반${n ? ' · 학생 ' + n + '명' : ''}</span></h3><div class="rg-grid">${list.map(card).join('')}</div></section>`; }).join('') : ''}${cls.length ? '' : `<p class="hint">반이 없어요. 명단 올리기에서 ${esc(S.view)} 선생님 명단을 올려 주세요.</p>`}</div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-tab="roster">← 명단 올리기</button></div>`;
+  }
+  function render() {
+    if (!root) return;
+    const y = window.scrollY;
+    root.innerHTML = `<div class="rg">${head()}${S.tab === 'board' ? renderBoard() : renderRoster()}</div>`;
+    window.scrollTo(0, y);
+  }
+
+  /* ---------- 배치 ---------- */
+  function move(sid, tid) {
+    if (tid) { const s = S.students.find(x => x.id === sid), t = S.teachers.find(x => x.id === tid); const info = t && classInfo(t);
+      if (s && info && s.gender && ((info.kind === '남자반' && s.gender === '여') || (info.kind === '여자반' && s.gender === '남'))) toast(`${s.name} 학생은 ${s.gender}학생인데 ${info.kind}에 넣었어요.`);
+      else if (s && info && s.grade && info.grades.length && !info.grades.includes(s.grade)) toast(`${t.name} 선생님 반은 ${info.grade}인데 ${s.name} 학생은 ${s.grade}예요.`); }
+    if (tid) S.at[sid] = tid; else delete S.at[sid]; sel = null; save(); render(); const el = root.querySelector(`[data-sid="${sid}"]`); if (el) el.focus({ preventScroll: true }); }
+
+  /* 마우스·펜 끌기 (터치는 누른 뒤 반을 누르는 방식) */
+  let drag = null, justDragged = false;
+  root.addEventListener('pointerdown', e => {
+    const st = e.target.closest('.rg .pc[data-sid]'); if (!st || e.button > 0 || e.pointerType === 'touch') return;
+    drag = { sid: st.dataset.sid, el: st, x: e.clientX, y: e.clientY, ghost: null, over: null };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.ghost) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return; drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('rg-ghost'); document.body.appendChild(drag.ghost); drag.el.classList.add('lift'); document.body.classList.add('rg-dragging'); }
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    const z = (document.elementFromPoint(e.clientX, e.clientY) || document.body).closest('.rg [data-drop]');
+    if (z !== drag.over) { if (drag.over) drag.over.classList.remove('over'); drag.over = z; if (z) z.classList.add('over'); }
+    e.preventDefault();
+  });
+  window.addEventListener('pointerup', () => {
+    if (!drag) return; const d = drag; drag = null;
+    if (!d.ghost) return;
+    d.ghost.remove(); d.el.classList.remove('lift'); document.body.classList.remove('rg-dragging'); if (d.over) d.over.classList.remove('over');
+    justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+    if (d.over && (S.at[d.sid] || '') !== d.over.dataset.drop) move(d.sid, d.over.dataset.drop);
+  });
+
+  root.addEventListener('click', e => {
+    if (justDragged) return;
+    const t = e.target;
+    const tab = t.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; sel = null; armReset = false; save(); render(); window.scrollTo({ top: 0 }); return; }
+    const v = t.closest('[data-view]'); if (v) { S.view = v.dataset.view; sel = null; armReset = false; save(); render(); return; }
+    const f = t.closest('[data-f]'); if (f) { filt[f.dataset.f] = f.dataset.v; render(); return; }
+    const up = t.closest('[data-up]'); if (up) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.csv'; inp.onchange = () => { if (inp.files[0]) importFile(inp.files[0]); }; inp.click(); return; }
+    const del = t.closest('[data-del]'); if (del) { const [kind, id] = del.dataset.del.split(':'); if (kind === 't') S.teachers = S.teachers.filter(x => x.id !== id); else S.students = S.students.filter(x => x.id !== id); clean(); save(); render(); return; }
+    const rg = t.closest('[data-rg]'); if (rg) {
+      const a = rg.dataset.rg;
+      if (a === 'template') downloadTemplate();
+      else if (a === 'result') downloadResult();
+      else if (a === 'reset') { if (!armReset) { armReset = true; render(); return; } for (const s of S.students) if (inView(s)) delete S.at[s.id]; armReset = false; save(); render(); toast('배치를 비웠어요.'); }
+      return;
+    }
+    const st = t.closest('.pc[data-sid]');
+    if (st && (!sel || sel === st.dataset.sid)) { sel = sel === st.dataset.sid ? null : st.dataset.sid; render(); return; }
+    const z = t.closest('[data-drop]');
+    if (sel && z) { move(sel, z.dataset.drop); return; }
+    if (armReset) { armReset = false; render(); }
+  });
+  root.addEventListener('keydown', e => {
+    const st = e.target.closest && e.target.closest('.pc[data-sid]');
+    if (st && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.click(); }
+    if (e.key === 'Escape' && sel) { sel = null; render(); }
+  });
+  root.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.dept) { const [kind, id] = t.dataset.dept.split(':'); const p = (kind === 't' ? S.teachers : S.students).find(x => x.id === id); if (p) { p.dept = t.value; save(); render(); } }
+    else if (t.dataset.role) { const p = S.teachers.find(x => x.id === t.dataset.role); if (p) { p.role = t.value; if (isClass(p) && p.dept === '전체') p.dept = S.view; clean(); save(); render(); } }
+  });
+  root.addEventListener('submit', e => {
+    const fm = e.target.closest('[data-add]'); if (!fm) return; e.preventDefault();
+    const kind = fm.dataset.add, name = fm.n.value.trim(); if (!name) { fm.n.focus(); return; }
+    const p = { id: nid(kind), name, gender: '', grade: fm.g ? fm.g.value.trim() : '', dept: fm.d.value, note: '' };
+    if (kind === 't') { p.role = '반사'; S.teachers.push(p); } else S.students.push(p);
+    save(); render(); const n = root.querySelector(`[data-add="${kind}"] [name="n"]`); if (n) n.focus();
+  });
+
+  window.SC_RG = { render };
+})();
+</script>
