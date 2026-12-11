@@ -21,7 +21,7 @@
     for (const e of window.SC_EVENTS || []) out.push({ g: '행사 페이지', where: e.when, title: e.name, href: '#ev-' + e.id,
       text: norm([e.name, e.when, e.sum, ...e.prep, ...e.steps.map(s => s.join(' ')), ...(e.awards || []).map(a => a.join(' ')), ...e.drafts.map(d => d.title + ' ' + d.body)].join(' ')) });
     const B = window.SC_BUL;
-    if (B) for (const it of B.all) out.push({ g: '주보', where: B.dayLabel(it.d) + ' 주보', title: it.t, href: '#bulletin-m' + (+it.d.slice(5, 7)),
+    if (B) for (const it of B.all) out.push({ g: '주보', where: B.dayLabel(it.d) + ' 주보', title: it.t, href: '#bulletin-m' + it.d.slice(0, 7),
       text: norm([it.t, ...it.l, ...it.c.map(B.catName)].join(' ')) });
     for (const d of (window.SC_DOCS && window.SC_DOCS.all) || []) for (const s of d.sections) out.push({ g: '문서 보관함', where: d.title, title: s.h, href: '#doc-' + d.id,
       text: norm(s.h + ' ' + s.t) });

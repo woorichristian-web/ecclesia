@@ -648,6 +648,8 @@ details.panel summary .pcopy { position: static; margin-left: 8px; }
 .buylink { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent) !important; text-decoration: none; background: var(--surface); white-space: nowrap; }
 .buylink:hover { background: var(--accent); color: var(--accent-ink) !important; }
 .buy-grp { scroll-margin-top: 80px; }
+.bfilt .byear { font-size: 12.5px; color: var(--muted, #888); margin: 0 2px 0 8px; align-self: center; }
+.bfilt .byear:first-of-type { margin-left: 4px; }
 
 /* ===== 반편성 Tool ===== */
 #toolView { max-width: 1480px; margin: 0 auto; padding: 0 0 80px; }
@@ -1243,10 +1245,25 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     ['winter', '겨울 수련회', 'winter'], ['training', '신앙훈련', 'training'], ['leadership', '리더십 캠프', 'leadership'], ['ministry', '사역팀·특송'], ['word', '말씀·묵상'],
     ['prayer', '기도'], ['schoolprayer', '학교기도모임'], ['outreach', '새친구·장결자'], ['teachers', '스승의 주일', 'teachers-day'],
     ['baptism', '학습·세례·입교'], ['summer', '여름 수련회', 'summer'], ['parents', '학부모'], ['christmas', '크리스마스', 'christmas'],
-    ['assembly', '학생총회·임원 선출', 'assembly'], ['etc', '기타 행사']
+    ['assembly', '학생총회·임원 선출', 'assembly'], ['awards', '연말 시상', 'awards'], ['etc', '기타 행사']
   ];
   const CAT = Object.fromEntries(CATS.map(([k, n, ev]) => [k, { n, ev }]));
+  /* 2025년 주보는 2026년 아카이브에 없는 소식만 넣음 (비슷한 행사 광고는 2026년 것만 둠) */
   const B = [
+    { d: '2025-01-19', items: [
+      { c: ['etc'], t: '반별 사진 콘테스트', l: ['가장 재미있는 반은 예배 중 발표', '치킨 기프티콘 제공 (반별 모임 때 사용)'] },
+      { c: ['etc'], t: '사랑의 윷놀이', l: ['다음 주 예배 후 진행', '설 명절에 다른 교회에서 예배드리면 주보를 가져와 인증'] }
+    ] },
+    { d: '2025-04-13', items: [
+      { c: ['word', 'prayer'], t: '고난주간', l: ["고난주간 '홀리위크 묵상집' 배부: 하루하루 예수님을 묵상", '고난주간 특별부흥회: 4/14(월) ~ 4/18(금) 저녁 8시, 송림 본당·드림센터 (인터넷 생중계)'] },
+      { c: ['etc'], t: 'High Light 심방 신청', l: ['심방을 원하는 학생은 신청'] }
+    ] },
+    { d: '2025-12-21', items: [
+      { c: ['etc'], t: '연말 설문조사', l: ['예배와 신앙생활을 스스로 점검하고 송림청소년부 예배에 반영하기 위한 설문', 'QR 코드 링크로 참여'] },
+      { c: ['christmas'], t: '성탄예배 안내 (교회 전체)', l: ['성탄전야 수요예배 (피아워십과 함께): 12/24(수) 오후 7시 30분, 송림 본당', '성탄 감사예배 (온 가족 예배): 12/25(목) 오전 9시 30분, 11시 30분, 송림 본당·드림센터', '혼자 참석하는 학생은 본당 402호에서 함께 예배'] },
+      { c: ['awards'], t: '연말 시상', l: ['개근상: 100% 출석 / 정근상: 결석 3회 이하 (출석체크 기준)', '말씀상: (1) 매일 한 구절 묵상: 1년 동안 꾸준히 묵상 (2) 잘 한 구절 묵상: 6개월 이상 성실히', '전도상: 예수님을 믿지 않던 친구를 전도해 정착한 경우', '선한 사마리아상: 선행과 이웃 사랑을 실천한 학생 (선생님 추천, 또는 도움받은 친구가 추천 사유를 반 선생님께 전달)', '시상 대상 마감: 22일(월) 18시'] },
+      { c: ['etc'], t: ':Delight 송림청소년부 로고 투표', l: ['송림청소년부 로고 선정 투표', '방송부스 앞 게시판에 스티커를 붙여 투표'] }
+    ] },
     { d: '2026-01-11', items: [
       { c: ['winter'], t: '겨울수련회 신청', l: ['주제: 사랑하셔서 오시었네 (요일 4:9)', '일정: 1/23(금) ~ 1/25(주일), 2박 3일', '장소: 충주 켄싱턴 리조트 (충청북도 충주시 앙성면 산전장수1길 103)', '접수: 1/18(주일)까지, 회비 70,000원', '신청: 구글폼 (QR, 송청 링크 모음)'] },
       { c: ['prayer', 'winter'], t: '토토기 기도회 (토요일 토요일은 기도회!)', l: ['수련회를 위해 학생·선생님·부모님이 함께 기도합니다.', '1/17(토) 오전 8시, 드림센터 602호'] },
@@ -1318,9 +1335,10 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const md = d => { const [, m, dd] = d.split('-').map(Number); return `${m}/${dd}`; };
-  const dayLabel = d => { const x = new Date(d + 'T00:00:00'); const w = x.getDay(); return `${x.getMonth() + 1}월 ${x.getDate()}일 (${w ? WD[w] : '주일'})`; };
+  const dayLabel = d => { const x = new Date(d + 'T00:00:00'); const w = x.getDay(); return `${x.getFullYear()}년 ${x.getMonth() + 1}월 ${x.getDate()}일 (${w ? WD[w] : '주일'})`; };
   const all = B.flatMap(b => b.items.map(it => ({ ...it, d: b.d })));
-  const months = [...new Set(B.map(b => +b.d.slice(5, 7)))];
+  const months = [...new Set(B.map(b => b.d.slice(0, 7)))]; /* '2025-01' */
+  const ymLabel = ym => `${+ym.slice(0, 4)}년 ${+ym.slice(5, 7)}월`;
   const catsUsed = CATS.map(c => c[0]).filter(k => all.some(it => it.c.includes(k)));
   const chipsOf = it => it.c.map(k => `<a class="chip bcat" href="#bulletin-ev-${k}">${h(CAT[k].n)}</a>`).join('');
   const itemHtml = (it, withDate) => `<li class="bit">
@@ -1333,20 +1351,20 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     const k = location.hash.slice(1);
     if (k !== 'bulletin' && !k.startsWith('bulletin-')) return;
     const evMode = k.startsWith('bulletin-ev');
-    const m = !evMode && /^bulletin-m(\d+)$/.test(k) ? +k.slice(10) : 0;
+    const m = !evMode && /^bulletin-m\d{4}-\d{2}$/.test(k) ? k.slice(10) : '';
     const cat = evMode && k.startsWith('bulletin-ev-') ? k.slice(12) : '';
     const filt = evMode
       ? `<a class="chip${cat ? '' : ' on'}" href="#bulletin-ev">전체</a>` + catsUsed.map(c => `<a class="chip${c === cat ? ' on' : ''}" href="#bulletin-ev-${c}">${h(CAT[c].n)} <i>${all.filter(it => it.c.includes(c)).length}</i></a>`).join('')
-      : `<a class="chip${m ? '' : ' on'}" href="#bulletin">전체</a>` + months.map(x => `<a class="chip${x === m ? ' on' : ''}" href="#bulletin-m${x}">${x}월</a>`).join('');
+      : `<a class="chip${m ? '' : ' on'}" href="#bulletin">전체</a>` + months.map((x, i) => `${i === 0 || months[i - 1].slice(0, 4) !== x.slice(0, 4) ? `<b class="byear">${x.slice(0, 4)}</b>` : ''}<a class="chip${x === m ? ' on' : ''}" href="#bulletin-m${x}">${+x.slice(5, 7)}월</a>`).join('');
     let body;
     if (!evMode) {
-      body = months.filter(x => !m || x === m).map(x => `<section class="panel bmonth"><div class="cgh"><h2>${x}월</h2><span class="hint">주보 ${B.filter(b => +b.d.slice(5, 7) === x).length}주</span></div>
-        ${B.filter(b => +b.d.slice(5, 7) === x).map(b => `<article class="bday"><div class="bday-h"><h3>${h(dayLabel(b.d))}</h3><button class="btn small" type="button" data-bcopy="${b.d}">이 날 소식 복사</button></div>${b.note ? `<p class="notice">${h(b.note)}</p>` : ''}<ol class="bitems">${b.items.map(it => itemHtml(it, false)).join('')}</ol></article>`).join('')}</section>`).join('');
+      body = months.filter(x => !m || x === m).map(x => `<section class="panel bmonth"><div class="cgh"><h2>${ymLabel(x)}</h2><span class="hint">주보 ${B.filter(b => b.d.startsWith(x)).length}주</span></div>
+        ${B.filter(b => b.d.startsWith(x)).map(b => `<article class="bday"><div class="bday-h"><h3>${h(dayLabel(b.d))}</h3><button class="btn small" type="button" data-bcopy="${b.d}">이 날 소식 복사</button></div>${b.note ? `<p class="notice">${h(b.note)}</p>` : ''}<ol class="bitems">${b.items.map(it => itemHtml(it, false)).join('')}</ol></article>`).join('')}</section>`).join('');
     } else {
       body = catsUsed.filter(c => !cat || c === cat).map(c => { const its = all.filter(it => it.c.includes(c)); const ev = CAT[c].ev;
         return `<section class="panel"><div class="cgh"><h2>${h(CAT[c].n)}</h2><span class="hint">${its.length}건${ev ? ` · <a href="#ev-${ev}">행사 페이지 →</a>` : ''}</span><button class="btn small" type="button" data-ccopy="${c}">이 행사 소식 복사</button></div><ol class="bitems">${its.map(it => itemHtml(it, true)).join('')}</ol></section>`; }).join('');
     }
-    page.innerHTML = `<header class="cover pcover"><div><a class="back" href="#archive">← 아카이브·도구</a><h1>주보 아카이브</h1><p>2026년 주보 ${B.length}주의 교회 소식 · 같은 소식은 처음 실린 주보에 한 번만 적었습니다.</p></div></header>
+    page.innerHTML = `<header class="cover pcover"><div><a class="back" href="#archive">← 아카이브·도구</a><h1>주보 아카이브</h1><p>2025~2026년 주보 ${B.length}주의 교회 소식 · 같은 소식은 처음 실린 주보에 한 번만 적었고, 해마다 비슷한 행사 광고는 2026년 것만 두었습니다.</p></div></header>
       <section class="panel"><nav class="btabs" aria-label="보기 방식"><a href="#bulletin"${evMode ? '' : ' class="on" aria-current="page"'}>월별 보기</a><a href="#bulletin-ev"${evMode ? ' class="on" aria-current="page"' : ''}>행사별 보기</a></nav>
         <div class="chips bfilt">${filt}</div></section>${body}`;
   }
@@ -1587,7 +1605,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     for (const e of window.SC_EVENTS || []) out.push({ g: '행사 페이지', where: e.when, title: e.name, href: '#ev-' + e.id,
       text: norm([e.name, e.when, e.sum, ...e.prep, ...e.steps.map(s => s.join(' ')), ...(e.awards || []).map(a => a.join(' ')), ...e.drafts.map(d => d.title + ' ' + d.body)].join(' ')) });
     const B = window.SC_BUL;
-    if (B) for (const it of B.all) out.push({ g: '주보', where: B.dayLabel(it.d) + ' 주보', title: it.t, href: '#bulletin-m' + (+it.d.slice(5, 7)),
+    if (B) for (const it of B.all) out.push({ g: '주보', where: B.dayLabel(it.d) + ' 주보', title: it.t, href: '#bulletin-m' + it.d.slice(0, 7),
       text: norm([it.t, ...it.l, ...it.c.map(B.catName)].join(' ')) });
     for (const d of (window.SC_DOCS && window.SC_DOCS.all) || []) for (const s of d.sections) out.push({ g: '문서 보관함', where: d.title, title: s.h, href: '#doc-' + d.id,
       text: norm(s.h + ' ' + s.t) });
