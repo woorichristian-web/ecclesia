@@ -1,9 +1,34 @@
 <script>
 /* 문서 보관함(#p-docs): 받은 문서의 내용을 그대로 옮겨 적고, 문단별·전체 복사와 원본 파일 받기를 둡니다. */
-window.SC_copy = async function (t) {
+/* 복사: 글(text/plain)과 함께 표·서식(text/html)도 넣어 워드·한글·구글 문서·엑셀에 붙이면 표가 그대로 나옴 */
+window.SC_copy = async function (t, html) {
+  if (html) {
+    try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([t], { type: 'text/plain' }) })]); return true; } } catch (e) {}
+    const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;color:#000'; document.body.appendChild(d);
+    let ok = false; const onCopy = ev => { ev.clipboardData.setData('text/html', html); ev.clipboardData.setData('text/plain', t); ev.preventDefault(); ok = true; };
+    document.addEventListener('copy', onCopy); const r = document.createRange(); r.selectNodeContents(d); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    try { document.execCommand('copy'); } catch (e) {} document.removeEventListener('copy', onCopy); sel.removeAllRanges(); d.remove(); if (ok) return true;
+  }
   try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
   const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
   document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+};
+/* 화면 조각을 붙여넣기용 깔끔한 HTML로: 버튼·입력칸은 빼고, 표에는 테두리를 넣음 */
+window.SC_html = function (node) {
+  const c = node.cloneNode(true);
+  c.querySelectorAll('button, input, select, textarea, form, script, style, [hidden], .pcopy').forEach(x => x.remove());
+  c.querySelectorAll('*').forEach(el => { for (const a of [...el.attributes]) if (!/^(href|colspan|rowspan)$/.test(a.name)) el.removeAttribute(a.name); });
+  c.querySelectorAll('a[href^="#"]').forEach(a => a.removeAttribute('href'));
+  c.querySelectorAll('table').forEach(x => x.setAttribute('style', 'border-collapse:collapse;border:1px solid #999'));
+  c.querySelectorAll('th, td').forEach(x => x.setAttribute('style', 'border:1px solid #999;padding:4px 8px;vertical-align:top;text-align:left'));
+  c.querySelectorAll('th').forEach(x => x.style.background = '#f2f2f2');
+  if (c.tagName === 'DETAILS') { const d = document.createElement('div'); d.innerHTML = c.innerHTML; return d.innerHTML.replace(/<\/?summary>/g, m => m[1] === '/' ? '</b><br>' : '<b>'); }
+  return c.innerHTML;
+};
+window.SC_table = function (rows, head) { /* 2차원 배열 → 표 HTML */
+  const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])).replace(/\n/g, '<br>');
+  const td = 'border:1px solid #999;padding:4px 8px;vertical-align:top;text-align:left';
+  return `<table style="border-collapse:collapse;border:1px solid #999">${rows.map((r, i) => `<tr>${r.map(v => i === 0 && head !== false ? `<th style="${td};background:#f2f2f2">${e(v)}</th>` : `<td style="${td}">${e(v)}</td>`).join('')}</tr>`).join('')}</table>`;
 };
 window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textContent; btn.dataset.label = l; btn.textContent = ok ? '복사됨' : '복사 안 됨'; setTimeout(() => { if (btn.isConnected) btn.textContent = l; }, 1500); };
 {

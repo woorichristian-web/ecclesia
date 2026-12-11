@@ -77,8 +77,8 @@
     c.querySelectorAll('.pcopy, button').forEach(x => x.remove());
     const tmp = document.createElement('div'); tmp.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px'; tmp.appendChild(c); document.body.appendChild(tmp);
     if (c.tagName === 'DETAILS') c.open = true;
-    const txt = c.innerText.replace(/\n{3,}/g, '\n\n').trim(); tmp.remove();
-    SC_flash(b, await SC_copy(txt));
+    const txt = c.innerText.replace(/\n{3,}/g, '\n\n').trim(); const html = c.querySelector('table') ? SC_html(c) : ''; tmp.remove();
+    SC_flash(b, await SC_copy(txt, html));
   });
   for (const tb of document.querySelectorAll('.stk')) { const hs = [...tb.querySelectorAll('thead th')].map(x => x.textContent); for (const tr of tb.querySelectorAll('tbody tr')) [...tr.cells].forEach((c, i) => c.dataset.l = hs[i] || ''); }
   route();

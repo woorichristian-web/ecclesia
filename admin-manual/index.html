@@ -1162,10 +1162,35 @@ body.rg-dragging, body.rg-dragging * { cursor: grabbing !important; user-select:
 
 <script>
 /* 문서 보관함(#p-docs): 받은 문서의 내용을 그대로 옮겨 적고, 문단별·전체 복사와 원본 파일 받기를 둡니다. */
-window.SC_copy = async function (t) {
+/* 복사: 글(text/plain)과 함께 표·서식(text/html)도 넣어 워드·한글·구글 문서·엑셀에 붙이면 표가 그대로 나옴 */
+window.SC_copy = async function (t, html) {
+  if (html) {
+    try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([t], { type: 'text/plain' }) })]); return true; } } catch (e) {}
+    const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;color:#000'; document.body.appendChild(d);
+    let ok = false; const onCopy = ev => { ev.clipboardData.setData('text/html', html); ev.clipboardData.setData('text/plain', t); ev.preventDefault(); ok = true; };
+    document.addEventListener('copy', onCopy); const r = document.createRange(); r.selectNodeContents(d); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    try { document.execCommand('copy'); } catch (e) {} document.removeEventListener('copy', onCopy); sel.removeAllRanges(); d.remove(); if (ok) return true;
+  }
   try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
   const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
   document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+};
+/* 화면 조각을 붙여넣기용 깔끔한 HTML로: 버튼·입력칸은 빼고, 표에는 테두리를 넣음 */
+window.SC_html = function (node) {
+  const c = node.cloneNode(true);
+  c.querySelectorAll('button, input, select, textarea, form, script, style, [hidden], .pcopy').forEach(x => x.remove());
+  c.querySelectorAll('*').forEach(el => { for (const a of [...el.attributes]) if (!/^(href|colspan|rowspan)$/.test(a.name)) el.removeAttribute(a.name); });
+  c.querySelectorAll('a[href^="#"]').forEach(a => a.removeAttribute('href'));
+  c.querySelectorAll('table').forEach(x => x.setAttribute('style', 'border-collapse:collapse;border:1px solid #999'));
+  c.querySelectorAll('th, td').forEach(x => x.setAttribute('style', 'border:1px solid #999;padding:4px 8px;vertical-align:top;text-align:left'));
+  c.querySelectorAll('th').forEach(x => x.style.background = '#f2f2f2');
+  if (c.tagName === 'DETAILS') { const d = document.createElement('div'); d.innerHTML = c.innerHTML; return d.innerHTML.replace(/<\/?summary>/g, m => m[1] === '/' ? '</b><br>' : '<b>'); }
+  return c.innerHTML;
+};
+window.SC_table = function (rows, head) { /* 2차원 배열 → 표 HTML */
+  const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])).replace(/\n/g, '<br>');
+  const td = 'border:1px solid #999;padding:4px 8px;vertical-align:top;text-align:left';
+  return `<table style="border-collapse:collapse;border:1px solid #999">${rows.map((r, i) => `<tr>${r.map(v => i === 0 && head !== false ? `<th style="${td};background:#f2f2f2">${e(v)}</th>` : `<td style="${td}">${e(v)}</td>`).join('')}</tr>`).join('')}</table>`;
 };
 window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textContent; btn.dataset.label = l; btn.textContent = ok ? '복사됨' : '복사 안 됨'; setTimeout(() => { if (btn.isConnected) btn.textContent = l; }, 1500); };
 {
@@ -1490,11 +1515,11 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   }
   window.addEventListener('hashchange', show);
 
-  async function copy(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = '복사됨'; } catch (e) { btn.textContent = '복사 안 됨'; } setTimeout(() => { btn.textContent = '복사'; }, 1500); }
+  async function copy(t, btn, html) { btn.textContent = (await window.SC_copy(t, html)) ? '복사됨' : '복사 안 됨'; setTimeout(() => { btn.textContent = '복사'; }, 1500); }
   view.addEventListener('click', async ev => {
     const t = ev.target;
     const c = t.closest('[data-copy]'); if (c) { const n = notes.find(x => x.id === c.dataset.copy); if (n) copy(n.title + '\n\n' + n.body, c); return; }
-    const ac = t.closest('[data-acopy]'); if (ac && cur.awards) { copy('[연말 시상]\n' + cur.awards.map(([n, c], i) => `${i + 1}) ${n}: ${c}`).join('\n') + (cur.awardsNote ? '\n* ' + cur.awardsNote : ''), ac); return; }
+    const ac = t.closest('[data-acopy]'); if (ac && cur.awards) { copy('[연말 시상]\n' + cur.awards.map(([n, c], i) => `${i + 1}) ${n}: ${c}`).join('\n') + (cur.awardsNote ? '\n* ' + cur.awardsNote : ''), ac, '<b>[연말 시상]</b>' + SC_table([['부문', '기준']].concat(cur.awards.map(([n, c]) => [n, c]))) + (cur.awardsNote ? '<p>* ' + cur.awardsNote.replace(/</g, '&lt;') + '</p>' : '')); return; }
     const dc = t.closest('[data-dcopy]'); if (dc) { copy(cur.drafts[+dc.dataset.dcopy].body, dc); return; }
     const du = t.closest('[data-duse]'); if (du) { editing = null; draftFill = cur.drafts[+du.dataset.duse]; render(); $('#nTitle').focus(); $('#nform').scrollIntoView({ block: 'center' }); return; }
     const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; draftFill = null; render(); $('#nform').scrollIntoView({ block: 'center' }); return; }
@@ -2101,7 +2126,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   }
   window.addEventListener('hashchange', () => { scrolledTo = ''; if (location.hash !== '#p-recev' && presetM) { presetM = 0; renderEv(); } setTimeout(render, 0); }); /* 연간 일정에서 고른 달은 그 화면을 떠나면 풂 */
 
-  const flash = async (btn, text) => { const ok = window.SC_copy ? await window.SC_copy(text) : false; if (window.SC_flash) window.SC_flash(btn, ok); };
+  const flash = async (btn, text, html) => { const ok = window.SC_copy ? await window.SC_copy(text, html) : false; if (window.SC_flash) window.SC_flash(btn, ok); };
   function armDelete(btn) { if (btn.dataset.armed === '1') return true; btn.dataset.armed = '1'; btn.textContent = '정말 삭제?'; setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; btn.textContent = '삭제'; } }, 3000); return false; }
   const blur = () => { if (document.activeElement) document.activeElement.blur(); };
   const focusIn = (pg, sel) => setTimeout(() => { const i = pg.querySelector(sel); if (i) { i.focus({ preventScroll: true }); i.scrollIntoView({ block: 'center' }); } }, 60); /* 화면이 바뀐(hashchange) 뒤에 */
@@ -2126,7 +2151,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     if (t.closest('[data-bcancel]')) { editB = null; blur(); renderBuy(); return; }
     const bd = t.closest('[data-bdel]'); if (bd && !db) { noDb(bd); return; } if (bd && db) { if (!armDelete(bd)) return; try { await db.doc('purchases2027/' + bd.dataset.bdel).delete(); } catch (err) { bd.textContent = '삭제 못 함'; } return; }
     const bc = t.closest('[data-bcopy]'); if (bc) { const rows = [['구입일', '용도', '품목', '개수', '단가', '금액', '구입처', '구매 링크', '구입자', '비고']].concat(buys.slice().sort(sortB).map(b => [b.date, useLabel(b), b.item, b.qty, b.price, b.amount, b.where, b.link, b.buyer, b.note]));
-      flash(bc, rows.map(r => r.map(v => String(v == null ? '' : v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n')); return; }
+      flash(bc, rows.map(r => r.map(v => String(v == null ? '' : v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), SC_table(rows)); return; }
   });
   /* 날짜를 고르면 달도 맞춰 줌 */
   /* 연간 일정에서 날짜 넣기: 바꾸면 바로 저장 (다른 달 날짜를 고르면 그 달로 옮김) */
@@ -2294,8 +2319,8 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     c.querySelectorAll('.pcopy, button').forEach(x => x.remove());
     const tmp = document.createElement('div'); tmp.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px'; tmp.appendChild(c); document.body.appendChild(tmp);
     if (c.tagName === 'DETAILS') c.open = true;
-    const txt = c.innerText.replace(/\n{3,}/g, '\n\n').trim(); tmp.remove();
-    SC_flash(b, await SC_copy(txt));
+    const txt = c.innerText.replace(/\n{3,}/g, '\n\n').trim(); const html = c.querySelector('table') ? SC_html(c) : ''; tmp.remove();
+    SC_flash(b, await SC_copy(txt, html));
   });
   for (const tb of document.querySelectorAll('.stk')) { const hs = [...tb.querySelectorAll('thead th')].map(x => x.textContent); for (const tr of tb.querySelectorAll('tbody tr')) [...tr.cells].forEach((c, i) => c.dataset.l = hs[i] || ''); }
   route();

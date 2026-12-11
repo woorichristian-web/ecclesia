@@ -171,7 +171,7 @@
   }
   window.addEventListener('hashchange', () => { scrolledTo = ''; if (location.hash !== '#p-recev' && presetM) { presetM = 0; renderEv(); } setTimeout(render, 0); }); /* 연간 일정에서 고른 달은 그 화면을 떠나면 풂 */
 
-  const flash = async (btn, text) => { const ok = window.SC_copy ? await window.SC_copy(text) : false; if (window.SC_flash) window.SC_flash(btn, ok); };
+  const flash = async (btn, text, html) => { const ok = window.SC_copy ? await window.SC_copy(text, html) : false; if (window.SC_flash) window.SC_flash(btn, ok); };
   function armDelete(btn) { if (btn.dataset.armed === '1') return true; btn.dataset.armed = '1'; btn.textContent = '정말 삭제?'; setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; btn.textContent = '삭제'; } }, 3000); return false; }
   const blur = () => { if (document.activeElement) document.activeElement.blur(); };
   const focusIn = (pg, sel) => setTimeout(() => { const i = pg.querySelector(sel); if (i) { i.focus({ preventScroll: true }); i.scrollIntoView({ block: 'center' }); } }, 60); /* 화면이 바뀐(hashchange) 뒤에 */
@@ -196,7 +196,7 @@
     if (t.closest('[data-bcancel]')) { editB = null; blur(); renderBuy(); return; }
     const bd = t.closest('[data-bdel]'); if (bd && !db) { noDb(bd); return; } if (bd && db) { if (!armDelete(bd)) return; try { await db.doc('purchases2027/' + bd.dataset.bdel).delete(); } catch (err) { bd.textContent = '삭제 못 함'; } return; }
     const bc = t.closest('[data-bcopy]'); if (bc) { const rows = [['구입일', '용도', '품목', '개수', '단가', '금액', '구입처', '구매 링크', '구입자', '비고']].concat(buys.slice().sort(sortB).map(b => [b.date, useLabel(b), b.item, b.qty, b.price, b.amount, b.where, b.link, b.buyer, b.note]));
-      flash(bc, rows.map(r => r.map(v => String(v == null ? '' : v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n')); return; }
+      flash(bc, rows.map(r => r.map(v => String(v == null ? '' : v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), SC_table(rows)); return; }
   });
   /* 날짜를 고르면 달도 맞춰 줌 */
   /* 연간 일정에서 날짜 넣기: 바꾸면 바로 저장 (다른 달 날짜를 고르면 그 달로 옮김) */

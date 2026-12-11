@@ -132,11 +132,11 @@
   }
   window.addEventListener('hashchange', show);
 
-  async function copy(t, btn) { try { await navigator.clipboard.writeText(t); btn.textContent = '복사됨'; } catch (e) { btn.textContent = '복사 안 됨'; } setTimeout(() => { btn.textContent = '복사'; }, 1500); }
+  async function copy(t, btn, html) { btn.textContent = (await window.SC_copy(t, html)) ? '복사됨' : '복사 안 됨'; setTimeout(() => { btn.textContent = '복사'; }, 1500); }
   view.addEventListener('click', async ev => {
     const t = ev.target;
     const c = t.closest('[data-copy]'); if (c) { const n = notes.find(x => x.id === c.dataset.copy); if (n) copy(n.title + '\n\n' + n.body, c); return; }
-    const ac = t.closest('[data-acopy]'); if (ac && cur.awards) { copy('[연말 시상]\n' + cur.awards.map(([n, c], i) => `${i + 1}) ${n}: ${c}`).join('\n') + (cur.awardsNote ? '\n* ' + cur.awardsNote : ''), ac); return; }
+    const ac = t.closest('[data-acopy]'); if (ac && cur.awards) { copy('[연말 시상]\n' + cur.awards.map(([n, c], i) => `${i + 1}) ${n}: ${c}`).join('\n') + (cur.awardsNote ? '\n* ' + cur.awardsNote : ''), ac, '<b>[연말 시상]</b>' + SC_table([['부문', '기준']].concat(cur.awards.map(([n, c]) => [n, c]))) + (cur.awardsNote ? '<p>* ' + cur.awardsNote.replace(/</g, '&lt;') + '</p>' : '')); return; }
     const dc = t.closest('[data-dcopy]'); if (dc) { copy(cur.drafts[+dc.dataset.dcopy].body, dc); return; }
     const du = t.closest('[data-duse]'); if (du) { editing = null; draftFill = cur.drafts[+du.dataset.duse]; render(); $('#nTitle').focus(); $('#nform').scrollIntoView({ block: 'center' }); return; }
     const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; draftFill = null; render(); $('#nform').scrollIntoView({ block: 'center' }); return; }
