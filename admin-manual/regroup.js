@@ -10,11 +10,18 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ko = (a, b) => String(a).localeCompare(String(b), 'ko');
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  /* 2027 담임(반사) 명단: 이름이 정해진 선생님만. 처음 열 때 들어가 있고, '담임 명단 넣기'로 빠진 이름만 다시 넣을 수 있음 */
+  const HOMEROOM = { '1부': [['김희경'], ['이영아'], ['권윤주'], ['박향란'], ['김민유'], ['최은정']],
+    '2부': [['박민정'], ['박시홍'], ['박주리', '고민중'], ['이명희'], ['최효순'], ['김정나'], ['안선엽']] };
+  function homeroom(list) { let n = 0;
+    for (const dept of VIEWS) for (const [name, note] of HOMEROOM[dept]) if (!list.some(t => t.name === name)) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, note: note || '', role: '반사' }); n++; }
+    return n; }
   let S = load(), sel = null, armReset = false, filt = { grade: '', g: '' }, toastT;
 
   function load() {
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     d = d && typeof d === 'object' ? d : {};
+    if (!Array.isArray(d.teachers)) { d.teachers = []; homeroom(d.teachers); }
     return { teachers: d.teachers || [], students: d.students || [], at: d.at || {}, view: VIEWS.includes(d.view) ? d.view : '1부', tab: d.tab === 'board' ? 'board' : 'roster' };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -128,7 +135,8 @@
       let dept = t.dept || (most && most[0]) || (prev && prev.dept) || def;
       if (dept === '전체' && role === '반사') dept = (most && most[0]) || def; /* 반사는 1부나 2부 */
       return { id: prev ? prev.id : nid('t'), name, gender: t.gender || (prev && prev.gender) || '', grade: '', dept, note: t.note, role }; });
-    S.teachers = teachers; S.students = students;
+    const inFile = new Set(teachers.map(t => t.name)); /* 엑셀에 없는 선생님(예: 미리 넣은 담임 명단)은 그대로 둠 */
+    S.teachers = teachers.concat(S.teachers.filter(t => !inFile.has(t.name))); S.students = students;
     clean();
     let linked = 0;
     for (const [key, n] of links) { const st = students.find(x => x.name + '|' + x.dept === key), t = teachers.find(x => x.name === n); if (st && t && isClass(t)) { S.at[st.id] = t.id; linked++; } }
@@ -211,7 +219,7 @@
     <section class="panel"><h2>선생님 명단 <span class="chip">${T.length}명</span></h2>
       <p class="hint">역할이 <b>반사</b>인 선생님이 반이 됩니다. 부장·행정·에클레시아는 반 배치 화면 위쪽에 따로 보여요. 이름마다 부서를 바꿀 수 있어요(전체는 반이 없는 선생님만).</p>
       ${T.length ? `<div class="rg-tw"><table class="rg-t"><thead><tr><th>이름</th><th>성별</th><th>역할</th><th>부서</th><th>반</th><th>비고</th><th></th></tr></thead><tbody>${tRows}</tbody></table></div>` : '<p class="hint">아직 없어요.</p>'}
-      ${addForm('t')}
+      <div class="row">${addForm('t')}<button class="btn small ghost" type="button" data-rg="homeroom" title="2027 담임 명단 중 아직 없는 선생님만 넣어요">2027 담임 명단 넣기</button></div>
     </section>
     <section class="panel"><h2>학생 명단 <span class="chip">${St.length}명</span></h2>
       ${St.length ? `<div class="rg-tw"><table class="rg-t"><thead><tr><th>이름</th><th>성별</th><th>학년</th><th>부서</th><th>배치</th><th></th></tr></thead><tbody>${sRows}</tbody></table></div>` : '<p class="hint">아직 없어요.</p>'}
@@ -295,6 +303,7 @@
     const del = t.closest('[data-del]'); if (del) { const [kind, id] = del.dataset.del.split(':'); if (kind === 't') S.teachers = S.teachers.filter(x => x.id !== id); else S.students = S.students.filter(x => x.id !== id); clean(); save(); render(); return; }
     const rg = t.closest('[data-rg]'); if (rg) {
       const a = rg.dataset.rg;
+      if (a === 'homeroom') { const n = homeroom(S.teachers); save(); render(); toast(n ? `담임 선생님 ${n}명을 넣었어요.` : '2027 담임 명단이 이미 모두 있어요.'); return; }
       if (a === 'template') downloadTemplate();
       else if (a === 'result') downloadResult();
       else if (a === 'reset') { if (!armReset) { armReset = true; render(); return; } for (const s of S.students) if (inView(s)) delete S.at[s.id]; armReset = false; save(); render(); toast('배치를 비웠어요.'); }
