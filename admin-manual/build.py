@@ -18,3 +18,10 @@ out = head + src[:i] + '\n</head>\n<body>\n' + src[i:] + '\n' + js + '</body>\n<
 out = out.replace('수련회 반편성 Tool', '반편성 Tool').replace('수련회 반편성 도구', '반편성 도구')
 (here / 'index.html').write_text(out, encoding='utf-8')
 print(len(out))
+# 학생 명단(roster.local.js)은 저장소에 올리지 않음: 있으면 공유 링크용 publish.local.html에만 넣음
+roster = here / 'roster.local.js'
+if roster.exists():
+    pub = once(out, '<script>\n/* 반편성', roster.read_text(encoding='utf-8') + '\n<script>\n/* 반편성') if '<script>\n/* 반편성' in out else None
+    if pub is None: sys.exit('regroup script marker not found')
+    (here / 'publish.local.html').write_text(pub, encoding='utf-8')
+    print('publish.local.html', len(pub))

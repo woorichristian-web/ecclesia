@@ -1,3 +1,4 @@
 # test screenshots
 *.png
 __pycache__/
+*.local.*
