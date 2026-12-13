@@ -1660,7 +1660,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   const HOMEROOM = {
     '1부': [['중1남', '김희경'], ['중1여1', '이영아'], ['중1여2', '김유인', '후보'], ['중2남1', '권윤주'], ['중2남2', '유병조'], ['중2여', '김민선', '보조: 하성현'], ['중3남', '조현진'], ['중3여', '박향란'], ['고등남', '김민유'], ['고등여', '최은정']],
     '2부': [['중1남1', '박민정'], ['중1남2', '박시홍'], ['중1여', '박경숙'], ['중2남', '곽근준'], ['중2남', '충원필요A', '담임 미정 · 기존 박주리 선생님 반'], ['중2남2', '박주리', '부: 이지수 · 둘 다 고민중'], ['중2여1', '이명희'], ['중2여', '신상연'], ['중2남3', '최효순'], ['중3남', '전성배', '부장'], ['중3여1', '충원필요B', '담임 미정'], ['중3여2', '충원필요C', '담임 미정'], ['고등남', '김정나'], ['고1여', '김경화'], ['고2·3여', '안선엽']] };
-  const SEEDV = 14;
+  const SEEDV = 15;
   function homeroom(list) { let n = 0;
     for (const dept of VIEWS) for (const [cls, name, note] of HOMEROOM[dept]) { const t = list.find(x => x.name === name);
       if (!t) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, cls, note: note || '', role: '반사' }); n++; }
@@ -1682,6 +1682,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     for (const [dept, , name, gender, grade, prev, note] of window.SC_RG_ROSTER || []) { const dp = dept || '1부';
       if (!st.students.some(x => x.name === name && x.dept === dp)) st.students.push({ id: nid('s'), name, gender: gender || '', grade: grade || '', dept: dp, note: note || '', prev: prev || '' }); } }
   function fillPlaces(st, teachers) {
+    for (const [dept, , name, , , , note] of window.SC_RG_ROSTER || []) { const x = st.students.find(y => y.name === name && y.dept === (dept || '1부')); if (x && /장결/.test(x.note || '') && !/장결/.test(note || '')) x.note = note || ''; } /* 장결이 풀린 학생 */
     for (const [dept, tn, name] of window.SC_RG_ROSTER || []) { if (!tn) continue;
       const s = st.students.find(x => x.name === name && x.dept === (dept || '1부')), t = teachers.find(x => x.name === tn); if (s && t && !st.at[s.id]) st.at[s.id] = t.id; } }
   let armSeed = false;
