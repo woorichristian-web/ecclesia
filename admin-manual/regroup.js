@@ -200,26 +200,60 @@
       await saveFile('반편성_명단양식.xlsx', await wb.xlsx.writeBuffer());
     } catch (e) { toast('엑셀 기능을 불러오지 못했어요.'); }
   }
+  /* 결과 엑셀: 개요 / 1부 반편성 / 2부 반편성 / 전체 학생 */
+  const gradeGroup = t => { const sp = clsSpec(t.cls); if (!sp.grades) return '기타'; return sp.grades[0].startsWith('고') ? '고등부' : sp.grades[0]; };
   async function downloadResult() {
     try {
       const X = await loadExcel(); const wb = new X.Workbook();
-      const ts = S.teachers.filter(isClass).slice().sort((a, b) => ko(a.dept, b.dept) || clsKey(a) - clsKey(b) || ko(a.name, b.name));
-      const rows = [];
-      for (const t of ts) { const ci = classInfo(t); for (const s of ci.st) rows.push([t.dept, t.cls || '', t.name, ci.kind, ci.grade, s.name, s.grade, s.gender, s.prev || '', s.note]); }
-      for (const s of S.students.filter(s => !S.at[s.id]).sort(sortS)) rows.push([s.dept, '', '미배치', '', '', s.name, s.grade, s.gender, s.prev || '', s.note]);
-      sheet(wb, '반편성', ['부서', '반', '담당 선생님', '반 구분', '반 학년', '학생', '학년', '성별', '이전 반', '비고'], rows);
-      for (const d of ['1부', '2부']) {
-        const cl = ts.filter(t => t.dept === d || t.dept === '전체'); if (!cl.length) continue;
-        const cols = cl.map(t => S.students.filter(s => S.at[s.id] === t.id).sort(sortS).map(s => `${s.name}${s.grade ? ' (' + s.grade + ')' : ''}`));
-        const n = Math.max(0, ...cols.map(c => c.length)); const grid = [];
-        for (let i = 0; i < n; i++) grid.push(cols.map(c => c[i] || ''));
-        const ws = sheet(wb, `${d} 반별 보기`, cl.map(t => { const ci = classInfo(t); return `${t.cls ? t.cls + ' ' : ''}${t.name} 선생님 (${ci.st.length}명)`; }), grid); ws.columns.forEach(c => { c.width = 16; });
-      }
+      const NAVY = 'FF1F4C84', BL = 'FFDCE8F7', PK = 'FFF9DDE6', GR = 'FFF2F4F7';
+      const thin = { style: 'thin', color: { argb: 'FFB8C2CF' } }, box = { top: thin, left: thin, bottom: thin, right: thin };
+      const fill = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
+      const d0 = new Date(), stamp = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+      const cls = S.teachers.filter(isClass).slice().sort((a, b) => ko(a.dept, b.dept) || clsKey(a) - clsKey(b) || ko(a.name, b.name));
+      const stOf = t => S.students.filter(x => S.at[x.id] === t.id).sort(sortS);
+      const gOf = (t, x) => x.gender || clsSpec(t && t.cls).g || '';
+      const head = (row, c) => { row.eachCell(cell => { cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = fill(c || NAVY); cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; cell.border = box; }); };
+
+      /* 1. 개요 */
+      const ov = wb.addWorksheet('개요');
+      ov.columns = [{ width: 8 }, { width: 9 }, { width: 11 }, { width: 14 }, { width: 26 }, { width: 8 }, { width: 7 }, { width: 7 }];
+      ov.addRow([`송림청소년부 2027 반편성 (${stamp})`]).font = { bold: true, size: 14 }; ov.mergeCells('A1:H1'); ov.addRow([]);
+      head(ov.addRow(['부서', '반 수', '학생 수', '배치 / 미배치', '', '남', '여', '']));
+      for (const d of VIEWS) { const T = cls.filter(t => t.dept === d), St = S.students.filter(x => x.dept === d), placed = St.filter(x => S.at[x.id]).length;
+        const r = ov.addRow([d, T.length, St.length, `${placed} / ${St.length - placed}`, '', St.filter(x => gOf(S.teachers.find(t => t.id === S.at[x.id]), x) === '남').length, St.filter(x => gOf(S.teachers.find(t => t.id === S.at[x.id]), x) === '여').length]); r.eachCell(c => { c.border = box; c.alignment = { horizontal: 'center' }; }); }
+      ov.addRow([]);
+      head(ov.addRow(['부서', '학년', '반', '반사', '비고', '인원', '남', '여']));
+      for (const t of cls) { const L = stOf(t); const r = ov.addRow([t.dept, gradeGroup(t), t.cls || '', t.name, t.note || '', L.length, L.filter(x => gOf(t, x) === '남').length, L.filter(x => gOf(t, x) === '여').length]);
+        r.eachCell({ includeEmpty: true }, c => { c.border = box; }); [1, 2, 3, 6, 7, 8].forEach(i => { r.getCell(i).alignment = { horizontal: 'center' }; }); const g = clsSpec(t.cls).g; if (g) r.getCell(3).fill = fill(g === '남' ? BL : PK); }
       const staff = S.teachers.filter(t => !isClass(t));
-      if (staff.length) sheet(wb, '섬기는 선생님', ['역할', '이름', '부서'], staff.map(t => [t.role, t.name, t.dept]));
-      const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (staff.length) { ov.addRow([]); head(ov.addRow(['역할', '이름', '부서', '', '', '', '', ''])); for (const t of staff) ov.addRow([t.role, t.name, t.dept]); }
+      const un = S.students.filter(x => !S.at[x.id]); if (un.length) { ov.addRow([]); ov.addRow([`미배치 학생 ${un.length}명: ` + un.map(x => x.name).join(', ')]); }
+
+      /* 2·3. 부서별 반편성: 가로 = 학년별 반과 반사, 세로 = 배정된 학생 */
+      for (const d of VIEWS) {
+        const T = cls.filter(t => t.dept === d), ws = wb.addWorksheet(`${d} 반편성`); if (!T.length) continue;
+        const L = T.map(stOf), n = Math.max(1, ...L.map(x => x.length));
+        ws.columns = T.map(() => ({ width: 14 }));
+        const r1 = ws.addRow(T.map(gradeGroup)), r2 = ws.addRow(T.map(t => t.cls || '반')), r3 = ws.addRow(T.map(t => /^충원/.test(t.name) ? '담임 충원 필요' : t.name + ' 선생님'));
+        let c0 = 1; for (let i = 1; i <= T.length; i++) { if (i === T.length || gradeGroup(T[i]) !== gradeGroup(T[c0 - 1])) { if (i > c0) ws.mergeCells(1, c0, 1, i); c0 = i + 1; } }
+        head(r1); head(r2); r3.eachCell(c => { c.font = { bold: true }; c.alignment = { horizontal: 'center', wrapText: true }; c.border = box; c.fill = fill(GR); });
+        T.forEach((t, i) => { const g = clsSpec(t.cls).g; if (g) r2.getCell(i + 1).fill = fill(g === '남' ? 'FF2E6FB8' : 'FFC2456E'); if (t.note) r3.getCell(i + 1).note = t.note; });
+        for (let k = 0; k < n; k++) { const r = ws.addRow(L.map(x => x[k] ? x[k].name + (x[k].grade && clsSpec(T[L.indexOf(x)].cls).grades && clsSpec(T[L.indexOf(x)].cls).grades.length > 1 ? ` (${x[k].grade})` : '') : ''));
+          r.eachCell({ includeEmpty: true }, c => { c.border = box; c.alignment = { horizontal: 'center' }; }); }
+        const tot = ws.addRow(L.map((x, i) => `${x.length}명 (남 ${x.filter(y => gOf(T[i], y) === '남').length} · 여 ${x.filter(y => gOf(T[i], y) === '여').length})`));
+        tot.eachCell(c => { c.font = { bold: true, size: 10 }; c.alignment = { horizontal: 'center' }; c.border = box; c.fill = fill(GR); });
+        ws.views = [{ state: 'frozen', ySplit: 3 }];
+      }
+
+      /* 4. 전체 학생 */
+      const all = [];
+      for (const t of cls) for (const x of stOf(t)) all.push([t.dept, gradeGroup(t), t.cls || '', t.name, x.name, gOf(t, x), x.grade, x.prev || '', x.note]);
+      for (const x of S.students.filter(x => !S.at[x.id]).sort((a, b) => ko(a.dept, b.dept) || sortS(a, b))) all.push([x.dept, '', '', '미배치', x.name, x.gender, x.grade, x.prev || '', x.note]);
+      const ws = sheet(wb, '전체 학생', ['부서', '학년', '반', '반사', '이름', '성별', '학년(학생)', '이전 반', '비고'], all);
+      ws.columns.forEach((c, i) => { c.width = [7, 8, 10, 10, 10, 6, 10, 26, 22][i]; }); ws.autoFilter = { from: 'A1', to: 'I1' };
+
       await saveFile(`송청 반편성_${stamp}.xlsx`, await wb.xlsx.writeBuffer());
-    } catch (e) { toast('엑셀 기능을 불러오지 못했어요.'); }
+    } catch (e) { console.error(e); toast('엑셀 파일을 만들지 못했어요.'); }
   }
 
   /* ---------- 화면 ---------- */
