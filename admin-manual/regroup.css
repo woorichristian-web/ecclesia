@@ -75,3 +75,9 @@ body.rg-dragging, body.rg-dragging * { cursor: grabbing !important; user-select:
 .rg-x:hover, .rg-x:focus-visible { opacity: 1; color: #c0392b; background: rgba(192, 57, 43, .1); }
 .rg-tx { font-size: 18px; padding: 2px 6px; margin-right: 4px; }
 .rg-undo { margin-left: 8px; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.rg-cls header b { word-break: keep-all; }
+.rg-cls .rg-n, .rg-cls .rg-n small { white-space: nowrap; }
+.rg-cls .rg-tx { margin: 0 2px; padding: 2px 4px; }
+.rg-cls header > div { flex: 1 1 auto; }
+.rg-cls header > .spacer { display: none; }
+.rg-cls header > .rg-x, .rg-cls header > .rg-n { flex: none; }

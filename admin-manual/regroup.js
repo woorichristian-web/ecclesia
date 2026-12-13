@@ -14,7 +14,7 @@
   const HOMEROOM = {
     '1부': [['중1남', '김희경'], ['중1여1', '이영아'], ['중1여2', '김유인', '후보'], ['중2남1', '권윤주'], ['중2남2', '유병조'], ['중2여', '김민선', '보조: 하성현'], ['중3남', '조현진'], ['중3여', '박향란'], ['고등남', '김민유'], ['고등여', '최은정']],
     '2부': [['중1남1', '박민정'], ['중1남2', '박시홍'], ['중1여', '박경숙'], ['중2남', '곽근준'], ['중2남', '충원필요A', '담임 미정 · 기존 박주리 선생님 반'], ['중2남2', '박주리', '부: 이지수 · 둘 다 고민중'], ['중2여1', '이명희'], ['중2여', '신상연'], ['중2남3', '최효순'], ['중3남', '전성배', '부장'], ['중3여1', '충원필요B', '담임 미정'], ['중3여2', '충원필요C', '담임 미정'], ['고등남', '김정나'], ['고1여', '김경화'], ['고2·3여', '안선엽']] };
-  const SEEDV = 17;
+  const SEEDV = 18;
   function homeroom(list) { let n = 0;
     for (const dept of VIEWS) for (const [cls, name, note] of HOMEROOM[dept]) { const t = list.find(x => x.name === name);
       if (!t) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, cls, note: note || '', role: '반사' }); n++; }
@@ -35,6 +35,8 @@
   function addMissing(st) { /* 명단에 다시 들어온 학생을 더함 (한 번만) */
     for (const [dept, , name, gender, grade, prev, note] of window.SC_RG_ROSTER || []) { const dp = dept || '1부';
       if (!st.students.some(x => x.name === name && x.dept === dp)) st.students.push({ id: nid('s'), name, gender: gender || '', grade: grade || '', dept: dp, note: note || '', prev: prev || '' }); } }
+  function genderFromClass(st, teachers) { /* 성별이 비어 있는 학생은 들어간 반 이름(남/여)으로 채움 */
+    for (const x of st.students) { if (x.gender) continue; const t = teachers.find(y => y.id === st.at[x.id]); const g = t && clsSpec(t.cls).g; if (g) x.gender = g; } }
   function fillPlaces(st, teachers) {
     for (const [dept, , name, , , , note] of window.SC_RG_ROSTER || []) { const x = st.students.find(y => y.name === name && y.dept === (dept || '1부')); if (x && /장결/.test(x.note || '') && !/장결/.test(note || '')) x.note = note || ''; } /* 장결이 풀린 학생 */
     for (const [dept, tn, name] of window.SC_RG_ROSTER || []) { if (!tn) continue;
@@ -51,11 +53,12 @@
     if ((d.seedV || 0) < 9) for (const t of d.teachers) if (t.name === '충원필요') t.name = '충원필요A';
     if ((d.seedV || 0) < 12) for (const t of d.teachers) if (t.name === '최효순' && t.cls === '중3남2') t.cls = '중2남3';
     if ((d.seedV || 0) < SEEDV) homeroom(d.teachers); /* 담임 명단이 새로 나오면 한 번 채워 줌 */
-    const st = { students: d.students || [], at: d.at || {} };
+    const st = { students: d.students || [], at: d.at || {} }; const oldV = d.seedV || 0;
     if (window.SC_RG_GONE && window.SC_RG_GONE.length) { const gone = new Set(window.SC_RG_GONE); /* 타교회로 옮겨 명단에서 빠진 학생: [부서|이름] */
       st.students = st.students.filter(x => !gone.has(x.dept + '|' + x.name)); }
     if (!st.students.length && window.SC_RG_ROSTER) seedRoster(st, d.teachers); /* 처음 열면 반 배치까지 들어간 명단 */
     else if ((d.seedV || 0) < SEEDV && window.SC_RG_ROSTER) { if ((d.seedV || 0) < 14) addMissing(st); fillPlaces(st, d.teachers); } /* 명단이 새로 나오면 아직 반이 없는 학생만 채움 */
+    if (oldV < 18 || !d.students || !d.students.length) genderFromClass(st, d.teachers);
     return { seedV: SEEDV, teachers: d.teachers, students: st.students, at: st.at, view: VIEWS.includes(d.view) ? d.view : '1부', tab: d.tab === 'board' ? 'board' : 'roster' };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -282,10 +285,10 @@
       <aside class="rg-pool" data-drop="">
         <header><h3>배치 전 학생</h3><span class="chip">${pool.length}명</span></header>
         <div class="rg-fs">${chip('grade', '', '전체 학년')}${grades.map(g => chip('grade', g, g)).join('')}</div>
-        <div class="rg-fs">${chip('g', '', '남녀 모두')}${chip('g', '남', '남')}${chip('g', '여', '여')}</div>
+        <div class="rg-fs">${chip('g', '', '남녀 모두')}${chip('g', '남', '남자 · 남자반')}${chip('g', '여', '여자 · 여자반')}</div>
         <div class="stones">${shown.map(stone).join('') || `<span class="rg-empty">${S.students.filter(inView).length ? (pool.length ? '조건에 맞는 학생이 없어요' : '모두 배치했어요') : '학생 명단을 먼저 올려 주세요'}</span>`}</div>
       </aside>
-      <div class="rg-secs">${cls.length ? ['남자반', '여자반', '남녀 섞임', ''].map(k => { const list = cls.filter(t => kindOf(t) === k).sort((a, b) => clsKey(a) - clsKey(b) || gradeKey(classInfo(a).grades[0]) - gradeKey(classInfo(b).grades[0]) || ko(a.name, b.name)); if (!list.length) return '';
+      <div class="rg-secs">${cls.length ? ['남자반', '여자반', '남녀 섞임', ''].filter(k => !filt.g || k === (filt.g === '남' ? '남자반' : '여자반')).map(k => { const list = cls.filter(t => kindOf(t) === k).sort((a, b) => clsKey(a) - clsKey(b) || gradeKey(classInfo(a).grades[0]) - gradeKey(classInfo(b).grades[0]) || ko(a.name, b.name)); if (!list.length) return '';
         const n = list.reduce((a, t) => a + classInfo(t).st.length, 0);
         return `<section class="rg-sec"><h3 class="${k === '남자반' ? 'm' : k === '여자반' ? 'f' : ''}"><i></i>${k || '아직 학생이 없는 반'}<span>${list.length}개 반${n ? ' · 학생 ' + n + '명' : ''}</span></h3><div class="rg-grid">${list.map(card).join('')}</div></section>`; }).join('') : ''}${cls.length ? '' : `<p class="hint">반이 없어요. 명단 올리기에서 ${esc(S.view)} 선생님 명단을 올려 주세요.</p>`}</div>
     </div>
