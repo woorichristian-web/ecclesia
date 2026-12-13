@@ -13,8 +13,8 @@
   /* 2027 담임(반사) 명단: 이름이 정해진 선생님만 [반, 이름, 비고]. 처음 열 때 들어가 있고, '2027 담임 명단 넣기'로 빠진 이름을 다시 넣음 */
   const HOMEROOM = {
     '1부': [['중1남', '김희경'], ['중1여1', '이영아'], ['중1여2', '김유인', '후보'], ['중2남1', '권윤주'], ['중2남2', '유병조'], ['중2여', '김민선', '보조: 하성현'], ['중3남', '조현진'], ['중3여', '박향란'], ['고등남', '김민유'], ['고등여', '최은정']],
-    '2부': [['중1남1', '박민정'], ['중1남2', '박시홍'], ['중1여', '박경숙'], ['중2남', '곽근준'], ['중2남', '충원필요A', '담임 미정 · 기존 박주리 선생님 반'], ['중2남2', '박주리', '부: 이지수 · 둘 다 고민중'], ['중2여1', '이명희'], ['중2여', '신상연'], ['중2남3', '최효순'], ['중3남', '전성배', '부장'], ['중3여1', '충원필요B', '담임 미정'], ['중3여2', '충원필요C', '담임 미정'], ['고등남', '김정나'], ['고1여', '김경화'], ['고2·3여', '안선엽']] };
-  const SEEDV = 18;
+    '2부': [['중1남1', '박민정'], ['중1남2', '박시홍'], ['중1여', '박경숙'], ['중2남', '곽근준'], ['중2남', '충원필요A', '담임 미정 · 기존 박주리 선생님 반'], ['중2여1', '이명희'], ['중2여', '신상연'], ['중2남3', '최효순'], ['중3남', '전성배', '부장'], ['중3여1', '충원필요B', '담임 미정'], ['중3여2', '충원필요C', '담임 미정'], ['고등남', '김정나'], ['고1여', '김경화'], ['고2·3여', '안선엽']] };
+  const SEEDV = 19;
   function homeroom(list) { let n = 0;
     for (const dept of VIEWS) for (const [cls, name, note] of HOMEROOM[dept]) { const t = list.find(x => x.name === name);
       if (!t) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, cls, note: note || '', role: '반사' }); n++; }
@@ -51,6 +51,7 @@
     if (!Array.isArray(d.teachers)) d.teachers = [];
     if ((d.seedV || 0) < 3) for (const t of d.teachers) if (t.name === '김유니') t.name = '김유인'; /* 이름 바로잡기 */
     if ((d.seedV || 0) < 9) for (const t of d.teachers) if (t.name === '충원필요') t.name = '충원필요A';
+    if ((d.seedV || 0) < 19) d.teachers = d.teachers.filter(t => t.name !== '박주리'); /* 담임 안 함 */
     if ((d.seedV || 0) < 12) for (const t of d.teachers) if (t.name === '최효순' && t.cls === '중3남2') t.cls = '중2남3';
     if ((d.seedV || 0) < SEEDV) homeroom(d.teachers); /* 담임 명단이 새로 나오면 한 번 채워 줌 */
     const st = { students: d.students || [], at: d.at || {} }; const oldV = d.seedV || 0;
@@ -256,6 +257,35 @@
     } catch (e) { console.error(e); toast('엑셀 파일을 만들지 못했어요.'); }
   }
 
+  /* 명단 전체 복사: 엑셀 '부서 반편성' 탭과 같은 모양(가로 = 반·반사, 세로 = 학생)으로 표+글을 함께 복사 → 엑셀·구글시트·한글·카톡에 붙이기 */
+  async function copyAll(btn) {
+    const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const td = 'border:1px solid #999;padding:3px 8px;text-align:center;white-space:nowrap';
+    const cls = S.teachers.filter(isClass).slice().sort((a, b) => ko(a.dept, b.dept) || clsKey(a) - clsKey(b) || ko(a.name, b.name));
+    const stOf = t => S.students.filter(x => S.at[x.id] === t.id).sort(sortS);
+    const gOf = (t, x) => x.gender || clsSpec(t && t.cls).g || '';
+    const txt = [], html = [];
+    for (const d of VIEWS) {
+      const T = cls.filter(t => t.dept === d); if (!T.length) continue;
+      const L = T.map(stOf), n = Math.max(0, ...L.map(x => x.length)), sum = L.reduce((k, x) => k + x.length, 0);
+      const multi = T.map(t => (clsSpec(t.cls).grades || []).length > 1);
+      const rows = [T.map(gradeGroup), T.map(t => t.cls || '반'), T.map(t => /^충원/.test(t.name) ? '담임 충원 필요' : t.name + ' 선생님')];
+      for (let k = 0; k < n; k++) rows.push(L.map((x, i) => x[k] ? x[k].name + (multi[i] && x[k].grade ? ` (${x[k].grade})` : '') : ''));
+      rows.push(L.map((x, i) => `${x.length}명 (남 ${x.filter(y => gOf(T[i], y) === '남').length} · 여 ${x.filter(y => gOf(T[i], y) === '여').length})`));
+      const title = `${d} 반편성 · ${T.length}반 · 학생 ${sum}명`;
+      txt.push(title, ...rows.map(r => r.join('\t')), '');
+      html.push(`<p><b>${e(title)}</b></p><table style="border-collapse:collapse;border:1px solid #999">` + rows.map((r, ri) => '<tr>' + r.map((v, i) => {
+        const g = clsSpec(T[i].cls).g;
+        const st = ri === 0 ? 'background:#1f4c84;color:#fff;font-weight:bold' : ri === 1 ? `background:${g === '남' ? '#2e6fb8' : g === '여' ? '#c2456e' : '#1f4c84'};color:#fff;font-weight:bold` : ri === 2 || ri === rows.length - 1 ? 'background:#f2f4f7;font-weight:bold' : '';
+        return `<td style="${td};${st}">${e(v)}</td>`; }).join('') + '</tr>').join('') + '</table><br>');
+    }
+    const un = S.students.filter(x => !S.at[x.id]);
+    if (un.length) { const m = `미배치 학생 ${un.length}명: ` + un.map(x => x.name).join(', '); txt.push(m); html.push(`<p>${e(m)}</p>`); }
+    if (!txt.length) { toast('복사할 반이 없어요.'); return; }
+    const ok = await (window.SC_copy ? window.SC_copy(txt.join('\n'), html.join('')) : navigator.clipboard.writeText(txt.join('\n')).then(() => true, () => false));
+    toast(ok ? '반편성 명단 전체를 복사했어요. 엑셀·구글시트·한글·카톡에 붙여 넣으세요.' : '복사하지 못했어요. 결과 엑셀 다운로드를 써 주세요.');
+  }
+
   /* ---------- 화면 ---------- */
   const deptSel = (kind, p) => `<select class="inp rg-dept" data-dept="${kind}:${p.id}" aria-label="${esc(p.name)} 부서">${deptsFor(kind, p).map(d => `<option${p.dept === d ? ' selected' : ''}>${d}</option>`).join('')}</select>`;
   const roleSel = p => `<select class="inp rg-role" data-role="${p.id}" aria-label="${esc(p.name)} 역할">${ROLES.map(r => `<option${(p.role || '반사') === r ? ' selected' : ''}>${r}</option>`).join('')}</select>`;
@@ -267,7 +297,7 @@
     const cnt = d => { const v = S.view; S.view = d; const n = [S.teachers.filter(inView).length, S.students.filter(inView).length]; S.view = v; return n; };
     return `<header class="rg-head">
       <div><h1>반편성 Tool</h1><p class="hint">선생님·학생 명단을 엑셀로 올리고, 학생 바둑알을 선생님 반으로 끌어 넣으세요. 내용은 이 브라우저에 저장됩니다.</p></div>
-      <div class="row"><button class="btn small" type="button" data-rg="template">양식 다운로드</button><button class="btn small primary" type="button" data-rg="result">결과 엑셀 다운로드</button></div>
+      <div class="row"><button class="btn small" type="button" data-rg="template">양식 다운로드</button><button class="btn small" type="button" data-rg="copy">명단 전체 복사</button><button class="btn small primary" type="button" data-rg="result">결과 엑셀 다운로드</button></div>
     </header>
     <div class="rg-bar">
       <nav class="rg-tabs" aria-label="단계"><button type="button" class="${S.tab === 'roster' ? 'on' : ''}" data-tab="roster">1. 명단 올리기</button><button type="button" class="${S.tab === 'board' ? 'on' : ''}" data-tab="board">2. 반 배치</button></nav>
@@ -383,6 +413,7 @@
       if (a === 'homeroom') { const n = homeroom(S.teachers); save(); render(); toast(n ? `담임 선생님 ${n}명을 넣었어요.` : '2027 담임 명단이 이미 모두 있어요.'); return; }
       if (a === 'template') downloadTemplate();
       else if (a === 'result') downloadResult();
+      else if (a === 'copy') copyAll(rg);
       else if (a === 'reset') { if (!armReset) { armReset = true; render(); return; } for (const s of S.students) if (inView(s)) delete S.at[s.id]; armReset = false; save(); render(); toast('배치를 비웠어요.'); }
       return;
     }
