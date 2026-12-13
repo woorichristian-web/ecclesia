@@ -12,9 +12,9 @@
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   /* 2027 담임(반사) 명단: 이름이 정해진 선생님만 [반, 이름, 비고]. 처음 열 때 들어가 있고, '2027 담임 명단 넣기'로 빠진 이름을 다시 넣음 */
   const HOMEROOM = {
-    '1부': [['중1남', '김희경'], ['중1여1', '이영아'], ['중1여2', '김유니', '후보'], ['중2남1', '권윤주'], ['중2남2', '유병조'], ['중2여', '김민선', '보조: 하성현'], ['중3남', '조현진'], ['중3여', '박향란'], ['고등남', '김민유'], ['고등여', '최은정']],
+    '1부': [['중1남', '김희경'], ['중1여1', '이영아'], ['중1여2', '김유인', '후보'], ['중2남1', '권윤주'], ['중2남2', '유병조'], ['중2여', '김민선', '보조: 하성현'], ['중3남', '조현진'], ['중3여', '박향란'], ['고등남', '김민유'], ['고등여', '최은정']],
     '2부': [['중1남1', '박민정'], ['중1남2', '박시홍'], ['중2남2', '박주리', '부: 이지수 · 둘 다 고민중'], ['중2여1', '이명희'], ['중3남2', '최효순'], ['고등남', '김정나'], ['고2·3여', '안선엽']] };
-  const SEEDV = 2;
+  const SEEDV = 3;
   function homeroom(list) { let n = 0;
     for (const dept of VIEWS) for (const [cls, name, note] of HOMEROOM[dept]) { const t = list.find(x => x.name === name);
       if (!t) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, cls, note: note || '', role: '반사' }); n++; }
@@ -33,6 +33,7 @@
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     d = d && typeof d === 'object' ? d : {};
     if (!Array.isArray(d.teachers)) d.teachers = [];
+    if ((d.seedV || 0) < 3) for (const t of d.teachers) if (t.name === '김유니') t.name = '김유인'; /* 이름 바로잡기 */
     if ((d.seedV || 0) < SEEDV) homeroom(d.teachers); /* 담임 명단이 새로 나오면 한 번 채워 줌 */
     return { seedV: SEEDV, teachers: d.teachers, students: d.students || [], at: d.at || {}, view: VIEWS.includes(d.view) ? d.view : '1부', tab: d.tab === 'board' ? 'board' : 'roster' };
   }
