@@ -70,3 +70,8 @@ body.rg-dragging, body.rg-dragging * { cursor: grabbing !important; user-select:
 }
 .rg-cin { width: 84px; padding: 4px 6px; font-size: 13px; }
 .rg-cname { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--onbg, #333); color: var(--onink, #fff); margin-right: 2px; vertical-align: 1px; }
+.rg .pc { position: relative; }
+.rg-x { border: 0; background: transparent; color: var(--muted, #888); font-size: 15px; line-height: 1; padding: 0 2px; margin-left: 2px; cursor: pointer; border-radius: 50%; opacity: .55; }
+.rg-x:hover, .rg-x:focus-visible { opacity: 1; color: #c0392b; background: rgba(192, 57, 43, .1); }
+.rg-tx { font-size: 18px; padding: 2px 6px; margin-right: 4px; }
+.rg-undo { margin-left: 8px; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
