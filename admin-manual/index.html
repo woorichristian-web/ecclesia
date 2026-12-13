@@ -720,6 +720,8 @@ body.rg-dragging, body.rg-dragging * { cursor: grabbing !important; user-select:
   .rg-board { grid-template-columns: 1fr; }
   .rg-pool { position: static; max-height: none; }
 }
+.rg-cin { width: 84px; padding: 4px 6px; font-size: 13px; }
+.rg-cname { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--onbg, #333); color: var(--onink, #fff); margin-right: 2px; vertical-align: 1px; }
 </style>
 </head>
 <body>
@@ -1654,19 +1656,31 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ko = (a, b) => String(a).localeCompare(String(b), 'ko');
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  /* 2027 담임(반사) 명단: 이름이 정해진 선생님만. 처음 열 때 들어가 있고, '담임 명단 넣기'로 빠진 이름만 다시 넣을 수 있음 */
-  const HOMEROOM = { '1부': [['김희경'], ['이영아'], ['권윤주'], ['박향란'], ['김민유'], ['최은정']],
-    '2부': [['박민정'], ['박시홍'], ['박주리', '고민중'], ['이명희'], ['최효순'], ['김정나'], ['안선엽']] };
+  /* 2027 담임(반사) 명단: 이름이 정해진 선생님만 [반, 이름, 비고]. 처음 열 때 들어가 있고, '2027 담임 명단 넣기'로 빠진 이름을 다시 넣음 */
+  const HOMEROOM = {
+    '1부': [['중1남', '김희경'], ['중1여1', '이영아'], ['중1여2', '김유니', '후보'], ['중2남1', '권윤주'], ['중2남2', '유병조'], ['중2여', '김민선', '보조: 하성현'], ['중3남', '조현진'], ['중3여', '박향란'], ['고등남', '김민유'], ['고등여', '최은정']],
+    '2부': [['중1남1', '박민정'], ['중1남2', '박시홍'], ['중2남2', '박주리', '부: 이지수 · 둘 다 고민중'], ['중2여1', '이명희'], ['중3남2', '최효순'], ['고등남', '김정나'], ['고2·3여', '안선엽']] };
+  const SEEDV = 2;
   function homeroom(list) { let n = 0;
-    for (const dept of VIEWS) for (const [name, note] of HOMEROOM[dept]) if (!list.some(t => t.name === name)) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, note: note || '', role: '반사' }); n++; }
+    for (const dept of VIEWS) for (const [cls, name, note] of HOMEROOM[dept]) { const t = list.find(x => x.name === name);
+      if (!t) { list.push({ id: nid('t'), name, gender: '', grade: '', dept, cls, note: note || '', role: '반사' }); n++; }
+      else { if (!t.cls) t.cls = cls; if (note && (!t.note || t.note === '고민중')) t.note = note; } }
     return n; }
+  /* 반 이름(예: 중1남, 고2·3여, 고등남)에서 기대하는 성별·학년 */
+  function clsSpec(c) { c = String(c || '').replace(/\s+/g, ''); const g = /남/.test(c) ? '남' : /여/.test(c) ? '여' : '';
+    const m = c.match(/(중|고)(등)?([\d,·.~\-]*)/); let grades = null;
+    if (m) { const ds = (m[3].match(/\d/g) || []); grades = (ds.length ? ds : m[2] || m[1] === '고' ? ['1', '2', '3'] : []).map(d => m[1] + d); if (!grades.length) grades = null; }
+    return { g, grades }; }
+  const kindOf = t => { const g = clsSpec(t.cls).g; return g === '남' ? '남자반' : g === '여' ? '여자반' : classInfo(t).kind; }; /* 반 이름에 남/여가 있으면 그것으로 묶음 */
+  const clsKey = t => { const sp = clsSpec(t.cls); const n = String(t.cls || '').match(/(\d)\s*$/); return (sp.grades ? gradeKey(sp.grades[0]) : 50) * 10 + (sp.g === '남' ? 0 : sp.g === '여' ? 5 : 9) + (n && sp.grades && !/[,·]/.test(t.cls) ? +n[1] / 10 : 0); };
   let S = load(), sel = null, armReset = false, filt = { grade: '', g: '' }, toastT;
 
   function load() {
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     d = d && typeof d === 'object' ? d : {};
-    if (!Array.isArray(d.teachers)) { d.teachers = []; homeroom(d.teachers); }
-    return { teachers: d.teachers || [], students: d.students || [], at: d.at || {}, view: VIEWS.includes(d.view) ? d.view : '1부', tab: d.tab === 'board' ? 'board' : 'roster' };
+    if (!Array.isArray(d.teachers)) d.teachers = [];
+    if ((d.seedV || 0) < SEEDV) homeroom(d.teachers); /* 담임 명단이 새로 나오면 한 번 채워 줌 */
+    return { seedV: SEEDV, teachers: d.teachers, students: d.students || [], at: d.at || {}, view: VIEWS.includes(d.view) ? d.view : '1부', tab: d.tab === 'board' ? 'board' : 'roster' };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function toast(m) { let t = document.getElementById('rgToast'); if (!t) { t = document.createElement('div'); t.id = 'rgToast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
@@ -1778,7 +1792,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
       const most = [...t.depts].sort((a, b) => b[1] - a[1])[0];
       let dept = t.dept || (most && most[0]) || (prev && prev.dept) || def;
       if (dept === '전체' && role === '반사') dept = (most && most[0]) || def; /* 반사는 1부나 2부 */
-      return { id: prev ? prev.id : nid('t'), name, gender: t.gender || (prev && prev.gender) || '', grade: '', dept, note: t.note, role }; });
+      return { id: prev ? prev.id : nid('t'), name, gender: t.gender || (prev && prev.gender) || '', grade: '', dept, cls: (prev && prev.cls) || '', note: t.note || (prev && prev.note) || '', role }; });
     const inFile = new Set(teachers.map(t => t.name)); /* 엑셀에 없는 선생님(예: 미리 넣은 담임 명단)은 그대로 둠 */
     S.teachers = teachers.concat(S.teachers.filter(t => !inFile.has(t.name))); S.students = students;
     clean();
@@ -1810,11 +1824,11 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   async function downloadResult() {
     try {
       const X = await loadExcel(); const wb = new X.Workbook();
-      const ts = S.teachers.filter(isClass).slice().sort((a, b) => ko(a.dept, b.dept) || ko(a.name, b.name));
+      const ts = S.teachers.filter(isClass).slice().sort((a, b) => ko(a.dept, b.dept) || clsKey(a) - clsKey(b) || ko(a.name, b.name));
       const rows = [];
-      for (const t of ts) { const ci = classInfo(t); for (const s of ci.st) rows.push([t.dept, t.name, ci.kind, ci.grade, s.name, s.grade, s.gender, s.note]); }
-      for (const s of S.students.filter(s => !S.at[s.id]).sort(sortS)) rows.push([s.dept, '미배치', '', '', s.name, s.grade, s.gender, s.note]);
-      sheet(wb, '반편성', ['부서', '담당 선생님', '반 구분', '반 학년', '학생', '학년', '성별', '비고'], rows);
+      for (const t of ts) { const ci = classInfo(t); for (const s of ci.st) rows.push([t.dept, t.cls || '', t.name, ci.kind, ci.grade, s.name, s.grade, s.gender, s.note]); }
+      for (const s of S.students.filter(s => !S.at[s.id]).sort(sortS)) rows.push([s.dept, '', '미배치', '', '', s.name, s.grade, s.gender, s.note]);
+      sheet(wb, '반편성', ['부서', '반', '담당 선생님', '반 구분', '반 학년', '학생', '학년', '성별', '비고'], rows);
       for (const d of ['1부', '2부']) {
         const cl = ts.filter(t => t.dept === d || t.dept === '전체'); if (!cl.length) continue;
         const cols = cl.map(t => S.students.filter(s => S.at[s.id] === t.id).sort(sortS).map(s => `${s.name}${s.grade ? ' (' + s.grade + ')' : ''}`));
@@ -1849,10 +1863,10 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     </div>`;
   }
   function renderRoster() {
-    const T = S.teachers.filter(inView).sort((a, b) => ROLES.indexOf(a.role || '반사') - ROLES.indexOf(b.role || '반사') || ko(a.name, b.name));
+    const T = S.teachers.filter(inView).sort((a, b) => ROLES.indexOf(a.role || '반사') - ROLES.indexOf(b.role || '반사') || clsKey(a) - clsKey(b) || ko(a.name, b.name));
     const St = S.students.filter(inView).sort(sortS);
     
-    const tRows = T.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.gender)}</td><td>${roleSel(t)}</td><td>${deptSel('t', t)}</td><td>${isClass(t) ? (() => { const ci = classInfo(t); return ci.st.length ? `${[ci.kind, ci.grade].filter(Boolean).map(esc).join(' · ')} · ${ci.st.length}명` : '<span class="hint">학생 없음</span>'; })() : ''}</td><td class="rg-note">${esc(t.note)}</td><td><button class="btn small ghost danger" type="button" data-del="t:${t.id}" aria-label="${esc(t.name)} 지우기">지우기</button></td></tr>`).join('');
+    const tRows = T.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.gender)}</td><td>${roleSel(t)}</td><td>${deptSel('t', t)}</td><td>${isClass(t) ? `<input class="inp rg-cin" data-cls="${t.id}" value="${esc(t.cls || '')}" maxlength="12" placeholder="예: 중1남" aria-label="${esc(t.name)} 반 이름"> ` + (() => { const ci = classInfo(t); return ci.st.length ? `${[ci.kind, ci.grade].filter(Boolean).map(esc).join(' · ')} · ${ci.st.length}명` : '<span class="hint">학생 없음</span>'; })() : ''}</td><td class="rg-note">${esc(t.note)}</td><td><button class="btn small ghost danger" type="button" data-del="t:${t.id}" aria-label="${esc(t.name)} 지우기">지우기</button></td></tr>`).join('');
     const sRows = St.map(s => { const t = S.teachers.find(x => x.id === S.at[s.id]); return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.gender)}</td><td>${esc(s.grade)}</td><td>${deptSel('s', s)}</td><td>${t ? esc(t.name) + ' 반' : '<span class="hint">미배치</span>'}</td><td><button class="btn small ghost danger" type="button" data-del="s:${s.id}" aria-label="${esc(s.name)} 지우기">지우기</button></td></tr>`; }).join('');
     const addForm = kind => `<form class="rg-add" data-add="${kind}"><input class="inp" name="n" placeholder="${kind === 't' ? '선생님' : '학생'} 이름 직접 추가" aria-label="이름">${kind === 's' ? '<input class="inp rg-gr" name="g" placeholder="학년(예: 중2)" aria-label="학년">' : ''}<select class="inp" name="d" aria-label="부서">${VIEWS.map(d => `<option${S.view === d ? ' selected' : ''}>${d}</option>`).join('')}</select><button class="btn small" type="submit">추가</button></form>`;
     return `<section class="panel"><h2>엑셀로 올리기</h2>
@@ -1873,7 +1887,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   }
   function renderBoard() {
     const T = S.teachers.filter(inView);
-    const cls = T.filter(isClass).sort((a, b) => ko(a.dept, b.dept) || ko(a.name, b.name));
+    const cls = T.filter(isClass).sort((a, b) => ko(a.dept, b.dept) || clsKey(a) - clsKey(b) || ko(a.name, b.name));
     const staff = T.filter(t => !isClass(t));
     const pool = S.students.filter(s => inView(s) && !S.at[s.id]).sort(sortS);
     const grades = [...new Set(pool.map(s => s.grade).filter(Boolean))].sort((a, b) => gradeKey(a) - gradeKey(b) || ko(a, b));
@@ -1883,7 +1897,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
     const chip = (k, v, label) => `<button type="button" class="rg-f${filt[k] === v ? ' on' : ''}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${filt[k] === v}">${esc(label)}</button>`;
     const card = t => { const { st, m, f, kind, grades, grade } = classInfo(t);
       const tags = `${kind ? `<span class="rg-kind ${kind === '남자반' ? 'm' : kind === '여자반' ? 'f' : 'mix'}">${kind}</span>` : ''}${grade ? `<span class="rg-gtag${grades.length > 1 ? ' mix' : ''}">${esc(grade)}</span>` : ''}`;
-      return `<section class="rg-cls ${kind === '남자반' ? 'm' : kind === '여자반' ? 'f' : ''}" data-drop="${t.id}"><header><span class="rg-tav ${gCode(t.gender)}">${esc(t.name.slice(0, 1))}</span><div><b>${esc(t.name)} 선생님</b><small>${esc(t.dept)}</small><span class="rg-tags">${tags}</span></div><span class="spacer"></span><span class="rg-n"><span><b>${st.length}</b>명</span>${st.length ? `<small>남 ${m} · 여 ${f}</small>` : ''}</span></header>
+      return `<section class="rg-cls ${kind === '남자반' ? 'm' : kind === '여자반' ? 'f' : ''}" data-drop="${t.id}"><header><span class="rg-tav ${gCode(t.gender)}">${esc(t.name.slice(0, 1))}</span><div><b>${t.cls ? `<span class="rg-cname">${esc(t.cls)}</span> ` : ''}${esc(t.name)} 선생님</b><small>${esc(t.dept)}${t.note ? ' · ' + esc(t.note) : ''}</small><span class="rg-tags">${tags}</span></div><span class="spacer"></span><span class="rg-n"><span><b>${st.length}</b>명</span>${st.length ? `<small>남 ${m} · 여 ${f}</small>` : ''}</span></header>
         <div class="stones">${st.map(stone).join('') || '<span class="rg-empty">학생을 여기로 끌어 넣으세요</span>'}</div></section>`; };
     return `${staff.length ? `<div class="rg-staff"><span class="hint">섬기는 선생님</span>${ROLES.slice(1).map(r => { const l = staff.filter(t => t.role === r); return l.length ? `<span class="rg-sr"><b>${r}</b> ${l.map(t => esc(t.name)).join(', ')}</span>` : ''; }).join('')}</div>` : ''}
     <div class="rg-kpi"><span><b>${cls.length}</b>개 반</span><span><b>${placed}</b>명 배치</span><span class="${pool.length ? 'warn' : ''}"><b>${pool.length}</b>명 남음</span><span class="spacer"></span><span class="hint rg-how">마우스로 끌어 넣거나, 이름을 누른 뒤 반을 누르세요.</span>
@@ -1895,7 +1909,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
         <div class="rg-fs">${chip('g', '', '남녀 모두')}${chip('g', '남', '남')}${chip('g', '여', '여')}</div>
         <div class="stones">${shown.map(stone).join('') || `<span class="rg-empty">${S.students.filter(inView).length ? (pool.length ? '조건에 맞는 학생이 없어요' : '모두 배치했어요') : '학생 명단을 먼저 올려 주세요'}</span>`}</div>
       </aside>
-      <div class="rg-secs">${cls.length ? ['남자반', '여자반', '남녀 섞임', ''].map(k => { const list = cls.filter(t => classInfo(t).kind === k).sort((a, b) => gradeKey(classInfo(a).grades[0]) - gradeKey(classInfo(b).grades[0]) || ko(a.name, b.name)); if (!list.length) return '';
+      <div class="rg-secs">${cls.length ? ['남자반', '여자반', '남녀 섞임', ''].map(k => { const list = cls.filter(t => kindOf(t) === k).sort((a, b) => clsKey(a) - clsKey(b) || gradeKey(classInfo(a).grades[0]) - gradeKey(classInfo(b).grades[0]) || ko(a.name, b.name)); if (!list.length) return '';
         const n = list.reduce((a, t) => a + classInfo(t).st.length, 0);
         return `<section class="rg-sec"><h3 class="${k === '남자반' ? 'm' : k === '여자반' ? 'f' : ''}"><i></i>${k || '아직 학생이 없는 반'}<span>${list.length}개 반${n ? ' · 학생 ' + n + '명' : ''}</span></h3><div class="rg-grid">${list.map(card).join('')}</div></section>`; }).join('') : ''}${cls.length ? '' : `<p class="hint">반이 없어요. 명단 올리기에서 ${esc(S.view)} 선생님 명단을 올려 주세요.</p>`}</div>
     </div>
@@ -1910,8 +1924,10 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
 
   /* ---------- 배치 ---------- */
   function move(sid, tid) {
-    if (tid) { const s = S.students.find(x => x.id === sid), t = S.teachers.find(x => x.id === tid); const info = t && classInfo(t);
-      if (s && info && s.gender && ((info.kind === '남자반' && s.gender === '여') || (info.kind === '여자반' && s.gender === '남'))) toast(`${s.name} 학생은 ${s.gender}학생인데 ${info.kind}에 넣었어요.`);
+    if (tid) { const s = S.students.find(x => x.id === sid), t = S.teachers.find(x => x.id === tid); const info = t && classInfo(t), sp = clsSpec(t && t.cls);
+      if (s && t && sp.g && s.gender && s.gender !== sp.g) toast(`${t.name} 선생님 반은 ${t.cls}인데 ${s.name} 학생은 ${s.gender}학생이에요.`);
+      else if (s && t && sp.grades && s.grade && gradeKey(s.grade) < 99 && !sp.grades.some(g => gradeKey(g) === gradeKey(s.grade))) toast(`${t.name} 선생님 반은 ${t.cls}인데 ${s.name} 학생은 ${s.grade}예요.`);
+      else if (s && info && s.gender && ((info.kind === '남자반' && s.gender === '여') || (info.kind === '여자반' && s.gender === '남'))) toast(`${s.name} 학생은 ${s.gender}학생인데 ${info.kind}에 넣었어요.`);
       else if (s && info && s.grade && info.grades.length && !info.grades.includes(s.grade)) toast(`${t.name} 선생님 반은 ${info.grade}인데 ${s.name} 학생은 ${s.grade}예요.`); }
     if (tid) S.at[sid] = tid; else delete S.at[sid]; sel = null; save(); render(); const el = root.querySelector(`[data-sid="${sid}"]`); if (el) el.focus({ preventScroll: true }); }
 
@@ -1967,6 +1983,7 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   root.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.dept) { const [kind, id] = t.dataset.dept.split(':'); const p = (kind === 't' ? S.teachers : S.students).find(x => x.id === id); if (p) { p.dept = t.value; save(); render(); } }
+    else if (t.dataset.cls) { const p = S.teachers.find(x => x.id === t.dataset.cls); if (p) { p.cls = t.value.trim(); save(); render(); } }
     else if (t.dataset.role) { const p = S.teachers.find(x => x.id === t.dataset.role); if (p) { p.role = t.value; if (isClass(p) && p.dept === '전체') p.dept = S.view; clean(); save(); render(); } }
   });
   root.addEventListener('submit', e => {

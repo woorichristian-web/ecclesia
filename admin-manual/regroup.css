@@ -68,3 +68,5 @@ body.rg-dragging, body.rg-dragging * { cursor: grabbing !important; user-select:
   .rg-board { grid-template-columns: 1fr; }
   .rg-pool { position: static; max-height: none; }
 }
+.rg-cin { width: 84px; padding: 4px 6px; font-size: 13px; }
+.rg-cname { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--onbg, #333); color: var(--onink, #fff); margin-right: 2px; vertical-align: 1px; }
