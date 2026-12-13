@@ -97,7 +97,7 @@
         /* 한 줄에 학생과 교사 제목이 함께 있으면(학생별로 교사가 적힌 표) 다른 칸은 모두 학생 정보 */
         const mixed = heads.some(x => x.kind === 's') && heads.some(x => x.kind === 't') && heads.filter(x => x.kind === 's').length === 1;
         r.forEach((v, ci) => { const k = norm(v); if (!k || heads.some(x => x.ci === ci)) return;
-          if (!mixed) { if (ci > h.ci && ci < end) attrs[ci] = k; return; }
+          if (!mixed) { if ((ci > h.ci || hi === 0) && ci < end) attrs[ci] = k; return; } /* 첫 제목 왼쪽 칸(예: 부서)도 그 사람 정보 */
           if (h.kind === 's' ? !/^(역할|직분|직책|사역)$/.test(k) : /^(역할|직분|직책|사역|부|부서|소속)$/.test(k)) attrs[ci] = k; });
         for (let i = ri + 1; i < rows.length; i++) {
           const cell = (rows[i] || [])[h.ci]; if (isHead(cell)) break; if (!norm(cell)) continue;
@@ -153,7 +153,7 @@
     let linked = 0;
     for (const [key, n] of links) { const st = students.find(x => x.name + '|' + x.dept === key), t = teachers.find(x => x.name === n); if (st && t && isClass(t)) { S.at[st.id] = t.id; linked++; } }
     clean(); save(); render();
-    toast(`선생님 ${teachers.length}명, 학생 ${students.length}명을 올렸어요.${linked ? ` 교사가 적힌 학생 ${linked}명은 그 반에 먼저 배치했어요.` : ''}`);
+    toast(`${teachers.length ? `선생님 ${teachers.length}명, ` : ''}학생 ${students.length}명을 올렸어요.${teachers.length ? '' : ' 선생님 명단은 그대로예요.'}${linked ? ` 교사가 적힌 학생 ${linked}명은 그 반에 먼저 배치했어요.` : ''}`);
   }
   function clean() { const ts = new Set(S.teachers.filter(isClass).map(t => t.id)), ss = new Set(S.students.map(s => s.id)); for (const k in S.at) if (!ss.has(k) || !ts.has(S.at[k])) delete S.at[k]; }
   async function saveFile(name, buf) {
