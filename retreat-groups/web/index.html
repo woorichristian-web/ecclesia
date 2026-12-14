@@ -1023,7 +1023,10 @@ async function saveFile(name, buf) {
 const SHARE_CHUNK = 60000;
 let shareDb = null, shareUser = null, shareHead = null, shareBusy = false, shareWho = '';
 function shareSnapshot() { const o = JSON.parse(JSON.stringify(Object.assign({}, S, { plans: undefined }))); delete o.step; delete o.dirty; delete o.baseRev; return o; }
-async function whoName2(id) { if (!id || !shareUser) return ''; try { const ps = await shareUser.profiles([id]); return (ps[id] && ps[id].name) || ''; } catch (e) { return ''; } }
+// 계정 이름 대신 보여 줄 이름 (예: 계정 이름 newyorkmom → 김정나)
+const NAME_ALIAS = { newyorkmom: '김정나' };
+const aliasName = n => { const k = String(n || '').trim(); return NAME_ALIAS[k] || NAME_ALIAS[k.toLowerCase()] || k; };
+async function whoName2(id) { if (!id || !shareUser) return ''; try { const ps = await shareUser.profiles([id]); return aliasName((ps[id] && ps[id].name) || ''); } catch (e) { return ''; } }
 function fmtTime(ms) { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 function renderShare() {
   const st = $('#shareSt'); if (!st) return;
@@ -1043,7 +1046,7 @@ async function loadShared(head) {
 function showShareBar(html) { const b = $('#shareBar'); b.innerHTML = html; b.hidden = false; }
 async function onShareHead(snap) {
   if (!snap.exists) { shareHead = null; renderShare(); return; }
-  shareHead = snap.data(); shareWho = await whoName2(shareHead.savedBy); renderShare();
+  shareHead = snap.data(); shareWho = shareHead.savedByName ? aliasName(shareHead.savedByName) : await whoName2(shareHead.savedBy); renderShare();
   if (shareHead.rev === S.baseRev) { $('#shareBar').hidden = true; return; }
   if (!S.dirty || (!S.teachers.length && !S.students.length)) { try { await loadShared(shareHead); toast(`공유 저장본(${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''})을 불러왔어요.`); } catch (e) { /* parts still arriving: the next snapshot retries */ } return; }
   showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
@@ -1059,7 +1062,7 @@ async function doShareSave(force) {
     const json = JSON.stringify(shareSnapshot()); const rev = nid('r'); const parts = Math.max(1, Math.ceil(json.length / SHARE_CHUNK));
     for (let i = 0; i < parts; i++) await shareDb.doc(`save/part-${i}`).set({ rev, i, s: json.slice(i * SHARE_CHUNK, (i + 1) * SHARE_CHUNK) });
     let me = ''; try { me = shareUser ? (await shareUser.id()) || '' : ''; } catch (e) {}
-    await shareDb.doc('save/head').set({ rev, parts, savedAt: Date.now(), savedBy: me, size: json.length });
+    const myName = await whoName2(me); await shareDb.doc('save/head').set({ rev, parts, savedAt: Date.now(), savedBy: me, savedByName: myName, size: json.length });
     S.baseRev = rev; S.dirty = false; flush(); $('#shareBar').hidden = true;
     toast('공유 저장했어요. 링크를 연 모든 분이 지금 내용을 보게 돼요.');
   } catch (e) {
@@ -1349,6 +1352,7 @@ function applyImport(res) {
   ensureAlloc(res.st); carryAlloc(old, res.st);
   if ((!res.st.schedule || !Object.keys(res.st.schedule).length) && old.schedule) res.st.schedule = JSON.parse(JSON.stringify(old.schedule));
   if ((!res.st.games || !res.st.games.length) && old.games && old.games.length) { res.st.games = JSON.parse(JSON.stringify(old.games)); res.st.games.forEach(g => { g.leaders = g.leaders.map(id => { const t = old.teachers.find(x => x.id === id); const n = t && res.st.teachers.find(x => x.name === t.name); return n ? n.id : ''; }).filter(Boolean); }); }
+  res.st.baseRev = old.baseRev; // 올리기 전 공유본을 바탕으로 한 작업으로 이어 간다
   S = res.st; ensureVersions(S); S.step = step; S.day = null; lastIssues = res.issues; save(); render();
   toast(`교사 ${S.teachers.length}명, 학생 ${S.students.length}명을 불러왔어요.`);
 }
