@@ -581,6 +581,10 @@ const gCode = g => g === '남' ? 'm' : g === '여' ? 'f' : '';
 const gLabel = g => g === '남' ? '남학생반' : g === '여' ? '여학생반' : '구분 없음';
 // 반은 반드시 남녀 따로: 학생 성별로 반의 구분을 정하고, 학생이 없으면 반사 성별을 따른다.
 function deriveGender(st, c) {
+  // 반 이름에 남/여가 있으면 그것으로 정한다 (예: 중1남, 중2여1, 고2·3여)
+  const nm = String(c.name || '').replace(/^\s*\d+부\s*/, '');
+  const hasM = /남/.test(nm), hasF = /여/.test(nm);
+  if (hasM !== hasF) return hasM ? '남' : '여';
   const ss = st.students.filter(s => s.cls === c.id);
   const m = ss.filter(s => s.gender === '남').length, f = ss.filter(s => s.gender === '여').length;
   if (m || f) return m >= f ? '남' : '여';
@@ -609,6 +613,9 @@ const yes = v => /^(o|○|●|y|yes|v|✓|✔|예|네|1|true)$/i.test(String(v |
 const splitNames = s => String(s || '').split(/[,，、\n]/).map(x => x.trim()).filter(Boolean);
 const roleOrder = r => { const i = ['부장', '반사', '보조교사', '새가족', '팀장', '내부스탭', '외부스탭', '행정', '찬양팀', '기타'].indexOf(r); return i < 0 ? 9 : i; };
 const ko = (a, b) => String(a).localeCompare(String(b), 'ko', { numeric: true });
+// 반 이름 정렬: 1부→2부, 중1→중2→중3→고등 순
+const clsKey = n => String(n || '').replace(/중/g, 'a').replace(/고/g, 'b');
+const clsCmp = (a, b) => ko(clsKey(a), clsKey(b));
 
 function dates() {
   const { start, end } = S.meta;
@@ -849,7 +856,7 @@ function importAttendanceApp(wb, find) {
   });
   // 반사가 교사정보에 없으면(사임 등) 반사 이름만으로 자리 표시
   st.classes.forEach(c => { if (!st.teachers.some(t => t.cls === c.id)) issues.push(`${c.name}: 반사 ${c.teacher}님이 현교사 명단에 없어요.`); delete c.teacher; });
-  st.classes.sort((a, b) => ko(a.name, b.name));
+  st.classes.sort((a, b) => clsCmp(a.name, b.name));
   if (skippedS) issues.push(`재적이 아닌 학생 ${skippedS}명(장결자·이동 등)은 빼고 불러왔어요.`);
   if (skippedT) issues.push(`현교사가 아닌 선생님 ${skippedT}명(사임·휴직)은 빼고 불러왔어요.`);
   st.classes.forEach(c => {
@@ -896,7 +903,7 @@ async function importFile(file) {
   });
   if (!st.teachers.length && !st.students.length) throw new Error('empty');
   st.attX = attRows ? JSON.parse(JSON.stringify(st.att)) : null;
-  st.classes.sort((a, b) => ko(a.name, b.name));
+  st.classes.sort((a, b) => clsCmp(a.name, b.name));
   st.classes.forEach(c => {
     if (!st.teachers.some(t => t.cls === c.id && t.role === '반사')) issues.push(`${c.name}: 반사가 지정되지 않았어요.`);
     const ss = st.students.filter(s => s.cls === c.id);
@@ -1227,8 +1234,8 @@ const stamp = () => { const d = new Date(); return `${d.getFullYear()}${String(d
 
 /* ================= derived ================= */
 const tName = id => (S.teachers.find(t => t.id === id) || {}).name || '';
-function sortedTeachers() { return S.teachers.slice().sort((a, b) => roleOrder(a.role) - roleOrder(b.role) || ko(clsName(a.cls), clsName(b.cls)) || ko(a.name, b.name)); }
-function sortedStudents() { return S.students.slice().sort((a, b) => ko(clsName(a.cls), clsName(b.cls)) || ko(a.name, b.name)); }
+function sortedTeachers() { return S.teachers.slice().sort((a, b) => roleOrder(a.role) - roleOrder(b.role) || clsCmp(clsName(a.cls), clsName(b.cls)) || ko(a.name, b.name)); }
+function sortedStudents() { return S.students.slice().sort((a, b) => clsCmp(clsName(a.cls), clsName(b.cls)) || ko(a.name, b.name)); }
 function counts() {
   const T = S.teachers.filter(t => attendsAny(t.id)), St = S.students.filter(s => attendsAny(s.id));
   const full = t => attOf(t.id).s === 'in';
@@ -1753,14 +1760,14 @@ function allocFill(kind) {
     const total = [...units.values()].reduce((a, u) => a + u.length, 0) + A.groups.reduce((a, g) => a + count(g), 0);
     const soft = Math.ceil(total / A.groups.length);
     let i = 0;
-    [...units.entries()].sort((a, b) => ko(a[0], b[0])).forEach(([, list]) => {
+    [...units.entries()].sort((a, b) => clsCmp(a[0], b[0])).forEach(([, list]) => {
       while (i < A.groups.length - 1) { const g = A.groups[i]; const lim = Math.min(capOf(g), capOf(g) === Infinity ? soft : capOf(g)); if (count(g) === 0 || count(g) + list.length <= lim) break; i++; }
       list.forEach(p => { let g = A.groups[i]; while (count(g) >= capOf(g) && i < A.groups.length - 1) g = A.groups[++i]; if (count(g) < capOf(g)) { A.at[p.id] = g.id; placed++; } });
     });
   } else {
     ['남', '여'].forEach(sex => {
       const rooms = A.groups.filter(g => g.gender === sex); let i = 0;
-      [...units.entries()].sort((a, b) => ko(a[0], b[0])).forEach(([, list]) => {
+      [...units.entries()].sort((a, b) => clsCmp(a[0], b[0])).forEach(([, list]) => {
         list.filter(p => p.gender === sex).forEach(p => { while (i < rooms.length && count(rooms[i]) >= capOf(rooms[i])) i++; if (i < rooms.length) { A.at[p.id] = rooms[i].id; placed++; } });
       });
     });
@@ -1787,7 +1794,7 @@ function renderAlloc(kind) {
           <span class="capin">${kind === 'room' ? `<label class="capfld">방 번호 <input class="inp sm" id="ano-${x.g.id}" data-ano="${x.g.id}" value="${esc(x.g.no || '')}" placeholder="예: 201호"></label>` : ''}<label class="capfld">정원 <input class="inp sm num" type="number" min="0" id="ac-${x.g.id}" data-acap="${x.g.id}" value="${esc(x.g.cap || '')}" placeholder="-"></label></span></div>
       </header>
       <div class="tslot cards"><span class="slotlab">${kind === 'bus' ? '인솔 · 탑승 선생님' : '선생님'}</span>${x.teachers.map(t => personCard(t, true, '_', false)).join('') || '<span class="empty">선생님을 끌어 놓으세요</span>'}</div>
-      <div class="sslot cards"><span class="slotlab">학생 ${x.students.length}명</span>${(() => { if (!x.students.length) return '<span class="empty">학생을 끌어 놓으세요</span>'; const grp = new Map(); x.students.forEach(p => { const k = homeClassOf(p) || '반 없음'; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p); }); let n = 0; return [...grp.entries()].sort((a2, b2) => ko(a2[0], b2[0])).map(([k, list]) => `<span class="slotlab sub">${esc(k)} · ${list.length}명</span>${list.map(p => personCard(p, false, '', false, ++n)).join('')}`).join(''); })()}</div>
+      <div class="sslot cards"><span class="slotlab">학생 ${x.students.length}명</span>${(() => { if (!x.students.length) return '<span class="empty">학생을 끌어 놓으세요</span>'; const grp = new Map(); x.students.forEach(p => { const k = homeClassOf(p) || '반 없음'; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p); }); let n = 0; return [...grp.entries()].sort((a2, b2) => clsCmp(a2[0], b2[0])).map(([k, list]) => `<span class="slotlab sub">${esc(k)} · ${list.length}명</span>${list.map(p => personCard(p, false, '', false, ++n)).join('')}`).join(''); })()}</div>
     </section>`;
   };
   $('#view').innerHTML = `
@@ -1806,7 +1813,7 @@ function renderAlloc(kind) {
         <header><h3>아직 안 정해진 사람</h3><span class="hint">${left}명</span></header>
         <div class="body">
           ${L.tray.teachers.length ? `<div class="lab">선생님 · ${L.tray.teachers.length}명</div><div class="stones">${L.tray.teachers.map(t => stone(t, true, '', false)).join('')}</div>` : ''}
-          ${[...byClass.entries()].sort((a, b) => ko(a[0], b[0])).map(([k, list]) => `<div class="lab trayclass"><span>${esc(k)} · ${list.length}명</span>${A.groups.length ? `<select class="inp sm" data-abulk="${esc(k)}" aria-label="${esc(k)} 전체 넣기"><option value="">반 전체 →</option>${opts}</select>` : ''}</div><div class="stones">${list.map(p => stone(p, false, '', false)).join('')}</div>`).join('')}
+          ${[...byClass.entries()].sort((a, b) => clsCmp(a[0], b[0])).map(([k, list]) => `<div class="lab trayclass"><span>${esc(k)} · ${list.length}명</span>${A.groups.length ? `<select class="inp sm" data-abulk="${esc(k)}" aria-label="${esc(k)} 전체 넣기"><option value="">반 전체 →</option>${opts}</select>` : ''}</div><div class="stones">${list.map(p => stone(p, false, '', false)).join('')}</div>`).join('')}
           ${!left ? '<span class="empty">모두 정해졌어요</span>' : ''}
         </div>
       </aside>
