@@ -285,6 +285,11 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .dirgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .dirpanel .form-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 @media (max-width: 560px) { .dirpanel .form-grid { grid-template-columns: minmax(0, 1fr); } }
+.placegrid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important; }
+@media (max-width: 560px) { .placegrid { grid-template-columns: minmax(0, 1fr) !important; } }
+.placelinks a { text-decoration: none; }
+.placelinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.placelinks:empty { display: none; }
 .infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 #mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -561,7 +566,9 @@ PPT/디자인 팀장 : 황서현T
 function applyDefaultOrg() { const o = parseOrg(DEFAULT_ORG); S.info.tfList = o.tf; S.info.teams = o.teams; }
 // 수련회 기본 일정: 2027년 1월 29일(금) ~ 31일(일)
 const RETREAT_START = '2027-01-29', RETREAT_END = '2027-01-31';
-const blank = () => ({ v: 2, sample: false, meta: { title: '', theme: '', verseRef: '', verseText: '', direction: '', start: RETREAT_START, end: RETREAT_END }, classes: [], teachers: [], students: [],
+// 수련회 장소 기본값
+const PLACE = { place: '크라운해태 연수원', placeAddr: '경기도 양주시 백석읍 권율로 721', placeUrl: 'https://www.crown.co.kr/company/training_center' };
+const blank = () => ({ v: 2, sample: false, meta: { title: '', theme: '', verseRef: '', verseText: '', direction: '', ...PLACE, start: RETREAT_START, end: RETREAT_END }, classes: [], teachers: [], students: [],
   info: { ov: {}, tfList: [], teams: [] }, att: {}, plans: {}, versions: [], ver: null, alloc: { bus: { groups: [], at: {} }, room: { groups: [], at: {} } }, schedule: {}, games: [], step: 'roster', day: null });
 let S = blank();
 let saveT, applyingShared = false;
@@ -592,7 +599,7 @@ function save() { if (!applyingShared) { S.dirty = true; if (typeof renderShare 
 window.addEventListener('pagehide', () => { if (saveT) flush(); });
 function adoptState(d) {
   S = Object.assign(blank(), d); ensureVersions(S); S.info = Object.assign(blank().info, d.info || {}); S.teachers.forEach(t => { if (t.role === '스탭') t.role = '내부스탭'; });
-  migrateOrg(S.info, S.teachers); if (!S.meta.start) { S.meta.start = RETREAT_START; S.meta.end = RETREAT_END; } ensureGenders(S);
+  migrateOrg(S.info, S.teachers); if (!S.meta.start) { S.meta.start = RETREAT_START; S.meta.end = RETREAT_END; } Object.keys(PLACE).forEach(k => { if (S.meta[k] == null) S.meta[k] = PLACE[k]; }); ensureGenders(S);
 }
 function load() {
   try { const raw = localStorage.getItem(STORE); if (!raw) return false; const d = JSON.parse(raw); if (!d || d.v !== 2) return false; adoptState(d); return true; } catch (e) { return false; }
@@ -774,7 +781,7 @@ async function buildTemplate() {
    ['7. 다 채운 파일을 반편성 화면의 [명단 올리기]에 올립니다.']].forEach(([t, b], i) => { const c = g.getCell('A' + (i + 1)); c.value = t; if (b) c.font = { bold: true, size: 14 }; });
 
   const b = wb.addWorksheet('기본정보'); styleSheet(b, [['항목', 16], ['내용', 32], ['설명', 40]]);
-  b.addRow(['수련회 이름', S.meta.title || '', '예: 2027 겨울수련회']); b.addRow(['주제', S.meta.theme || '', '예: 요셉']); b.addRow(['주제 말씀', S.meta.verseRef || '', '예: 창세기 50장 20절']); b.addRow(['말씀 본문', S.meta.verseText || '', '']); b.addRow(['방향성', S.meta.direction || '', '말씀 설명과 수련회 방향']); b.addRow(['시작일', new Date((S.meta.start || RETREAT_START) + 'T00:00:00Z'), '예: 2027-01-29']); b.addRow(['종료일', new Date((S.meta.end || RETREAT_END) + 'T00:00:00Z'), '예: 2027-01-31']);
+  b.addRow(['수련회 이름', S.meta.title || '', '예: 2027 겨울수련회']); b.addRow(['주제', S.meta.theme || '', '예: 요셉']); b.addRow(['주제 말씀', S.meta.verseRef || '', '예: 창세기 50장 20절']); b.addRow(['말씀 본문', S.meta.verseText || '', '']); b.addRow(['방향성', S.meta.direction || '', '말씀 설명과 수련회 방향']); b.addRow(['시작일', new Date((S.meta.start || RETREAT_START) + 'T00:00:00Z'), '예: 2027-01-29']); b.addRow(['종료일', new Date((S.meta.end || RETREAT_END) + 'T00:00:00Z'), '예: 2027-01-31']); b.addRow(['장소', S.meta.place || '', '예: 크라운해태 연수원']); b.addRow(['장소 주소', S.meta.placeAddr || '', '']); b.addRow(['장소 링크', S.meta.placeUrl || '', '홈페이지 주소']);
   ['B3', 'B4'].forEach(a => { b.getCell(a).numFmt = 'yyyy-mm-dd'; b.getCell(a).dataValidation = { type: 'date', operator: 'greaterThanOrEqual', allowBlank: true, formulae: [new Date(Date.UTC(2026, 0, 1))], showErrorMessage: true, error: '2026년 1월 1일 이후 날짜로 적어 주세요. 예: 2027-01-29' }; });
   [2, 3, 4].forEach(r => { b.getCell('C' + r).font = EX_FONT; });
   b.addRow([]);
@@ -903,7 +910,7 @@ async function importFile(file) {
   const st = blank(); const issues = [];
   const bi = find(/기본/);
   if (bi) bi.eachRow(row => { const k = cellText(row.getCell(1).value).replace(/\s+/g, ''); const v = row.getCell(2).value;
-    if (/수련회이름|행사명/.test(k)) st.meta.title = cellText(v); else if (/주제말씀/.test(k)) st.meta.verseRef = cellText(v); else if (/말씀본문|본문/.test(k)) st.meta.verseText = cellText(v); else if (/^주제$/.test(k)) st.meta.theme = cellText(v); else if (/방향/.test(k)) st.meta.direction = cellText(v); else if (/시작/.test(k)) st.meta.start = toISODate(v) || st.meta.start; else if (/종료|끝/.test(k)) st.meta.end = toISODate(v) || st.meta.end; });
+    if (/장소링크|링크|홈페이지/.test(k)) st.meta.placeUrl = cellText(v); else if (/장소주소|주소|위치/.test(k)) st.meta.placeAddr = cellText(v); else if (/^장소$/.test(k)) st.meta.place = cellText(v); else if (/수련회이름|행사명/.test(k)) st.meta.title = cellText(v); else if (/주제말씀/.test(k)) st.meta.verseRef = cellText(v); else if (/말씀본문|본문/.test(k)) st.meta.verseText = cellText(v); else if (/^주제$/.test(k)) st.meta.theme = cellText(v); else if (/방향/.test(k)) st.meta.direction = cellText(v); else if (/시작/.test(k)) st.meta.start = toISODate(v) || st.meta.start; else if (/종료|끝/.test(k)) st.meta.end = toISODate(v) || st.meta.end; });
   const clsMap = new Map();
   const getCls = name => { const k = normCls(name); if (!k) return ''; if (!clsMap.has(k)) { const c = { id: nid('c'), name: String(name).trim() }; clsMap.set(k, c); st.classes.push(c); } return clsMap.get(k).id; };
   const isEx = n => /^예\)/.test(n);
@@ -984,7 +991,7 @@ async function buildData() {
 
   const b = wb.addWorksheet('기본정보'); styleSheet(b, [['항목', 20], ['내용', 70]]);
   const c = counts();
-  [['수련회 이름', S.meta.title], ['주제', S.meta.theme || ''], ['주제 말씀', S.meta.verseRef || ''], ['말씀 본문', S.meta.verseText || ''], ['방향성', S.meta.direction || ''], ['시작일', S.meta.start], ['종료일', S.meta.end], []].forEach(r => b.addRow(r));
+  [['수련회 이름', S.meta.title], ['주제', S.meta.theme || ''], ['주제 말씀', S.meta.verseRef || ''], ['말씀 본문', S.meta.verseText || ''], ['방향성', S.meta.direction || ''], ['시작일', S.meta.start], ['종료일', S.meta.end], ['장소', S.meta.place || ''], ['장소 주소', S.meta.placeAddr || ''], ['장소 링크', S.meta.placeUrl || ''], []].forEach(r => b.addRow(r));
   b.addRow(['인원', '']).font = { bold: true };
   COUNT_ITEMS.forEach(([k, label]) => b.addRow([label, c[k].v]).getCell(2).alignment = { horizontal: 'left' });
   b.addRow([]);
@@ -1071,7 +1078,7 @@ async function readSharedData(head) {
 // 내 작업(명단·배치)은 그대로 두고, 공유본의 수련회 정보(제목·주제·말씀·방향성)만 가져온다
 async function loadSharedMeta(head) {
   const d = await readSharedData(head); const m = d.meta || {};
-  ['title', 'theme', 'verseRef', 'verseText', 'direction'].forEach(k => { if (m[k]) S.meta[k] = m[k]; });
+  ['title', 'theme', 'verseRef', 'verseText', 'direction', 'place', 'placeAddr', 'placeUrl'].forEach(k => { if (m[k]) S.meta[k] = m[k]; });
   // 조직도(TF·팀)도 가져오되, 사람은 이름으로 내 명단과 다시 잇는다
   if (d.info && (d.info.tfList || d.info.teams)) {
     const org = JSON.parse(JSON.stringify({ tfList: d.info.tfList || [], teams: d.info.teams || [] }));
@@ -1142,7 +1149,7 @@ function sheetData() {
   const attText = id => { const a = attOf(id); return a.s === 'out' ? '불참' : a.s === 'part' ? '부분참석' : '참석'; };
   const attDays = id => { const a = attOf(id); return a.s === 'part' ? (a.days || []).slice().sort().join(', ') : ''; };
   const c = counts(); const out = {};
-  const sum = [['항목', '내용'], ['수련회 이름', S.meta.title || ''], ['주제', S.meta.theme || ''], ['주제 말씀', `${S.meta.verseRef || ''}${S.meta.verseText ? ' — ' + S.meta.verseText : ''}`], ['방향성', S.meta.direction || ''], ['기간', `${S.meta.start} ~ ${S.meta.end}`], ['마지막 저장', new Date().toLocaleString('ko-KR')], ['', ''], ['인원', '']];
+  const sum = [['항목', '내용'], ['수련회 이름', S.meta.title || ''], ['주제', S.meta.theme || ''], ['주제 말씀', `${S.meta.verseRef || ''}${S.meta.verseText ? ' — ' + S.meta.verseText : ''}`], ['방향성', S.meta.direction || ''], ['기간', `${S.meta.start} ~ ${S.meta.end}`], ['장소', [S.meta.place, S.meta.placeAddr].filter(Boolean).join(' · ')], ['마지막 저장', new Date().toLocaleString('ko-KR')], ['', ''], ['인원', '']];
   COUNT_ITEMS.forEach(([k, l]) => sum.push([l, c[k].v]));
   sum.push(['', ''], ['TF', '']); S.info.tfList.forEach(r => sum.push([r.title, whoName(r.who) + (r.note ? ` (${r.note})` : '')]));
   sum.push(['', ''], ['팀', '']); S.info.teams.forEach(tm => sum.push([tm.name, [...tm.slots.map(slotText), `팀원 ${tm.members.map(whoName).join(', ') || '-'}`].join(' / ')]));
@@ -1330,7 +1337,7 @@ function setTheme() {
   const has = m.theme || m.verseRef || m.verseText; el.hidden = !has; if (!has) return;
   el.innerHTML = `${m.theme ? `<b>주제 · ${esc(m.theme)}</b>` : ''}${m.verseRef ? `<span class="vref">${esc(m.verseRef)}</span>` : ''}${m.verseText ? `<span class="vtext">“${esc(m.verseText)}”</span>` : ''}`;
 }
-function setSub() { setTheme(); const ds = dates(); const info = S.meta.start ? `${S.meta.start.replace(/-/g, '.')} – ${(S.meta.end || S.meta.start).replace(/-/g, '.')} · ${ds.length}일 · 교사 ${S.teachers.length}명 · 학생 ${S.students.length}명` : '템플릿에 명단을 채워 올리면, 참석을 체크하고 반을 짤 수 있어요.'; $('#appSub').textContent = (S.meta.title ? S.meta.title + ' · ' : '') + info; }
+function setSub() { setTheme(); const ds = dates(); const info = S.meta.start ? `${S.meta.start.replace(/-/g, '.')} – ${(S.meta.end || S.meta.start).replace(/-/g, '.')} · ${ds.length}일 · 교사 ${S.teachers.length}명 · 학생 ${S.students.length}명` : '템플릿에 명단을 채워 올리면, 참석을 체크하고 반을 짤 수 있어요.'; $('#appSub').textContent = (S.meta.title ? S.meta.title + ' · ' : '') + (S.meta.place ? S.meta.place + ' · ' : '') + info; }
 function render() {
   $('#appTitle').textContent = APP_NAME;
   const ds = dates();
@@ -1429,6 +1436,11 @@ function nameChips(str) {
   const known = new Set(S.teachers.map(t => t.name));
   return `<div class="chips">${names.map(n => `<span class="chip ${known.has(n) ? 'ok' : 'warn'}" title="${known.has(n) ? '교사 명단에 있음' : '교사 명단에 없는 이름'}">${esc(n)}</span>`).join('')}</div>`;
 }
+function placeLinks() {
+  const u = /^https?:\/\//i.test(S.meta.placeUrl || '') ? S.meta.placeUrl : '';
+  const a = S.meta.placeAddr || '';
+  return `${u ? `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener">장소 홈페이지 열기 ↗</a>` : ''}${a ? `<a class="btn small ghost" href="https://map.naver.com/p/search/${encodeURIComponent(a)}" target="_blank" rel="noopener">네이버 지도 ↗</a><a class="btn small ghost" href="https://map.kakao.com/?q=${encodeURIComponent(a)}" target="_blank" rel="noopener">카카오맵 ↗</a>` : ''}`;
+}
 function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 4) + 'px'; }
 function renderInfo() {
   const c = counts();
@@ -1455,6 +1467,12 @@ function renderInfo() {
         <div class="fld"><label for="mEnd">종료일</label><input class="inp" type="date" id="mEnd" min="${esc(S.meta.start || '2026-01-01')}" max="2099-12-31" value="${esc(S.meta.end)}"></div>
       </div>
       <p class="hint">기간을 넣으면 참석 체크와 반 배치에 날짜별 탭이 생겨요.</p>
+      <div class="form-grid placegrid">
+        <div class="fld"><label for="mPlace">장소</label><input class="inp" id="mPlace" value="${esc(S.meta.place || '')}" placeholder="예: 크라운해태 연수원"></div>
+        <div class="fld"><label for="mPlaceAddr">주소</label><input class="inp" id="mPlaceAddr" value="${esc(S.meta.placeAddr || '')}" placeholder="도로명 주소"></div>
+      </div>
+      <div class="fld"><label for="mPlaceUrl">장소 링크</label><input class="inp" id="mPlaceUrl" type="url" value="${esc(S.meta.placeUrl || '')}" placeholder="https://"></div>
+      <div class="placelinks" id="placeLinks">${placeLinks()}</div>
       <h2 style="margin-top:6px">인원</h2>
       <p class="hint">명단과 참석 체크로 자동 계산돼요. 다른 숫자를 쓰려면 칸에 직접 적으세요. 전참은 모든 날 참석, 부분참은 일부 날만 참석이에요.</p>
       ${COUNT_GROUPS.map(([g, note, items]) => `<div class="cgrp"><div class="cgh"><h3>${g}</h3><span class="hint">${note}</span><span class="spacer"></span><span class="chip">합계 <b>${sum(items)}</b></span></div><div class="form-grid">${items.map(fld).join('')}</div></div>`).join('')}
@@ -2078,6 +2096,7 @@ function init() {
     if (t.id === 'syncKey') { SY.key = t.value.trim(); saveSync(); const pre = $('#syncCode'); if (pre) pre.textContent = appsScriptCode(); return; }
     if (t.id === 'syncSheet') { SY.sheetUrl = t.value.trim(); saveSync(); return; }
     if (t.id === 'mTitle') { S.meta.title = t.value; save(); setSub(); return; }
+    if (t.id === 'mPlace' || t.id === 'mPlaceAddr' || t.id === 'mPlaceUrl') { S.meta[{ mPlace: 'place', mPlaceAddr: 'placeAddr', mPlaceUrl: 'placeUrl' }[t.id]] = t.value.trim() ? t.value : ''; save(); setSub(); const pl = $('#placeLinks'); if (pl) pl.innerHTML = placeLinks(); return; }
     if (t.id === 'mTheme' || t.id === 'mVerseRef' || t.id === 'mVerseText' || t.id === 'mDirection') { S.meta[{ mTheme: 'theme', mVerseRef: 'verseRef', mVerseText: 'verseText', mDirection: 'direction' }[t.id]] = t.value; save(); setSub(); if (t.tagName === 'TEXTAREA') autoGrow(t); const vc = $('#verseCard'); if (vc) { vc.hidden = !(S.meta.verseText || S.meta.verseRef); vc.querySelector('p').textContent = `“${S.meta.verseText || ''}”`; vc.querySelector('cite').textContent = S.meta.verseRef || ''; } return; }
     if (t.dataset.ov) { if (t.value === '') delete S.info.ov[t.dataset.ov]; else S.info.ov[t.dataset.ov] = t.value; save(); return; }
     if (t.dataset.tft) { const r = S.info.tfList.find(x => x.id === t.dataset.tft); if (r) { r.title = t.value; save(); } return; }
