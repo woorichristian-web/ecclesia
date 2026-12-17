@@ -325,12 +325,12 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .tm .tname select { appearance: none; -webkit-appearance: none; font-size: 16.5px; padding: 2px 4px; }
 .tm-meta { font-size: 12px; color: var(--muted); }
 .tm-list { list-style: none; margin: 0; padding: 0; }
-.tm-pair.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.tm-pair.two { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
 .tm-pair.two > .tm-row { border-bottom: 0; min-width: 0; }
 .tm-pair.two > .tm-row + .tm-row { border-left: 1px solid var(--line); }
 .tm-row, .tm-members { padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .tm-top { display: flex; align-items: center; gap: 6px; min-height: 24px; }
-.tm select.posin { appearance: none; -webkit-appearance: none; flex: 0 1 auto; font-size: 12px; font-weight: 700; letter-spacing: .01em; color: var(--muted); padding: 2px 4px; margin-left: -4px; border-radius: 5px; }
+.tm select.posin { appearance: none; -webkit-appearance: none; flex: 0 0 auto; max-width: 100%; font-size: 12px; font-weight: 700; letter-spacing: .01em; color: var(--muted); padding: 2px 4px; margin-left: -4px; border-radius: 5px; }
 .tm select.posin:hover { background: var(--sunken); color: var(--ink); }
 .tm-lab { font-size: 12px; font-weight: 700; color: var(--muted); }
 .tm-act { display: inline-flex; gap: 2px; opacity: 0; transition: opacity .12s; }
@@ -363,6 +363,10 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 @media (hover: none) { .att-del { opacity: .7; } }
 .memgrp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .memgrp > .mute { font-size: 12px; min-width: 76px; }
+.newtag { display: inline-block; font-family: var(--f-num); font-size: 9.5px; font-weight: 700; letter-spacing: .04em; line-height: 1; padding: 2px 4px; border-radius: 4px; background: #e8a317; color: #1a1200; margin-left: 3px; vertical-align: middle; }
+.newbtn { border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; border-radius: 4px; padding: 1px 5px; cursor: pointer; margin-left: 2px; opacity: .45; }
+.att-row:hover .newbtn, .newbtn.on, .newbtn:focus-visible { opacity: 1; }
+.newbtn.on { background: #e8a317; color: #1a1200; border: 1px solid #e8a317; }
 .infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 #mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -560,6 +564,7 @@ function optSelect(attrs, value, base, extra, ph) {
 const tfTitleSel = r => optSelect(`class="inp" id="tft-${r.id}" data-tft="${r.id}" aria-label="TF 직책"`, r.title, TF_TITLES, S.info.tfList.map(x => x.title), '직책 고르기');
 const teamNameSel = (tm, cls, idp) => optSelect(`${cls} id="${idp}-${tm.id}" data-teamname="${tm.id}" aria-label="팀 이름"`, tm.name, TEAM_NAMES, S.info.teams.map(x => x.name), '팀 고르기');
 const slotTitleSel = (tm, x) => optSelect(`class="posin" id="pt-${x.id}" data-slottitle="${tm.id}:${x.id}" aria-label="직책 이름"`, x.title, SLOT_TITLES, S.info.teams.flatMap(t => t.slots.map(y => y.title)), '직책 고르기');
+const newTag = p => p && p.isNew ? '<span class="newtag" title="새로 온 선생님">NEW</span>' : '';
 const tfLabel = k => (TF_CATS.find(c => c[0] === k) || ['', ''])[1];
 function normTf(v) { v = String(v || '').replace(/\s+/g, ''); if (!v) return ''; if (/기획|프로그램/.test(v)) return 'plan'; if (/미디어|예배|방송|영상/.test(v)) return 'media'; if (/행정|회계|총무/.test(v)) return 'admin'; if (/총괄|전체|목사|전도사/.test(v) || yes(v)) return 'general'; return ''; }
 // 조직 사람 표기: 교사 id 또는 'n:이름'(명단에 없는 이름)
@@ -1643,7 +1648,7 @@ function teamResults(loc) {
   const inThis = new Set(teamPeople(tm));
   const list = sortedTeachers().filter(t => t.name.includes(q) || (t.role || '').includes(q)).slice(0, 8);
   if (!list.length) return `<p class="hint">"${esc(q)}"와(과) 맞는 선생님이 없어요. 명단에 없는 분이면 엔터를 눌러 이름 그대로 넣을 수 있어요.</p>`;
-  return list.map(t => { const n = teamCount(t.id); const dup = inThis.has(t.id); return `<button class="pickrow" type="button" ${dup ? 'disabled' : `data-tadd="${loc}|${t.id}"`}><b>${esc(t.name)}</b><span>${esc(t.role)}${n ? ` · ${n}팀` : ''}${attendsAny(t.id) ? '' : ' · 불참'}${dup ? ' · 이미 이 팀' : ''}</span></button>`; }).join('');
+  return list.map(t => { const n = teamCount(t.id); const dup = inThis.has(t.id); return `<button class="pickrow" type="button" ${dup ? 'disabled' : `data-tadd="${loc}|${t.id}"`}><b>${esc(t.name)} ${newTag(t)}</b><span>${esc(t.role)}${n ? ` · ${n}팀` : ''}${attendsAny(t.id) ? '' : ' · 불참'}${dup ? ' · 이미 이 팀' : ''}</span></button>`; }).join('');
 }
 function pickerHtml(loc) {
   return teamPick === loc ? `<div class="picker"><input class="inp" id="tq" value="${esc(teamQ)}" placeholder="선생님 이름으로 찾기" autocomplete="off" aria-label="선생님 이름 찾기"><div class="pickres" id="tqres">${teamResults(loc)}</div><div class="row"><span class="spacer"></span><button class="btn small ghost" type="button" data-tpickclose="1">닫기</button></div></div>` : '';
@@ -1653,7 +1658,7 @@ function chipWho(w, loc, holder) {
   const gone = t && !attendsAny(w); const role = t && t.role ? t.role : '';
   const tip = `${whoName(w)}${role ? ' · ' + role : ''}${ext ? ' · 명단에 없음' : ''}${gone ? ' · 불참' : ''}`;
   const nm = holder ? `<button class="mname" type="button" data-tpick="${loc}" title="${esc(tip)} — 눌러서 바꾸기">${esc(whoName(w))}</button>` : `<span class="mname" title="${esc(tip)}">${esc(whoName(w))}</span>`;
-  return `<span class="mchip${holder ? ' lead' : ''}${ext ? ' ext' : ''}${gone ? ' gone' : ''}">${nm}${gone ? '<small>불참</small>' : ext ? '<small>명단 밖</small>' : ''}<button class="mx" type="button" data-tremove="${loc}|${w}" aria-label="${esc(whoName(w))} 빼기" title="빼기">×</button></span>`;
+  return `<span class="mchip${holder ? ' lead' : ''}${ext ? ' ext' : ''}${gone ? ' gone' : ''}">${nm}${newTag(t)}${gone ? '<small>불참</small>' : ext ? '<small>명단 밖</small>' : ''}<button class="mx" type="button" data-tremove="${loc}|${w}" aria-label="${esc(whoName(w))} 빼기" title="빼기">×</button></span>`;
 }
 function renderTeams() {
   const inTeam = new Set(S.info.teams.flatMap(teamPeople));
@@ -1684,7 +1689,7 @@ function renderTeams() {
             <div class="tname">${teamNameSel(tm, '', 'tmn')}<button class="tm-ic danger" type="button" data-delteam="${tm.id}" title="팀 지우기">지우기</button></div>
             <div class="tm-meta">직책 ${tm.slots.length} · 팀원 ${n}${tm.slots.some(x => /팀장/.test(x.title) && x.who) ? '' : ' · <span class="flag">팀장 없음</span>'}</div>
           </header>
-          ${(() => { const isLead = x => /^(팀장|부팀장)$/.test((x.title || '').trim()); const lead = tm.slots.filter(isLead).sort((a, b) => (a.title.trim() === '팀장' ? 0 : 1) - (b.title.trim() === '팀장' ? 0 : 1)); const rest = tm.slots.filter(x => !isLead(x)); return `${lead.length ? `<ul class="tm-list tm-pair${lead.length > 1 ? ' two' : ''}">${lead.map(x => slotRow(tm, x)).join('')}</ul>` : ''}<ul class="tm-list">${rest.map(x => slotRow(tm, x)).join('')}</ul>`; })()}
+          ${(() => { const LORD = ['팀장', '부팀장', '세션팀장']; const isLead = x => LORD.includes((x.title || '').trim()); const lead = tm.slots.filter(isLead).sort((a, b) => LORD.indexOf(a.title.trim()) - LORD.indexOf(b.title.trim())); const rest = tm.slots.filter(x => !isLead(x)); return `${lead.length ? `<ul class="tm-list tm-pair${lead.length > 1 ? ' two' : ''}" style="--cols:${lead.length}">${lead.map(x => slotRow(tm, x)).join('')}</ul>` : ''}<ul class="tm-list">${rest.map(x => slotRow(tm, x)).join('')}</ul>`; })()}
           <div class="tm-members"><div class="tm-top"><span class="tm-lab">팀원${tm.members.length ? ` ${tm.members.length}` : ''}</span><span class="spacer"></span><span class="tm-act show"><button class="tm-ic" type="button" data-tpick="${tm.id}:m">+ 팀원</button></span></div>
             ${tm.members.length ? `<div class="tm-body">${tm.members.map(w => chipWho(w, `${tm.id}:m`)).join('')}</div>` : ''}${pickerHtml(`${tm.id}:m`)}</div>
           <button class="tm-addslot" type="button" data-addslot="${tm.id}">+ 직책 추가</button>
@@ -1716,7 +1721,7 @@ function attRow(p, isT, ds) {
   const meta = isT ? `${p.role}${p.cls ? ' · ' + clsName(p.cls) : ''}${p.praise && p.role !== '찬양팀' ? ' · 찬양팀' : ''}` : (p.praise ? '찬양팀' : '');
   const days = a.days || [];
   return `<div class="att-row${a.s === 'out' ? ' out' : ''}" data-pid="${p.id}">
-    <div class="who"><i class="dot ${gCode(p.gender)}"></i><span>${esc(p.name)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}${attEdited(p.id) ? '<span class="edited" title="엑셀 값과 다르게 바꿈">수정</span>' : ''}${isT ? (delAsk === p.id ? `<button class="btn small danger" type="button" data-delt="${p.id}">명단에서 빼기</button><button class="btn small ghost" type="button" data-delt-no="1">취소</button>` : `<button class="tm-ic danger att-del" type="button" data-delask="${p.id}" title="명단에서 빼기 (사임 등)" aria-label="${esc(p.name)} 명단에서 빼기">×</button>`) : ''}</div>
+    <div class="who"><i class="dot ${gCode(p.gender)}"></i><span>${esc(p.name)}</span>${isT ? `<button class="newbtn${p.isNew ? ' on' : ''}" type="button" data-newt="${p.id}" aria-pressed="${!!p.isNew}" title="새로 온 선생님 표시">NEW</button>` : ''}${meta ? `<small>${esc(meta)}</small>` : ''}${attEdited(p.id) ? '<span class="edited" title="엑셀 값과 다르게 바꿈">수정</span>' : ''}${isT ? (delAsk === p.id ? `<button class="btn small danger" type="button" data-delt="${p.id}">명단에서 빼기</button><button class="btn small ghost" type="button" data-delt-no="1">취소</button>` : `<button class="tm-ic danger att-del" type="button" data-delask="${p.id}" title="명단에서 빼기 (사임 등)" aria-label="${esc(p.name)} 명단에서 빼기">×</button>`) : ''}</div>
     <div class="seg" role="group" aria-label="${esc(p.name)} 참석">${[['in', '참석'], ['part', '부분'], ['out', '불참']].map(([v, l]) => `<button type="button" data-att="${v}" data-v="${v}" class="${a.s === v ? 'on' : ''}" aria-pressed="${a.s === v}">${l}</button>`).join('')}</div>
     <div class="days">${a.s === 'part' ? (ds.length ? ds.map(d => `<button type="button" class="chipbtn${days.includes(d.key) ? ' on' : ''}" data-day="${d.key}" aria-pressed="${days.includes(d.key)}">${d.label} ${d.short}</button>`).join('') + (days.length ? '' : '<span class="hint">참석하는 날을 누르세요</span>') : '<span class="hint">기본 정보에서 기간을 넣으면 날짜를 고를 수 있어요</span>') : ''}</div>
   </div>`;
@@ -1759,7 +1764,7 @@ function stone(p, isT, here, off, demo) {
   const role = isT && p.role && p.role !== '반사' ? `<span class="rl">${esc(p.role)}</span>` : '';
   const attrs = off || demo ? `aria-disabled="true"` : `data-pid="${p.id}" tabindex="0" role="button"`;
   const tip = demo ? '' : ` title="${esc(p.name)}${p.cls ? ' · ' + esc(clsName(p.cls)) : ''}${isT ? ' · ' + esc(p.role) : ''}${off ? ' · 이날 불참' : ''}"`;
-  return `<span class="pc ${isT ? 't ' : ''}${gCode(p.gender)}${off ? ' off' : ''}${demo ? ' static' : ''}${sel === p.id ? ' sel' : ''}" ${attrs}${tip}><span class="st">${esc(p.name.slice(0, 1))}</span><span class="nm">${esc(p.name)}</span>${role}${moved ? `<span class="org">${esc(clsName(p.cls))}</span>` : ''}${off ? '<span class="rl">불참</span>' : ''}</span>`;
+  return `<span class="pc ${isT ? 't ' : ''}${gCode(p.gender)}${off ? ' off' : ''}${demo ? ' static' : ''}${sel === p.id ? ' sel' : ''}" ${attrs}${tip}><span class="st">${esc(p.name.slice(0, 1))}</span><span class="nm">${esc(p.name)}</span>${isT ? newTag(p) : ''}${role}${moved ? `<span class="org">${esc(clsName(p.cls))}</span>` : ''}${off ? '<span class="rl">불참</span>' : ''}</span>`;
 }
 function renderBoard() {
   S.day = BASE; const day = BASE; const L = layout(day);
@@ -1847,11 +1852,11 @@ function personCard(p, isT, here, off, n) {
   if (isT) {
     const miss = !off && dayList().length > 1 ? dayList().filter(d => !attends(p.id, d.key)).map(d => d.short.replace(/\s*\(.\)/, '')) : [];
     const sub = [p.role === '반사' ? '반사' : p.role, moved ? `원래 ${clsName(p.cls)}` : '', off ? '수련회 불참' : '', miss.length ? `${miss.join('·')} 불참` : ''].filter(Boolean).join(' · ');
-    return `<div class="${cls}" ${attrs}${tip}><span class="av">${esc(p.name.slice(0, 1))}</span><span class="who2"><b class="nm">${esc(p.name)}</b><small>${esc(sub)}</small></span></div>`;
+    return `<div class="${cls}" ${attrs}${tip}><span class="av">${esc(p.name.slice(0, 1))}</span><span class="who2"><b class="nm">${esc(p.name)}${newTag(p)}</b><small>${esc(sub)}</small></span></div>`;
   }
   const part = attOf(p.id).s === 'part' ? dayList().filter(d => attends(p.id, d.key)).map(d => d.short.replace(/\s*\(.\)/, '')) : [];
   const tags = [part.length ? `<i class="tg pt" title="부분참석">${esc(part.join('·'))}</i>` : '', p.praise ? '<i class="tg">찬양</i>' : '', moved ? `<i class="tg mv">${esc(clsName(p.cls))}</i>` : ''].join('');
-  return `<div class="${cls}" ${attrs}${tip}><span class="no">${n}</span><span class="av">${esc(p.name.slice(0, 1))}</span><span class="nm">${esc(p.name)}</span>${tags}</div>`;
+  return `<div class="${cls}" ${attrs}${tip}><span class="no">${n}</span><span class="av">${esc(p.name.slice(0, 1))}</span><span class="nm">${esc(p.name)}</span>${isT ? newTag(p) : ''}${tags}</div>`;
 }
 function tile(x) {
   const m = x.students.filter(s => s.gender === '남').length, f = x.students.filter(s => s.gender === '여').length;
@@ -2328,6 +2333,7 @@ function init() {
     const atb = t.closest('[data-atttab]'); if (atb) { attTab = atb.dataset.atttab; render(); return; }
     const vb = t.closest('[data-ver]'); if (vb) { S.ver = vb.dataset.ver; S.plans = curVer().plans; verDel = false; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const dt = t.closest('[data-dayt]'); if (dt) { S.day = dt.dataset.dayt; sel = null; $('#selbar').hidden = true; save(); render(); return; }
+    const nt = t.closest('[data-newt]'); if (nt) { const x = S.teachers.find(y => y.id === nt.dataset.newt); if (x) { x.isNew = !x.isNew; if (!x.isNew) delete x.isNew; save(); render(); } return; }
     const dr = t.closest('[data-delrole]'); if (dr) { const r = dr.dataset.delrole; const ids = S.teachers.filter(x => x.role === r).map(x => x.id); if (dr.dataset.sure) { purgeTeachers(ids); save(); render(); toast(`역할 '${r}' ${ids.length}명을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); } else { dr.dataset.sure = '1'; dr.textContent = `정말 ${ids.length}명 빼기? (${S.teachers.filter(x => x.role === r).map(x => x.name).join(', ')})`; } return; }
     const dla = t.closest('[data-delask]'); if (dla) { delAsk = dla.dataset.delask; render(); return; }
     if (t.closest('[data-delt-no]')) { delAsk = ''; render(); return; }
