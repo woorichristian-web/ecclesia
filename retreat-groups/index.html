@@ -351,6 +351,9 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .mx { border: 0; background: transparent; color: var(--muted); width: 18px; height: 18px; border-radius: 50%; font-size: 13px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
 .mx:hover { background: rgba(127,127,127,.18); }
 .tm .picker { margin-top: 8px; }
+.att-del { margin-left: 4px; opacity: .35; }
+.att-row:hover .att-del, .att-del:focus-visible { opacity: 1; }
+@media (hover: none) { .att-del { opacity: .7; } }
 .infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 #mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -1156,6 +1159,19 @@ async function readSharedData(head) {
   return JSON.parse(parts.join(''));
 }
 // 내 작업(명단·배치)은 그대로 두고, 공유본의 수련회 정보(제목·주제·말씀·방향성)만 가져온다
+// 교사를 명단에서 빼고, 참석·배치·조직·게임에 남은 기록도 지운다
+function purgeTeachers(ids) {
+  const goneSet = new Set(ids); if (!goneSet.size) return;
+  ids.forEach(id => { delete S.att[id]; if (S.attX) delete S.attX[id]; });
+  (S.versions || []).forEach(v => { Object.values(v.plans || {}).forEach(pl => { if (pl && pl.at) ids.forEach(id => delete pl.at[id]); }); v.changes = (v.changes || []).filter(c => !goneSet.has(c.from) && !goneSet.has(c.to)); });
+  ['bus', 'room'].forEach(k => { const a = S.alloc && S.alloc[k]; if (a && a.at) ids.forEach(id => delete a.at[id]); });
+  (S.games || []).forEach(g => { g.leaders = (g.leaders || []).filter(x => !goneSet.has(x)); });
+  const nm = id => (S.teachers.find(t => t.id === id) || {}).name || '';
+  S.info.tfList.forEach(r => { if (goneSet.has(r.who)) r.who = 'n:' + nm(r.who); });
+  S.info.teams.forEach(t => { t.slots.forEach(x => { if (goneSet.has(x.who)) x.who = ''; x.members = (x.members || []).filter(w => !goneSet.has(w)); }); t.members = t.members.filter(w => !goneSet.has(w)); });
+  S.teachers = S.teachers.filter(t => !goneSet.has(t.id));
+}
+let delAsk = '';
 async function loadSharedMeta(head) {
   const d = await readSharedData(head); const m = d.meta || {};
   ['title', 'theme', 'verseRef', 'verseText', 'direction', 'place', 'placeAddr', 'placeUrl'].forEach(k => { if (m[k]) S.meta[k] = m[k]; });
@@ -1170,12 +1186,8 @@ async function loadSharedMeta(head) {
       const sc = st.cls ? myCls(clsName(st.cls)) : '';
       return Object.assign({}, mine || {}, st, { id, gender: st.gender || (mine && mine.gender) || '', cls: st.cls ? (sc || (mine && mine.cls) || '') : '' });
     });
-    const gone = S.teachers.filter(t => !next.some(n => n.id === t.id)).map(t => t.id); const goneSet = new Set(gone);
-    gone.forEach(id => { delete S.att[id]; });
-    (S.versions || []).forEach(v => { Object.values(v.plans || {}).forEach(pl => { if (pl && pl.at) gone.forEach(id => delete pl.at[id]); }); v.changes = (v.changes || []).filter(c => !goneSet.has(c.from) && !goneSet.has(c.to)); });
-    ['bus', 'room'].forEach(k => { const a = S.alloc && S.alloc[k]; if (a && a.at) gone.forEach(id => delete a.at[id]); });
-    (S.games || []).forEach(g => { g.leaders = (g.leaders || []).filter(x => !goneSet.has(x)); });
-    S.teachers = next; ensureGenders(S);
+    const gone = S.teachers.filter(t => !next.some(n => n.id === t.id)).map(t => t.id);
+    purgeTeachers(gone); S.teachers = next; ensureGenders(S);
     rosterMsg = ` 교사 명단도 공유본(${next.length}명)으로 맞췄어요${gone.length ? `(빠진 분 ${gone.length}명)` : ''}.`;
   }
   // 조직도(TF·팀)도 가져오되, 사람은 이름으로 내 명단과 다시 잇는다
@@ -1484,8 +1496,6 @@ function renderRoster() {
         <tbody>${['남', '여', ''].flatMap(g => classes.filter(x => (x.c.gender || '') === g)).map(x => `<tr><td><b>${esc(x.c.name)}</b></td><td><span class="badge ${gCode(x.c.gender)}">${gLabel(x.c.gender)}</span>${x.mixed ? ' <span class="flag soft">성별 섞임</span>' : ''}</td><td>${x.main.length ? x.main.map(t => esc(t.name)).join(', ') : '<span class="flag">없음</span>'}</td><td>${x.sub.map(t => esc(t.name)).join(', ') || '<span class="mute">–</span>'}</td><td class="num">${x.n}명</td></tr>`).join('')}
         ${noCls.length ? `<tr><td><span class="flag soft">학년반 없음</span></td><td></td><td colspan="2" class="mute">대기석에서 시작해요</td><td class="num">${noCls.length}명</td></tr>` : ''}</tbody>
       </table></div>
-      <h3>반을 맡지 않은 선생님</h3>
-      <div class="chips">${sortedTeachers().filter(t => !CLASS_ROLES.has(t.role)).map(t => `<span class="chip"><span class="mute">${esc(t.role)}</span> ${esc(t.name)}</span>`).join('') || '<span class="hint">없음</span>'}</div>
       <div class="row"><span class="spacer"></span><button class="btn primary" type="button" data-go="info">다음: 기본 정보 →</button></div>
     </section>` : ''}
   </div>`;
@@ -1691,7 +1701,7 @@ function attRow(p, isT, ds) {
   const meta = isT ? `${p.role}${p.cls ? ' · ' + clsName(p.cls) : ''}${p.praise && p.role !== '찬양팀' ? ' · 찬양팀' : ''}` : (p.praise ? '찬양팀' : '');
   const days = a.days || [];
   return `<div class="att-row${a.s === 'out' ? ' out' : ''}" data-pid="${p.id}">
-    <div class="who"><i class="dot ${gCode(p.gender)}"></i><span>${esc(p.name)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}${attEdited(p.id) ? '<span class="edited" title="엑셀 값과 다르게 바꿈">수정</span>' : ''}</div>
+    <div class="who"><i class="dot ${gCode(p.gender)}"></i><span>${esc(p.name)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}${attEdited(p.id) ? '<span class="edited" title="엑셀 값과 다르게 바꿈">수정</span>' : ''}${isT ? (delAsk === p.id ? `<button class="btn small danger" type="button" data-delt="${p.id}">명단에서 빼기</button><button class="btn small ghost" type="button" data-delt-no="1">취소</button>` : `<button class="tm-ic danger att-del" type="button" data-delask="${p.id}" title="명단에서 빼기 (사임 등)" aria-label="${esc(p.name)} 명단에서 빼기">×</button>`) : ''}</div>
     <div class="seg" role="group" aria-label="${esc(p.name)} 참석">${[['in', '참석'], ['part', '부분'], ['out', '불참']].map(([v, l]) => `<button type="button" data-att="${v}" data-v="${v}" class="${a.s === v ? 'on' : ''}" aria-pressed="${a.s === v}">${l}</button>`).join('')}</div>
     <div class="days">${a.s === 'part' ? (ds.length ? ds.map(d => `<button type="button" class="chipbtn${days.includes(d.key) ? ' on' : ''}" data-day="${d.key}" aria-pressed="${days.includes(d.key)}">${d.label} ${d.short}</button>`).join('') + (days.length ? '' : '<span class="hint">참석하는 날을 누르세요</span>') : '<span class="hint">기본 정보에서 기간을 넣으면 날짜를 고를 수 있어요</span>') : ''}</div>
   </div>`;
@@ -1711,7 +1721,7 @@ function renderAtt() {
   const pools = { class: S.teachers.filter(t => CLASS_ROLES.has(t.role)), staff: S.teachers.filter(t => !CLASS_ROLES.has(t.role)), student: S.students };
   const T = attTab === 'student' ? [] : sortedTeachers().filter(t => pools[attTab].includes(t)).filter(match);
   const byCls = new Map(); if (attTab === 'student') sortedStudents().filter(match).forEach(s => { const k = s.cls || ''; if (!byCls.has(k)) byCls.set(k, []); byCls.get(k).push(s); });
-  const head = (title, list, key) => `<header><h3>${esc(title)}</h3><span class="hint">${list.filter(p => attendsAny(p.id)).length}/${list.length}명 참석</span><span class="spacer"></span><button class="btn small ghost" type="button" data-bulk="in" data-scope="${key}">모두 참석</button><button class="btn small ghost" type="button" data-bulk="out" data-scope="${key}">모두 불참</button></header>`;
+  const head = (title, list, key) => `<header><h3>${esc(title)}</h3><span class="hint">${list.filter(p => attendsAny(p.id)).length}/${list.length}명 참석</span><span class="spacer"></span>${key === 'T:staff' && list.some(p => p.role === '기타') ? `<button class="btn small ghost danger" type="button" data-delrole="기타">역할 '기타' ${list.filter(p => p.role === '기타').length}명 명단에서 빼기</button>` : ''}<button class="btn small ghost" type="button" data-bulk="in" data-scope="${key}">모두 참석</button><button class="btn small ghost" type="button" data-bulk="out" data-scope="${key}">모두 불참</button></header>`;
   const dayList = ds.length ? ds : [{ key: 'all', label: '전체 일정', short: '' }];
   $('#view').innerHTML = `
   <section class="panel">
@@ -2302,6 +2312,10 @@ function init() {
     const atb = t.closest('[data-atttab]'); if (atb) { attTab = atb.dataset.atttab; render(); return; }
     const vb = t.closest('[data-ver]'); if (vb) { S.ver = vb.dataset.ver; S.plans = curVer().plans; verDel = false; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const dt = t.closest('[data-dayt]'); if (dt) { S.day = dt.dataset.dayt; sel = null; $('#selbar').hidden = true; save(); render(); return; }
+    const dr = t.closest('[data-delrole]'); if (dr) { const r = dr.dataset.delrole; const ids = S.teachers.filter(x => x.role === r).map(x => x.id); if (dr.dataset.sure) { purgeTeachers(ids); save(); render(); toast(`역할 '${r}' ${ids.length}명을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); } else { dr.dataset.sure = '1'; dr.textContent = `정말 ${ids.length}명 빼기? (${S.teachers.filter(x => x.role === r).map(x => x.name).join(', ')})`; } return; }
+    const dla = t.closest('[data-delask]'); if (dla) { delAsk = dla.dataset.delask; render(); return; }
+    if (t.closest('[data-delt-no]')) { delAsk = ''; render(); return; }
+    const dlt = t.closest('[data-delt]'); if (dlt) { const id = dlt.dataset.delt; const n = (S.teachers.find(x => x.id === id) || {}).name || ''; delAsk = ''; purgeTeachers([id]); save(); render(); toast(`${n} 선생님을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); return; }
     const at = t.closest('[data-att]'); if (at) { setAtt(at.closest('[data-pid]').dataset.pid, at.dataset.att); save(); render(); return; }
     const dd = t.closest('[data-day]'); if (dd) { const pid = dd.closest('[data-pid]').dataset.pid; const days = new Set(attOf(pid).days || []); days.has(dd.dataset.day) ? days.delete(dd.dataset.day) : days.add(dd.dataset.day); S.att[pid] = { s: 'part', days: [...days].sort() }; save(); render(); return; }
     const bk = t.closest('[data-bulk]'); if (bk) { const sc = bk.dataset.scope; const list = sc === 'T:class' ? S.teachers.filter(t => CLASS_ROLES.has(t.role)) : sc === 'T:staff' ? S.teachers.filter(t => !CLASS_ROLES.has(t.role)) : S.students.filter(s => (s.cls || '') === sc.slice(2)); list.forEach(p => setAtt(p.id, bk.dataset.bulk)); save(); render(); return; }
