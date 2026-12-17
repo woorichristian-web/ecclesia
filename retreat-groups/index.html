@@ -1074,10 +1074,15 @@ async function doShareSave(force) {
     toast(c === 'permission_denied' || c === 'not_granted' ? '저장 권한이 없어요. 보기 전용으로 공유받은 경우엔 저장할 수 없어요.' : c === 'quota_exceeded' ? '저장 공간이 가득 찼어요.' : '공유 저장에 실패했어요. 잠시 후 다시 눌러 주세요.');
   } finally { shareBusy = false; renderShare(); }
 }
+const SHARE_LINK = 'https://claude.ai/artifact/8gD8DFmKsoMYDW6PpJHVwd';
+function noShareNotice(html) { const b = $('#shareBar'); if (!b) return; b.innerHTML = `<span>${html}</span>`; b.hidden = false; }
 async function initShare() {
-  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  if (!(window.claude && typeof window.claude.use === 'function')) {
+    noShareNotice(`이 주소에서는 함께 쓰는 공유본(명단·주제·말씀 설명 등)을 불러올 수 없어요. 공유본은 <b>Claude 링크</b>에서 보여요: <a href="${SHARE_LINK}" target="_blank" rel="noopener">${SHARE_LINK}</a>`);
+    return;
+  }
   try { shareDb = await window.claude.use('db'); } catch (e) { shareDb = null; }
-  if (!shareDb) return;
+  if (!shareDb) { noShareNotice('공유본을 불러오려면 <b>Claude에 로그인</b>한 상태로 이 링크를 열어 주세요. 로그인하지 않으면 함께 쓰는 공유본이 보이지 않고 저장도 할 수 없어요.'); return; }
   try { shareUser = await window.claude.use('user'); } catch (e) { shareUser = null; }
   renderShare();
   shareDb.doc('save/head').onSnapshot(snap => { onShareHead(snap); }, () => { $('#shareSt').textContent = '공유 저장소에 연결하지 못했어요'; });
