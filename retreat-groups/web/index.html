@@ -289,7 +289,11 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .pc.static { cursor: default; }
 .pc.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pc.lift { opacity: .3; }
-.dirgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; align-items: start; }
+.dirgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.dirpanel .form-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 560px) { .dirpanel .form-grid { grid-template-columns: minmax(0, 1fr); } }
+.infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+#mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
 .versecard { margin: 0; padding: 14px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; }
 .versecard p { margin: 0; font-size: 15px; line-height: 1.7; font-weight: 500; }
@@ -1432,6 +1436,7 @@ function nameChips(str) {
   const known = new Set(S.teachers.map(t => t.name));
   return `<div class="chips">${names.map(n => `<span class="chip ${known.has(n) ? 'ok' : 'warn'}" title="${known.has(n) ? '교사 명단에 있음' : '교사 명단에 없는 이름'}">${esc(n)}</span>`).join('')}</div>`;
 }
+function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 4) + 'px'; }
 function renderInfo() {
   const c = counts();
   const fld = ([k, l]) => `<div class="fld"><label for="ov-${k}">${l} ${c[k].manual ? `<button class="auto manual" type="button" data-unov="${k}" title="자동값으로 되돌리기">직접 입력 · 자동 ${c[k].auto}로</button>` : '<span class="auto">자동</span>'}</label><input class="inp num" type="number" min="0" id="ov-${k}" data-ov="${k}" value="${c[k].v}"></div>`;
@@ -1448,7 +1453,7 @@ function renderInfo() {
       <div class="fld"><label for="mDirection">방향성 · 말씀 설명</label><textarea class="inp" id="mDirection" rows="12" placeholder="이 말씀을 어떻게 풀어 갈지, 수련회를 통해 학생들이 무엇을 경험하길 바라는지 적어 주세요.">${esc(S.meta.direction || '')}</textarea></div>
     </div>
   </section>
-  <div class="cols" style="margin-top:16px">
+  <div class="infostack">
     <section class="panel">
       <h2>수련회</h2>
       <div class="fld"><label for="mTitle">수련회 이름</label><input class="inp" id="mTitle" value="${esc(S.meta.title)}" placeholder="예: 2027 겨울수련회"></div>
@@ -1477,6 +1482,7 @@ function renderInfo() {
     </section>
   </div>
   <div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="roster">← 명단</button><span class="spacer"></span><button class="btn primary" type="button" data-go="attendance">다음: 참석 체크 →</button></div>`;
+  autoGrow($('#mDirection')); autoGrow($('#mVerseText'));
 }
 /* ================= step 4: teams ================= */
 function slotText(x) { return `${x.title} ${whoName(x.who) || '-'}${x.note ? `(${x.note})` : ''}${(x.members || []).length ? ` [팀원 ${x.members.map(whoName).join(', ')}]` : ''}`; }
@@ -2079,7 +2085,7 @@ function init() {
     if (t.id === 'syncKey') { SY.key = t.value.trim(); saveSync(); const pre = $('#syncCode'); if (pre) pre.textContent = appsScriptCode(); return; }
     if (t.id === 'syncSheet') { SY.sheetUrl = t.value.trim(); saveSync(); return; }
     if (t.id === 'mTitle') { S.meta.title = t.value; save(); setSub(); return; }
-    if (t.id === 'mTheme' || t.id === 'mVerseRef' || t.id === 'mVerseText' || t.id === 'mDirection') { S.meta[{ mTheme: 'theme', mVerseRef: 'verseRef', mVerseText: 'verseText', mDirection: 'direction' }[t.id]] = t.value; save(); setSub(); const vc = $('#verseCard'); if (vc) { vc.hidden = !(S.meta.verseText || S.meta.verseRef); vc.querySelector('p').textContent = `“${S.meta.verseText || ''}”`; vc.querySelector('cite').textContent = S.meta.verseRef || ''; } return; }
+    if (t.id === 'mTheme' || t.id === 'mVerseRef' || t.id === 'mVerseText' || t.id === 'mDirection') { S.meta[{ mTheme: 'theme', mVerseRef: 'verseRef', mVerseText: 'verseText', mDirection: 'direction' }[t.id]] = t.value; save(); setSub(); if (t.tagName === 'TEXTAREA') autoGrow(t); const vc = $('#verseCard'); if (vc) { vc.hidden = !(S.meta.verseText || S.meta.verseRef); vc.querySelector('p').textContent = `“${S.meta.verseText || ''}”`; vc.querySelector('cite').textContent = S.meta.verseRef || ''; } return; }
     if (t.dataset.ov) { if (t.value === '') delete S.info.ov[t.dataset.ov]; else S.info.ov[t.dataset.ov] = t.value; save(); return; }
     if (t.dataset.tft) { const r = S.info.tfList.find(x => x.id === t.dataset.tft); if (r) { r.title = t.value; save(); } return; }
     if (t.dataset.tfw) { const r = S.info.tfList.find(x => x.id === t.dataset.tfw); if (r) { r.who = whoOf(t.value); save(); } return; }
