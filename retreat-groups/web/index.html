@@ -529,7 +529,8 @@ function tfCatOf(teacherId) { const r = S.info.tfList.find(x => x.who === teache
 // 붙여넣은 조직도 글 → TF 직책 목록 + 팀(직책 칸)
 function parseOrg(text, teachers) {
   const tf = [], teams = []; let mode = 'team', team = null;
-  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+  // '프로그램 A 팀장 : 천성윤T 팀원: 윤준환, 이루다' 처럼 한 줄에 팀원까지 적은 경우 두 줄로 나눈다
+  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).flatMap(l => { const m = l.match(/^([^:：]+?)\s*[:：]\s*(.+?)\s+팀원\s*[:：]\s*(.+)$/); return m ? [`${m[1]} : ${m[2]}`, `${m[1]} 팀원 : ${m[3]}`] : [l]; }).forEach(line => {
     const sec = line.match(/^[<\[【]\s*(.+?)\s*[>\]】]$/);
     if (sec) { mode = /TF/i.test(sec[1]) ? 'tf' : 'team'; team = null; return; }
     const head = line.match(/^\d+\s*[.)]\s*(.+)$/);
@@ -591,7 +592,7 @@ const DEFAULT_ORG = `<TF팀>
 부팀장 : 정기원T
 
 2. 동선팀
-팀장 : 노수연T
+팀장 : 노수연T (점검필요)
 
 3. 찬양팀
 팀장 : 이루다T
