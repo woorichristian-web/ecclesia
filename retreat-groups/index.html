@@ -1873,8 +1873,24 @@ const SLOTS = (() => { const out = []; for (let m = 7 * 60; m < 25 * 60; m += 30
 const slotEnd = t => { const [h, m] = t.split(':').map(Number); const e = (h * 60 + m + 30) % (24 * 60); return `${String(Math.floor(e / 60)).padStart(2, '0')}:${String(e % 60).padStart(2, '0')}`; };
 function schedDays() { const ds = dayList(); return ds.length ? ds : [{ key: 'd1', label: '1일차', short: '' }]; }
 function cellOf(day, t) { const d = S.schedule[day] || {}; return d[t] || { t: '', w: '' }; }
+// 처음 여는 스케줄은 26년 여름 수련회 시간표로 채워 둔다 (Day 순서대로, [시작, 끝, 프로그램])
+const DEFAULT_SCHED = [
+  [['10:00', '10:30', '교회로 집합'], ['10:30', '12:00', '수련회 장소로 이동'], ['12:00', '13:00', '점심식사 (짐풀기)'], ['13:00', '13:30', '여는 예배'], ['13:30', '14:00', 'OT (안내, 교육 / 조이름 및 구호)'], ['14:00', '15:30', 'Do you love fruits?'], ['15:30', '16:30', '우당탕탕딜라이트 시즌2 (학생임원 레크레이션)'], ['16:30', '17:00', '숙소 이동, 짐풀기'], ['17:00', '18:30', '저녁 식사'], ['18:30', '22:00', '저녁 집회 #1'], ['22:00', '23:00', 'GBS #1'], ['23:00', '24:00', '코이노니아 (야식 Time)'], ['24:00', '24:30', '세면 및 정리'], ['24:30', '25:00', '취침']],
+  [['07:00', '09:00', '기상 및 아침식사(숙소)'], ['09:00', '09:30', '물놀이 준비하여 집합, 안전 교육'], ['09:30', '12:00', 'Do you love swimming?'], ['12:00', '13:00', '점심 식사'], ['13:00', '14:00', '휴식'], ['14:00', '16:00', 'Do you love games?'], ['16:00', '17:30', 'GBS #2'], ['17:30', '19:00', '저녁 식사'], ['19:00', '22:00', '저녁 집회 #2'], ['22:00', '23:00', '셀브'], ['23:00', '24:00', '코이노니아 (야식 Time)'], ['24:00', '24:30', '세면 및 정리'], ['24:30', '25:00', '취침']],
+  [['07:00', '09:00', '기상 및 아침식사(숙소) & 짐 정리'], ['09:00', '10:00', '파송 예배'], ['10:00', '11:00', '소감문 작성 & 단체사진'], ['11:00', '11:30', '짐 정리'], ['11:30', '12:00', '점심 식사'], ['12:00', '13:00', '본 교회로 이동']]
+];
+function seedSchedule(st) {
+  if (st.schedSeeded) return; st.schedSeeded = true;
+  st.schedule = st.schedule || {};
+  if (Object.values(st.schedule).some(d => d && Object.values(d).some(c => c && (c.t || c.w)))) return;
+  const keep = S; S = st; const days = schedDays(); S = keep;
+  const mins = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+  DEFAULT_SCHED.forEach((list, i) => { const d = days[i]; if (!d) return; const o = st.schedule[d.key] = {};
+    list.forEach(([a, b, t]) => { for (let m = mins(a); m < mins(b); m += 30) { const k = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; o[k] = { t, w: '' }; } }); });
+}
 function renderSchedule() {
   S.schedule = S.schedule || {};
+  if (!S.schedSeeded) { seedSchedule(S); save(); }
   const days = schedDays();
   const filled = days.map(d => SLOTS.filter(t => cellOf(d.key, t).t).length);
   $('#view').innerHTML = `
