@@ -528,6 +528,8 @@ const STORE = 'retreat-board-v2';
 const APP_NAME = '송청 수련회 반편성 Tool';
 const ROLES = ['반사', '보조교사', '부장', '새가족', '내부스탭', '외부스탭', '팀장', '행정', '찬양팀', '기타'];
 const CLASS_ROLES = new Set(['반사', '보조교사']);
+// 스탭은 반 배치 대기석에 나오지 않는다 (직접 반에 넣은 경우만 보임)
+const TRAY_HIDE = new Set(['내부스탭', '외부스탭']);
 const STAFF_ROLES = new Set(['부장', '새가족', '내부스탭', '외부스탭', '팀장', '행정']);
 const IN_STAFF = ['부장', '새가족', '내부스탭', '팀장', '행정'];
 // 인원 항목: 앱 계산, 템플릿 수식, 데이터 파일이 모두 이 목록을 쓴다.
@@ -1407,7 +1409,7 @@ function layout(day) {
   const where = (p, isT) => { if (p.id in pl.at) return gids.has(pl.at[p.id]) ? pl.at[p.id] : ''; if (isT && !CLASS_ROLES.has(p.role)) return ''; return gids.has(p.cls) ? p.cls : ''; };
   sortedTeachers().forEach(p => {
     if (!attends(p.id, day)) { if (CLASS_ROLES.has(p.role) && byId.has(p.cls)) byId.get(p.cls).offTeachers.push(p); return; }
-    const g = where(p, true); (g ? byId.get(g).teachers : tray.teachers).push(p);
+    const g = where(p, true); if (g) byId.get(g).teachers.push(p); else if (!TRAY_HIDE.has(p.role)) tray.teachers.push(p);
   });
   sortedStudents().forEach(p => {
     if (!attends(p.id, day)) { if (byId.has(p.cls)) byId.get(p.cls).offStudents.push(p); return; }
