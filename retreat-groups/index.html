@@ -311,6 +311,42 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .placelinks a { text-decoration: none; }
 .placelinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .placelinks:empty { display: none; }
+/* 팀원 구성 (깔끔한 목록형) */
+.tm { overflow: hidden; }
+.tm .tm-h { padding: 14px 16px 10px; gap: 2px; border-bottom: 1px solid var(--line); }
+.tm .tname select { appearance: none; -webkit-appearance: none; font-size: 16.5px; padding: 2px 4px; }
+.tm-meta { font-size: 12px; color: var(--muted); }
+.tm-list { list-style: none; margin: 0; padding: 0; }
+.tm-row, .tm-members { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.tm-top { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+.tm select.posin { appearance: none; -webkit-appearance: none; flex: 0 1 auto; font-size: 12px; font-weight: 700; letter-spacing: .01em; color: var(--muted); padding: 2px 4px; margin-left: -4px; border-radius: 5px; }
+.tm select.posin:hover { background: var(--sunken); color: var(--ink); }
+.tm-lab { font-size: 12px; font-weight: 700; color: var(--muted); }
+.tm-act { display: inline-flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+.tm-row:hover .tm-act, .tm-row:focus-within .tm-act, .tm-act.show { opacity: 1; }
+@media (hover: none) { .tm-act { opacity: 1; } }
+.tm-ic { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 3px 7px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.tm-ic:hover { background: var(--sunken); color: var(--ink); }
+.tm-ic.danger:hover { color: var(--bad); }
+.tm-body { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tm-sub { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0 4px; padding-left: 10px; border-left: 2px solid var(--accent-soft); }
+.tm-add { border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; }
+.tm-add:hover { border-color: var(--accent); color: var(--accent); }
+.tm-addslot { border: 0; background: transparent; color: var(--muted); font-size: 12.5px; padding: 10px 16px; text-align: left; cursor: pointer; }
+.tm-addslot:hover { color: var(--accent); background: var(--sunken); }
+.mchip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); padding: 2px 4px 2px 10px; font-size: 13px; max-width: 100%; }
+.mchip .mname { border: 0; background: transparent; padding: 0; font: inherit; font-weight: 600; color: var(--ink); cursor: default; white-space: nowrap; }
+.mchip button.mname { cursor: pointer; }
+.mchip button.mname:hover { text-decoration: underline; }
+.mchip.lead { background: var(--accent); border-color: var(--accent); font-size: 14px; padding: 3px 5px 3px 12px; }
+.mchip.lead .mname, .mchip.lead .mx { color: var(--accent-ink); }
+.mchip small { font-size: 10.5px; color: var(--muted); }
+.mchip.lead small { color: var(--accent-ink); opacity: .75; }
+.mchip.ext { border-style: dashed; }
+.mchip.gone { opacity: .55; }
+.mx { border: 0; background: transparent; color: var(--muted); width: 18px; height: 18px; border-radius: 50%; font-size: 13px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.mx:hover { background: rgba(127,127,127,.18); }
+.tm .picker { margin-top: 8px; }
 .infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 #mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -523,7 +559,7 @@ function tfCatOf(teacherId) { const r = S.info.tfList.find(x => x.who === teache
 function parseOrg(text, teachers) {
   const tf = [], teams = []; let mode = 'team', team = null;
   // '프로그램 A 팀장 : 천성윤T 팀원: 윤준환, 이루다' 처럼 한 줄에 팀원까지 적은 경우 두 줄로 나눈다
-  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).flatMap(l => { const m = l.match(/^([^:：]+?)\s*[:：]\s*(.+?)\s+팀원\s*[:：]\s*(.+)$/); return m ? [`${m[1]} : ${m[2]}`, `${m[1]} 팀원 : ${m[3]}`] : [l]; }).forEach(line => {
+  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).flatMap(l => { const m = l.match(/^([^:：]+?)\s*[:：]\s*(.+?)\s+팀원\s*[:：]\s*(.+)$/); if (m) return [`${m[1]} : ${m[2]}`, `${m[1]} 팀원 : ${m[3]}`]; const d = l.match(/^[^:：]+?[:：]\s*([^:：,]+?\s*[:：].+)$/); return [d ? d[1] : l]; }).forEach(line => {
     const sec = line.match(/^[<\[【]\s*(.+?)\s*[>\]】]$/);
     if (sec) { mode = /TF/i.test(sec[1]) ? 'tf' : 'team'; team = null; return; }
     const head = line.match(/^\d+\s*[.)]\s*(.+)$/);
@@ -563,7 +599,7 @@ function migrateOrg(info, teachers) {
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const STEPS = [['roster', '명단 올리기'], ['info', '기본 정보'], ['attendance', '참석 체크'], ['teams', '팀원 구성'], ['schedule', '전체 스케줄'], ['games', '게임 구성'], ['board', '반 배치'], ['bus', '버스 배정'], ['room', '숙소 배정']];
-const DRAG_STEPS = new Set(['teams', 'bus', 'board', 'room']);
+const DRAG_STEPS = new Set(['bus', 'board', 'room']);
 
 /* ================= state ================= */
 // 기본 조직도 (TF·팀). 명단을 올리면 같은 이름의 선생님과 자동으로 이어진다.
@@ -1560,31 +1596,47 @@ function teamResults(loc) {
 function pickerHtml(loc) {
   return teamPick === loc ? `<div class="picker"><input class="inp" id="tq" value="${esc(teamQ)}" placeholder="선생님 이름으로 찾기" autocomplete="off" aria-label="선생님 이름 찾기"><div class="pickres" id="tqres">${teamResults(loc)}</div><div class="row"><span class="spacer"></span><button class="btn small ghost" type="button" data-tpickclose="1">닫기</button></div></div>` : '';
 }
-function chipWho(w, loc) {
-  return `<span class="tchip">${whoStone(w)}<button class="x" type="button" data-tremove="${loc}|${w}" aria-label="${esc(whoName(w))} 빼기" title="빼기">×</button></span>`;
+function chipWho(w, loc, holder) {
+  const ext = w.startsWith('n:'); const t = ext ? null : S.teachers.find(x => x.id === w);
+  const gone = t && !attendsAny(w); const role = t && t.role ? t.role : '';
+  const tip = `${whoName(w)}${role ? ' · ' + role : ''}${ext ? ' · 명단에 없음' : ''}${gone ? ' · 불참' : ''}`;
+  const nm = holder ? `<button class="mname" type="button" data-tpick="${loc}" title="${esc(tip)} — 눌러서 바꾸기">${esc(whoName(w))}</button>` : `<span class="mname" title="${esc(tip)}">${esc(whoName(w))}</span>`;
+  return `<span class="mchip${holder ? ' lead' : ''}${ext ? ' ext' : ''}${gone ? ' gone' : ''}">${nm}${gone ? '<small>불참</small>' : ext ? '<small>명단 밖</small>' : ''}<button class="mx" type="button" data-tremove="${loc}|${w}" aria-label="${esc(whoName(w))} 빼기" title="빼기">×</button></span>`;
 }
 function renderTeams() {
   const inTeam = new Set(S.info.teams.flatMap(teamPeople));
   const all = sortedTeachers().filter(t => attendsAny(t.id));
   const free = all.filter(t => !inTeam.has(t.id));
+  const slotRow = (tm, x) => {
+    const loc = `${tm.id}:s:${x.id}`, ml = `${tm.id}:sm:${x.id}`, ms = x.members || [];
+    return `<li class="tm-row">
+      <div class="tm-top">${slotTitleSel(tm, x)}${x.note ? `<span class="chip warn">${esc(x.note)}</span>` : ''}<span class="spacer"></span>
+        <span class="tm-act"><button class="tm-ic" type="button" data-tpick="${ml}" title="이 직책 아래 팀원 추가">+ 팀원</button><button class="tm-ic" type="button" data-delslot="${tm.id}:${x.id}" aria-label="직책 지우기" title="직책 지우기">×</button></span></div>
+      <div class="tm-body">${x.who ? chipWho(x.who, loc, true) : `<button class="tm-add" type="button" data-tpick="${loc}">+ 사람 지정</button>`}</div>
+      ${pickerHtml(loc)}
+      ${ms.length ? `<div class="tm-sub">${ms.map(w => chipWho(w, ml)).join('')}</div>` : ''}
+      ${pickerHtml(ml)}
+    </li>`;
+  };
   $('#view').innerHTML = `
-  <div class="stack" style="gap:12px">
+  <div class="stack" style="gap:14px">
     <div class="boardbar">
       <div class="kpis"><div><b>${S.info.teams.length}</b><span>개 팀</span></div><div><b>${inTeam.size}</b><span>명 배치</span></div><div><b>${free.length}</b><span>명 팀 없음</span></div></div>
       <span class="spacer"></span>
       <button class="btn small" type="button" data-act="addTeam">+ 팀 추가</button>
     </div>
-    <div class="legend"><span>직책 칸이나 팀원 칸의 <b>+ 추가</b>를 누르고 이름을 검색해 넣으세요. 한 사람이 여러 팀에 들어가도 돼요. 이름 옆 ×를 누르면 빠지고, 이름을 끌어 다른 칸으로 옮길 수도 있어요.</span></div>
-    <div class="tiles teamtiles">${S.info.teams.map(tm => `
-        <section class="tile team-tile">
-          <header>
-            <div class="tname">${teamNameSel(tm, '', 'tmn')}<button class="btn small ghost danger" type="button" data-delteam="${tm.id}">지우기</button></div>
-            <div class="tcount"><span>직책 <b>${tm.slots.length}</b></span><span>팀원 <b>${tm.members.length + tm.slots.reduce((a, x) => a + (x.members || []).length, 0)}</b></span>${tm.slots.some(x => /팀장/.test(x.title) && x.who) ? '' : '<span class="flag">팀장 없음</span>'}</div>
+    <p class="hint">빈 칸의 <b>+ 사람 지정</b>이나 <b>+ 팀원</b>을 누르고 이름을 검색해 넣어요. 이름을 누르면 다른 사람으로 바꾸고, ×를 누르면 빠져요.</p>
+    <div class="tiles teamtiles">${S.info.teams.map(tm => { const n = tm.members.length + tm.slots.reduce((a, x) => a + (x.members || []).length, 0); return `
+        <section class="tile team-tile tm">
+          <header class="tm-h">
+            <div class="tname">${teamNameSel(tm, '', 'tmn')}<button class="tm-ic danger" type="button" data-delteam="${tm.id}" title="팀 지우기">지우기</button></div>
+            <div class="tm-meta">직책 ${tm.slots.length} · 팀원 ${n}${tm.slots.some(x => /팀장/.test(x.title) && x.who) ? '' : ' · <span class="flag">팀장 없음</span>'}</div>
           </header>
-          ${tm.slots.map(x => { const loc = `${tm.id}:s:${x.id}`; return `<div class="tslot pos" data-drop="${loc}"><div class="poshead">${slotTitleSel(tm, x)}${x.note ? `<span class="chip warn">${esc(x.note)}</span>` : ''}<button class="x" type="button" data-delslot="${tm.id}:${x.id}" aria-label="직책 지우기" title="직책 지우기">×</button></div>${x.who ? chipWho(x.who, loc) : ''}<button class="btn small ghost addbtn" type="button" data-tpick="${loc}">${x.who ? '바꾸기' : '+ 추가'}</button>${pickerHtml(loc)}${(() => { const ml = `${tm.id}:sm:${x.id}`; const ms = x.members || []; return `<div class="submem${ms.length || teamPick === ml ? '' : ' bare'}" data-drop="${ml}">${ms.length ? `<span class="slotlab">${esc(x.title || '직책')} 팀원 ${ms.length}명</span>` : ''}${ms.map(w => chipWho(w, ml)).join('')}<button class="btn small ghost addbtn" type="button" data-tpick="${ml}">+ 팀원</button>${pickerHtml(ml)}</div>`; })()}</div>`; }).join('')}
-          <div class="addslot"><button class="btn small ghost" type="button" data-addslot="${tm.id}">+ 직책 추가</button></div>
-          <div class="sslot" data-drop="${tm.id}:m"><span class="slotlab">팀원 ${tm.members.length}명</span>${tm.members.map(w => chipWho(w, `${tm.id}:m`)).join('')}<button class="btn small ghost addbtn" type="button" data-tpick="${tm.id}:m">+ 추가</button>${pickerHtml(`${tm.id}:m`)}</div>
-        </section>`).join('') || '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르세요.</p>'}</div>
+          <ul class="tm-list">${tm.slots.map(x => slotRow(tm, x)).join('')}</ul>
+          <div class="tm-members"><div class="tm-top"><span class="tm-lab">팀원${tm.members.length ? ` ${tm.members.length}` : ''}</span><span class="spacer"></span><span class="tm-act show"><button class="tm-ic" type="button" data-tpick="${tm.id}:m">+ 팀원</button></span></div>
+            ${tm.members.length ? `<div class="tm-body">${tm.members.map(w => chipWho(w, `${tm.id}:m`)).join('')}</div>` : ''}${pickerHtml(`${tm.id}:m`)}</div>
+          <button class="tm-addslot" type="button" data-addslot="${tm.id}">+ 직책 추가</button>
+        </section>`; }).join('') || '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르세요.</p>'}</div>
     <div class="row"><button class="btn" type="button" data-go="attendance">← 참석 체크</button><span class="spacer"></span><button class="btn primary" type="button" data-go="schedule">다음: 전체 스케줄 →</button></div>
   </div>`;
   const tq = $('#tq'); if (tq) { tq.focus(); tq.setSelectionRange(tq.value.length, tq.value.length); }
