@@ -261,7 +261,8 @@ select.posin { cursor: pointer; padding: 1px 0; }
 .addslot { padding: 2px 8px; border-bottom: 1px dashed var(--line); }
 .pc .cnt { font-size: 10px; border-radius: 3px; padding: 0 4px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .pc.ext { border-style: dashed; }
-.teamtiles { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.teamtiles { display: block; columns: 300px; column-gap: 14px; }
+.teamtiles > .tile { break-inside: avoid; margin-bottom: 14px; width: 100%; display: inline-flex; }
 .tchip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
 .addbtn { padding: 2px 8px; }
 .submem { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 0 10px; padding: 6px 8px; border-left: 3px solid var(--accent-soft); border-radius: 6px; background: var(--panel2, transparent); transition: background .12s; }
@@ -594,7 +595,8 @@ function migrateOrg(info, teachers) {
   (info.teams || []).forEach(tm => {
     if (!Array.isArray(tm.slots)) { tm.slots = tm.leader ? [{ id: nid('s'), title: '팀장', who: teachers.some(t => t.id === tm.leader) ? tm.leader : whoOf(tm.leader, teachers), note: '' }] : []; delete tm.leader; }
     if (!Array.isArray(tm.members)) tm.members = splitNames(tm.members).map(n => whoOf(n, teachers));
-    tm.slots.forEach(x => { if (!Array.isArray(x.members)) x.members = []; });
+    tm.slots.forEach(x => { if (!Array.isArray(x.members)) x.members = []; const bad = typeof x.who === 'string' && x.who.startsWith('n:') && x.who.slice(2).match(/^(.+?)\s*[:：]\s*(.+)$/); if (bad) { x.title = bad[1].trim(); const c = cleanName(bad[2]); x.who = c.name ? whoOf(c.name, teachers) : ''; if (c.note && !x.note) x.note = c.note; } });
+    tm.slots = tm.slots.filter((x, i) => !tm.slots.some((y, j) => j < i && y.title === x.title && y.who && y.who === x.who && !(x.members || []).length));
   });
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
