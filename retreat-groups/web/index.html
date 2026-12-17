@@ -1166,6 +1166,25 @@ async function readSharedData(head) {
 async function loadSharedMeta(head) {
   const d = await readSharedData(head); const m = d.meta || {};
   ['title', 'theme', 'verseRef', 'verseText', 'direction', 'place', 'placeAddr', 'placeUrl'].forEach(k => { if (m[k]) S.meta[k] = m[k]; });
+  // 교사 명단도 공유본 기준으로 맞춘다 (같은 이름은 내 기록을 이어 가고, 공유본에 없는 교사는 뺀다). 학생은 그대로.
+  let rosterMsg = '';
+  if (Array.isArray(d.teachers) && d.teachers.length) {
+    const clsName = id => ((d.classes || []).find(c => c.id === id) || {}).name || '';
+    const myCls = name => (S.classes.find(c => c.name === name) || {}).id || '';
+    const used = new Set(); const next = d.teachers.map(st => {
+      const mine = S.teachers.find(t => t.name === st.name && !used.has(t.id));
+      let id = mine ? mine.id : st.id; if (!mine && S.teachers.some(t => t.id === id)) id = nid('t'); used.add(id);
+      const sc = st.cls ? myCls(clsName(st.cls)) : '';
+      return Object.assign({}, mine || {}, st, { id, gender: st.gender || (mine && mine.gender) || '', cls: st.cls ? (sc || (mine && mine.cls) || '') : '' });
+    });
+    const gone = S.teachers.filter(t => !next.some(n => n.id === t.id)).map(t => t.id); const goneSet = new Set(gone);
+    gone.forEach(id => { delete S.att[id]; });
+    (S.versions || []).forEach(v => { Object.values(v.plans || {}).forEach(pl => { if (pl && pl.at) gone.forEach(id => delete pl.at[id]); }); v.changes = (v.changes || []).filter(c => !goneSet.has(c.from) && !goneSet.has(c.to)); });
+    ['bus', 'room'].forEach(k => { const a = S.alloc && S.alloc[k]; if (a && a.at) gone.forEach(id => delete a.at[id]); });
+    (S.games || []).forEach(g => { g.leaders = (g.leaders || []).filter(x => !goneSet.has(x)); });
+    S.teachers = next; ensureGenders(S);
+    rosterMsg = ` 교사 명단도 공유본(${next.length}명)으로 맞췄어요${gone.length ? `(빠진 분 ${gone.length}명)` : ''}.`;
+  }
   // 조직도(TF·팀)도 가져오되, 사람은 이름으로 내 명단과 다시 잇는다
   if (d.info && (d.info.tfList || d.info.teams)) {
     const org = JSON.parse(JSON.stringify({ tfList: d.info.tfList || [], teams: d.info.teams || [] }));
@@ -1173,6 +1192,7 @@ async function loadSharedMeta(head) {
     S.info.tfList = org.tfList; S.info.teams = org.teams;
   }
   S.baseRev = head.rev; save(); $('#shareBar').hidden = true; render();
+  return rosterMsg;
 }
 async function loadShared(head) {
   const parts = [];
@@ -1188,7 +1208,7 @@ async function onShareHead(snap) {
   shareHead = snap.data(); shareWho = shareHead.savedByName ? aliasName(shareHead.savedByName) : await whoName2(shareHead.savedBy); renderShare();
   if (shareHead.rev === S.baseRev) { $('#shareBar').hidden = true; return; }
   if (!S.dirty || (!S.teachers.length && !S.students.length)) { try { await loadShared(shareHead); toast(`공유 저장본(${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''})을 불러왔어요.`); } catch (e) { /* parts still arriving: the next snapshot retries */ } return; }
-  showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="shareMeta">주제·말씀·조직도만 가져오기 (내 작업 유지)</button><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
+  showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="shareMeta">교사 명단·조직도·주제만 가져오기 (학생·배치 유지)</button><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
 }
 async function doShareSave(force) {
   if (!shareDb || shareBusy) return;
@@ -2255,7 +2275,7 @@ function init() {
       else if (a === 'gAdd') { const g = { id: nid('gm'), name: '', day: '', start: '', end: '', place: '', leaders: [], items: '', teams: '', rules: '' }; S.games.push(g); save(); render(); const el = $('#gm-' + g.id); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }
       else if (a === 'shareLoad') { if (shareHead) loadShared(shareHead).then(() => toast('공유본을 불러왔어요.'), () => toast('공유본을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
       else if (a === 'shareKeep') { $('#shareBar').hidden = true; }
-      else if (a === 'shareMeta') { if (shareHead) loadSharedMeta(shareHead).then(() => toast('주제·말씀·방향성·조직도를 가져왔어요. 내 명단과 배치는 그대로예요. [공유 저장]을 누르면 모두에게 반영돼요.'), () => toast('가져오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
+      else if (a === 'shareMeta') { if (shareHead) loadSharedMeta(shareHead).then(msg => toast(`주제·말씀·조직도를 가져왔어요.${msg || ''} 학생과 배치는 그대로예요. [공유 저장]을 누르면 모두에게 반영돼요.`), () => toast('가져오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
       else if (a === 'shareForce') { $('#shareBar').hidden = true; doShareSave(true); }
       else if (a === 'aClear') { allocClear = true; render(); }
       else if (a === 'aClearNo') { allocClear = false; render(); }
