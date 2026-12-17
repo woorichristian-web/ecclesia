@@ -13,46 +13,48 @@
 <style>
 /* Layout: header + 4-step tabs (명단 → 기본 정보 → 참석 → 반 배치). The board is a dotted "game board" of class tiles holding name stones. */
 :root {
-  --bg: #eef1ef;
+  --bg: #f2f4f8;
   --surface: #ffffff;
-  --sunken: #f4f6f5;
-  --ink: #17211d;
-  --muted: #5d6b65;
-  --line: #d8dfdb;
-  --grid: #cfd8d3;
-  --accent: #1f6b52;
-  --accent-soft: #e1eee8;
+  --sunken: #f5f7fb;
+  --ink: #121a2c;
+  --muted: #5a6478;
+  --line: #dbe1ea;
+  --grid: #d3dae6;
+  --accent: #1c2d55;
+  --accent-soft: #e6ebf5;
   --accent-ink: #ffffff;
+  --hero: #15224a;
+  --hero-2: #22336a;
   --male: #2c66c4;
   --male-soft: #e4ecf9;
   --female: #c43f72;
   --female-soft: #f9e5ed;
-  --stone: #1d2622;
-  --stone-ink: #f2f5f3;
+  --stone: #16213a;
+  --stone-ink: #f2f4f9;
   --warn: #93600f;
   --warn-soft: #faf0dc;
   --bad: #b3322f;
   --bad-soft: #fae5e4;
-  --shadow: 0 1px 2px rgba(20, 40, 30, .07), 0 4px 14px rgba(20, 40, 30, .06);
+  --shadow: 0 1px 2px rgba(16, 26, 50, .07), 0 4px 14px rgba(16, 26, 50, .06);
   --f-display: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --f-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1412; --surface: #161e1b; --sunken: #121916; --ink: #e4ebe7; --muted: #94a39b; --line: #27332e; --grid: #22302a;
-    --accent: #55b691; --accent-soft: #1a2f27; --accent-ink: #0b1310;
+    --bg: #0b1020; --surface: #131a2e; --sunken: #0f1527; --ink: #e5e9f2; --muted: #95a0b6; --line: #252f48; --grid: #1f2840;
+    --accent: #93acea; --accent-soft: #1b2544; --accent-ink: #0b1020; --hero: #121b38; --hero-2: #1c2a55;
     --male: #7ca8ee; --male-soft: #1b2639; --female: #ee8bb1; --female-soft: #35202a;
-    --stone: #e6ece9; --stone-ink: #111816;
+    --stone: #e6eaf2; --stone-ink: #10162a;
     --warn: #e3b162; --warn-soft: #2e2615; --bad: #f08b87; --bad-soft: #351c1b;
     --shadow: 0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e1412; --surface: #161e1b; --sunken: #121916; --ink: #e4ebe7; --muted: #94a39b; --line: #27332e; --grid: #22302a;
-  --accent: #55b691; --accent-soft: #1a2f27; --accent-ink: #0b1310;
+  --bg: #0b1020; --surface: #131a2e; --sunken: #0f1527; --ink: #e5e9f2; --muted: #95a0b6; --line: #252f48; --grid: #1f2840;
+  --accent: #93acea; --accent-soft: #1b2544; --accent-ink: #0b1020; --hero: #121b38; --hero-2: #1c2a55;
   --male: #7ca8ee; --male-soft: #1b2639; --female: #ee8bb1; --female-soft: #35202a;
-  --stone: #e6ece9; --stone-ink: #111816;
+  --stone: #e6eaf2; --stone-ink: #10162a;
   --warn: #e3b162; --warn-soft: #2e2615; --bad: #f08b87; --bad-soft: #351c1b;
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark;
 }
@@ -68,13 +70,22 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
 p { margin: 0; }
 .wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding: 4px 2px 0; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; padding: 22px 24px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, var(--hero), var(--hero-2)); box-shadow: var(--shadow); }
+.top .btn { color: #fff; border-color: rgba(255,255,255,.28); background: transparent; }
+.top .btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.5); }
+.top .btn.primary { background: #fff; color: var(--hero); border-color: #fff; }
+.top .sharest { color: rgba(255,255,255,.7); }
+.top .sharest.dirty { color: #ffd48a; }
+.top .vsep { background: rgba(255,255,255,.25); }
+.top .theme { color: #fff; }
+.top .theme b { color: #fff; }
+.top .theme .vref { color: rgba(255,255,255,.72); }
+.top .theme .tlab { background: #fff; color: var(--hero); }
+.top .syncdot { box-shadow: 0 0 0 1px rgba(255,255,255,.4); }
 .top .actions { gap: 6px; }
 .vsep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
-.btn.quiet { background: transparent; color: var(--ink); }
-.btn.quiet:hover { background: var(--surface); }
-.top h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-.top .sub { color: var(--muted); margin-top: 2px; font-size: 13px; }
+.top h1 { color: #fff; font-size: 23px; font-weight: 700; letter-spacing: -.01em; }
+.top .sub { color: rgba(255,255,255,.72); margin-top: 2px; font-size: 13px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .spacer { flex: 1; }
 
@@ -89,7 +100,7 @@ p { margin: 0; }
 .btn.danger { color: var(--bad); }
 .btn svg { width: 15px; height: 15px; flex: none; }
 
-.steps { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 40; display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; box-shadow: 0 -9px 0 var(--bg), 0 6px 18px -10px rgba(20, 40, 30, .35); }
+.steps { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 40; display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; box-shadow: 0 -9px 0 var(--bg), 0 6px 18px -10px rgba(16, 26, 50, .35); }
 .steps::-webkit-scrollbar { display: none; }
 .tab { flex: 1 0 auto; justify-content: center; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .12s, color .12s; }
 .tab:hover { background: var(--sunken); }
