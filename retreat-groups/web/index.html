@@ -1046,6 +1046,17 @@ function renderShare() {
   st.className = 'sharest' + (S.dirty ? ' dirty' : '');
   st.textContent = shareBusy ? '저장 중…' : S.dirty ? '저장 안 한 변경 있음' : shareHead ? `공유됨 · ${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''}` : '아직 공유 저장본 없음';
 }
+async function readSharedData(head) {
+  const parts = [];
+  for (let i = 0; i < head.parts; i++) { const snap = await shareDb.doc(`save/part-${i}`).get(); const d = snap.exists ? snap.data() : null; if (!d || d.rev !== head.rev) throw new Error('part'); parts.push(d.s); }
+  return JSON.parse(parts.join(''));
+}
+// 내 작업(명단·배치)은 그대로 두고, 공유본의 수련회 정보(제목·주제·말씀·방향성)만 가져온다
+async function loadSharedMeta(head) {
+  const d = await readSharedData(head); const m = d.meta || {};
+  ['title', 'theme', 'verseRef', 'verseText', 'direction'].forEach(k => { if (m[k]) S.meta[k] = m[k]; });
+  S.baseRev = head.rev; save(); $('#shareBar').hidden = true; render();
+}
 async function loadShared(head) {
   const parts = [];
   for (let i = 0; i < head.parts; i++) { const snap = await shareDb.doc(`save/part-${i}`).get(); const d = snap.exists ? snap.data() : null; if (!d || d.rev !== head.rev) throw new Error('part'); parts.push(d.s); }
@@ -1060,7 +1071,7 @@ async function onShareHead(snap) {
   shareHead = snap.data(); shareWho = shareHead.savedByName ? aliasName(shareHead.savedByName) : await whoName2(shareHead.savedBy); renderShare();
   if (shareHead.rev === S.baseRev) { $('#shareBar').hidden = true; return; }
   if (!S.dirty || (!S.teachers.length && !S.students.length)) { try { await loadShared(shareHead); toast(`공유 저장본(${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''})을 불러왔어요.`); } catch (e) { /* parts still arriving: the next snapshot retries */ } return; }
-  showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
+  showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="shareMeta">주제·말씀만 가져오기 (내 작업 유지)</button><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
 }
 async function doShareSave(force) {
   if (!shareDb || shareBusy) return;
@@ -1979,6 +1990,7 @@ function init() {
       else if (a === 'gAdd') { const g = { id: nid('gm'), name: '', day: '', start: '', end: '', place: '', leaders: [], items: '', teams: '', rules: '' }; S.games.push(g); save(); render(); const el = $('#gm-' + g.id); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }
       else if (a === 'shareLoad') { if (shareHead) loadShared(shareHead).then(() => toast('공유본을 불러왔어요.'), () => toast('공유본을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
       else if (a === 'shareKeep') { $('#shareBar').hidden = true; }
+      else if (a === 'shareMeta') { if (shareHead) loadSharedMeta(shareHead).then(() => toast('주제·말씀·방향성을 가져왔어요. 내 명단과 배치는 그대로예요. [공유 저장]을 누르면 모두에게 반영돼요.'), () => toast('가져오지 못했어요. 잠시 후 다시 눌러 주세요.')); }
       else if (a === 'shareForce') { $('#shareBar').hidden = true; doShareSave(true); }
       else if (a === 'aClear') { allocClear = true; render(); }
       else if (a === 'aClearNo') { allocClear = false; render(); }
