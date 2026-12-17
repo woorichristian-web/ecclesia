@@ -325,6 +325,9 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .tm .tname select { appearance: none; -webkit-appearance: none; font-size: 16.5px; padding: 2px 4px; }
 .tm-meta { font-size: 12px; color: var(--muted); }
 .tm-list { list-style: none; margin: 0; padding: 0; }
+.tm-pair.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.tm-pair.two > .tm-row { border-bottom: 0; min-width: 0; }
+.tm-pair.two > .tm-row + .tm-row { border-left: 1px solid var(--line); }
 .tm-row, .tm-members { padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .tm-top { display: flex; align-items: center; gap: 6px; min-height: 24px; }
 .tm select.posin { appearance: none; -webkit-appearance: none; flex: 0 1 auto; font-size: 12px; font-weight: 700; letter-spacing: .01em; color: var(--muted); padding: 2px 4px; margin-left: -4px; border-radius: 5px; }
@@ -1641,7 +1644,7 @@ function renderTeams() {
             <div class="tname">${teamNameSel(tm, '', 'tmn')}<button class="tm-ic danger" type="button" data-delteam="${tm.id}" title="팀 지우기">지우기</button></div>
             <div class="tm-meta">직책 ${tm.slots.length} · 팀원 ${n}${tm.slots.some(x => /팀장/.test(x.title) && x.who) ? '' : ' · <span class="flag">팀장 없음</span>'}</div>
           </header>
-          <ul class="tm-list">${tm.slots.map(x => slotRow(tm, x)).join('')}</ul>
+          ${(() => { const isLead = x => /^(팀장|부팀장)$/.test((x.title || '').trim()); const lead = tm.slots.filter(isLead).sort((a, b) => (a.title.trim() === '팀장' ? 0 : 1) - (b.title.trim() === '팀장' ? 0 : 1)); const rest = tm.slots.filter(x => !isLead(x)); return `${lead.length ? `<ul class="tm-list tm-pair${lead.length > 1 ? ' two' : ''}">${lead.map(x => slotRow(tm, x)).join('')}</ul>` : ''}<ul class="tm-list">${rest.map(x => slotRow(tm, x)).join('')}</ul>`; })()}
           <div class="tm-members"><div class="tm-top"><span class="tm-lab">팀원${tm.members.length ? ` ${tm.members.length}` : ''}</span><span class="spacer"></span><span class="tm-act show"><button class="tm-ic" type="button" data-tpick="${tm.id}:m">+ 팀원</button></span></div>
             ${tm.members.length ? `<div class="tm-body">${tm.members.map(w => chipWho(w, `${tm.id}:m`)).join('')}</div>` : ''}${pickerHtml(`${tm.id}:m`)}</div>
           <button class="tm-addslot" type="button" data-addslot="${tm.id}">+ 직책 추가</button>
