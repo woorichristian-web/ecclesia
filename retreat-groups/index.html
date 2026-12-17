@@ -206,6 +206,8 @@ textarea.inp { resize: vertical; min-height: 60px; line-height: 1.5; }
 body.picking [data-drop] { cursor: pointer; border-style: dashed; border-color: var(--accent); }
 .tile > header { padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--line); }
 .tname { display: flex; align-items: center; gap: 6px; }
+.tname select { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 1px 2px; margin-left: -4px; font-family: var(--f-display); font-weight: 700; font-size: 15.5px; color: var(--ink); cursor: pointer; }
+.tname select:hover { border-color: var(--line); }
 .tname input { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 1px 6px; margin-left: -6px; font-family: var(--f-display); font-weight: 700; font-size: 15.5px; }
 .tname input:hover { border-color: var(--line); }
 .tname input:focus { outline: 2px solid var(--accent); }
@@ -239,6 +241,7 @@ body.picking [data-drop] { cursor: pointer; border-style: dashed; border-color: 
 .slotlist { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
 .team-tile .pos { flex-direction: column; align-items: flex-start; gap: 4px; }
 .poshead { display: flex; align-items: center; gap: 6px; width: 100%; }
+select.posin { cursor: pointer; padding: 1px 0; }
 .posin { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; border-radius: 5px; padding: 1px 4px; margin-left: -4px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .posin:hover { border-color: var(--line); }
 .posin:focus { outline: 2px solid var(--accent); color: var(--ink); }
@@ -480,6 +483,18 @@ const COUNT_ITEMS = COUNT_GROUPS.flatMap(g => g[2]);
 // TF: 엑셀 교사 시트 TF 칸의 구분(드롭다운)과 앱의 TF 직책을 잇는다.
 const TF_CATS = [['general', '총괄'], ['plan', '기획'], ['media', '예배/미디어'], ['admin', '행정']];
 const TF_TITLE = { general: '총괄', plan: '기획팀장', media: '예배/미디어 팀장', admin: '행정팀장' };
+// 드롭다운 기본 목록 (지금 쓰는 값은 자동으로 더해지고, '직접 입력…'으로 새 값도 넣을 수 있다)
+const TF_TITLES = ['총괄', '기획팀장', '예배/미디어 팀장', '행정팀장', 'TF'];
+const TEAM_NAMES = ['프로그램팀', '동선팀', '찬양팀', '미디어팀', '행정팀'];
+const SLOT_TITLES = ['팀장', '부팀장', '프로그램 A 팀장', '프로그램 B 팀장', '프로그램 C 팀장', '세션팀장', '사진/영상 팀장', 'PPT/디자인 팀장', '찬양팀 장비 및 음향 팀장'];
+function optSelect(attrs, value, base, extra, ph) {
+  const opts = [...new Set([...base, ...extra.filter(Boolean)])];
+  if (value && !opts.includes(value)) opts.push(value);
+  return `<select ${attrs}>${value ? '' : `<option value="" selected>${esc(ph)}</option>`}${opts.map(o => `<option value="${esc(o)}"${o === value ? ' selected' : ''}>${esc(o)}</option>`).join('')}<option value="__custom">직접 입력…</option></select>`;
+}
+const tfTitleSel = r => optSelect(`class="inp" id="tft-${r.id}" data-tft="${r.id}" aria-label="TF 직책"`, r.title, TF_TITLES, S.info.tfList.map(x => x.title), '직책 고르기');
+const teamNameSel = (tm, cls, idp) => optSelect(`${cls} id="${idp}-${tm.id}" data-teamname="${tm.id}" aria-label="팀 이름"`, tm.name, TEAM_NAMES, S.info.teams.map(x => x.name), '팀 고르기');
+const slotTitleSel = (tm, x) => optSelect(`class="posin" id="pt-${x.id}" data-slottitle="${tm.id}:${x.id}" aria-label="직책 이름"`, x.title, SLOT_TITLES, S.info.teams.flatMap(t => t.slots.map(y => y.title)), '직책 고르기');
 const tfLabel = k => (TF_CATS.find(c => c[0] === k) || ['', ''])[1];
 function normTf(v) { v = String(v || '').replace(/\s+/g, ''); if (!v) return ''; if (/기획|프로그램/.test(v)) return 'plan'; if (/미디어|예배|방송|영상/.test(v)) return 'media'; if (/행정|회계|총무/.test(v)) return 'admin'; if (/총괄|전체|목사|전도사/.test(v) || yes(v)) return 'general'; return ''; }
 // 조직 사람 표기: 교사 id 또는 'n:이름'(명단에 없는 이름)
@@ -1459,7 +1474,7 @@ function renderInfo() {
   const sum = items => items.reduce((a, [k]) => a + c[k].v, 0);
   $('#view').innerHTML = `
   <section class="panel dirpanel">
-    <div class="row"><h2>방향성과 주제</h2><span class="hint">수련회 전체가 붙잡을 말씀과 방향이에요. 여기 적은 주제와 말씀은 화면 맨 위에도 보여요.</span></div>
+    <div class="row"><h2>수련회 주제와 방향</h2><span class="hint">수련회 전체가 붙잡을 말씀과 방향이에요. 여기 적은 주제와 말씀은 화면 맨 위에도 보여요.</span></div>
     <div class="dirgrid">
       <div class="stack" style="gap:10px">
         <blockquote class="versecard" id="verseCard" ${S.meta.verseText || S.meta.verseRef ? '' : 'hidden'}><p>“${esc(S.meta.verseText || '')}”</p><cite>${esc(S.meta.verseRef || '')}</cite></blockquote>
@@ -1484,7 +1499,9 @@ function renderInfo() {
       </div>
       <div class="fld"><label for="mPlaceUrl">장소 링크</label><input class="inp" id="mPlaceUrl" type="url" value="${esc(S.meta.placeUrl || '')}" placeholder="https://"></div>
       <div class="placelinks" id="placeLinks">${placeLinks()}</div>
-      <h2 style="margin-top:6px">인원</h2>
+    </section>
+    <section class="panel">
+      <h2>수련회 인원</h2>
       <p class="hint">명단과 참석 체크로 자동 계산돼요. 다른 숫자를 쓰려면 칸에 직접 적으세요. 전참은 모든 날 참석, 부분참은 일부 날만 참석이에요.</p>
       ${COUNT_GROUPS.map(([g, note, items]) => `<div class="cgrp"><div class="cgh"><h3>${g}</h3><span class="hint">${note}</span><span class="spacer"></span><span class="chip">합계 <b>${sum(items)}</b></span></div><div class="form-grid">${items.map(fld).join('')}</div></div>`).join('')}
     </section>
@@ -1496,10 +1513,10 @@ function renderInfo() {
       </details>
       <div class="row"><h2>TF</h2><span class="spacer"></span><span class="chip">${S.info.tfList.length}명</span><button class="btn small" type="button" data-act="addTf">+ 직책 추가</button></div>
       <datalist id="tnames">${S.teachers.map(t => `<option value="${esc(t.name)}"></option>`).join('')}</datalist>
-      ${S.info.tfList.length ? `<div class="tfrows">${S.info.tfList.map(r => `<div class="tfrow"><input class="inp" id="tft-${r.id}" data-tft="${r.id}" value="${esc(r.title)}" placeholder="직책" aria-label="TF 직책"><input class="inp" id="tfw-${r.id}" data-tfw="${r.id}" list="tnames" value="${esc(whoName(r.who))}" placeholder="이름" aria-label="이름">${whoChip(r.who, r.note)}<button class="btn small ghost danger" type="button" data-deltf="${r.id}" aria-label="지우기">지우기</button></div>`).join('')}</div>` : '<p class="hint">아직 TF가 없어요.</p>'}
+      ${S.info.tfList.length ? `<div class="tfrows">${S.info.tfList.map(r => `<div class="tfrow">${tfTitleSel(r)}<input class="inp" id="tfw-${r.id}" data-tfw="${r.id}" list="tnames" value="${esc(whoName(r.who))}" placeholder="이름" aria-label="이름">${whoChip(r.who, r.note)}<button class="btn small ghost danger" type="button" data-deltf="${r.id}" aria-label="지우기">지우기</button></div>`).join('')}</div>` : '<p class="hint">아직 TF가 없어요.</p>'}
       <div class="row" style="margin-top:6px"><h2>팀</h2><span class="spacer"></span><button class="btn small" type="button" data-act="addTeam">+ 팀 추가</button></div>
       <p class="hint">팀 이름은 여기서 고치고, 직책과 팀원은 참석 체크 다음 <b>팀원 구성</b> 단계에서 끌어 놓아 정해요.</p>
-      ${S.info.teams.length ? `<div class="tbl-wrap"><table><thead><tr><th>팀</th><th>직책</th><th>팀원</th><th></th></tr></thead><tbody>${S.info.teams.map(tm => `<tr><td><input class="inp" style="min-width:120px" id="itn-${tm.id}" data-teamname="${tm.id}" value="${esc(tm.name)}" placeholder="팀 이름" aria-label="팀 이름"></td><td>${tm.slots.length ? `<div class="slotlist">${tm.slots.map(x => `<div><span class="mute">${esc(x.title)}</span> ${esc(whoName(x.who)) || '<span class="flag">비어 있음</span>'}${x.note ? ` <span class="chip warn">${esc(x.note)}</span>` : ''}${(x.members || []).length ? ` <span class="mute">· 팀원 ${esc(x.members.map(whoName).join(', '))}</span>` : ''}</div>`).join('')}</div>` : '<span class="mute">–</span>'}</td><td>${tm.members.length ? `<div class="chips">${tm.members.map(w => `<span class="chip">${esc(whoName(w))}</span>`).join('')}</div>` : '<span class="mute">–</span>'}</td><td><button class="btn small ghost danger" type="button" data-delteam="${tm.id}">지우기</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르거나 조직도를 붙여넣으세요.</p>'}
+      ${S.info.teams.length ? `<div class="tbl-wrap"><table><thead><tr><th>팀</th><th>직책</th><th>팀원</th><th></th></tr></thead><tbody>${S.info.teams.map(tm => `<tr><td>${teamNameSel(tm, 'class="inp" style="min-width:140px"', 'itn')}</td><td>${tm.slots.length ? `<div class="slotlist">${tm.slots.map(x => `<div><span class="mute">${esc(x.title)}</span> ${esc(whoName(x.who)) || '<span class="flag">비어 있음</span>'}${x.note ? ` <span class="chip warn">${esc(x.note)}</span>` : ''}${(x.members || []).length ? ` <span class="mute">· 팀원 ${esc(x.members.map(whoName).join(', '))}</span>` : ''}</div>`).join('')}</div>` : '<span class="mute">–</span>'}</td><td>${tm.members.length ? `<div class="chips">${tm.members.map(w => `<span class="chip">${esc(whoName(w))}</span>`).join('')}</div>` : '<span class="mute">–</span>'}</td><td><button class="btn small ghost danger" type="button" data-delteam="${tm.id}">지우기</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르거나 조직도를 붙여넣으세요.</p>'}
       <p class="hint"><span class="chip ok">초록</span> 교사 명단에 있는 이름, <span class="chip warn">노랑</span> 명단에 없는 이름이에요. 명단을 올리면 같은 이름끼리 자동으로 이어져요.</p>
     </section>
   </div>
@@ -1549,10 +1566,10 @@ function renderTeams() {
     <div class="tiles teamtiles">${S.info.teams.map(tm => `
         <section class="tile team-tile">
           <header>
-            <div class="tname"><input id="tmn-${tm.id}" data-teamname="${tm.id}" value="${esc(tm.name)}" placeholder="팀 이름" aria-label="팀 이름"><button class="btn small ghost danger" type="button" data-delteam="${tm.id}">지우기</button></div>
+            <div class="tname">${teamNameSel(tm, '', 'tmn')}<button class="btn small ghost danger" type="button" data-delteam="${tm.id}">지우기</button></div>
             <div class="tcount"><span>직책 <b>${tm.slots.length}</b></span><span>팀원 <b>${tm.members.length + tm.slots.reduce((a, x) => a + (x.members || []).length, 0)}</b></span>${tm.slots.some(x => /팀장/.test(x.title) && x.who) ? '' : '<span class="flag">팀장 없음</span>'}</div>
           </header>
-          ${tm.slots.map(x => { const loc = `${tm.id}:s:${x.id}`; return `<div class="tslot pos" data-drop="${loc}"><div class="poshead"><input class="posin" id="pt-${x.id}" data-slottitle="${tm.id}:${x.id}" value="${esc(x.title)}" placeholder="직책" aria-label="직책 이름">${x.note ? `<span class="chip warn">${esc(x.note)}</span>` : ''}<button class="x" type="button" data-delslot="${tm.id}:${x.id}" aria-label="직책 지우기" title="직책 지우기">×</button></div>${x.who ? chipWho(x.who, loc) : ''}<button class="btn small ghost addbtn" type="button" data-tpick="${loc}">${x.who ? '바꾸기' : '+ 추가'}</button>${pickerHtml(loc)}${(() => { const ml = `${tm.id}:sm:${x.id}`; const ms = x.members || []; return `<div class="submem${ms.length || teamPick === ml ? '' : ' bare'}" data-drop="${ml}">${ms.length ? `<span class="slotlab">${esc(x.title || '직책')} 팀원 ${ms.length}명</span>` : ''}${ms.map(w => chipWho(w, ml)).join('')}<button class="btn small ghost addbtn" type="button" data-tpick="${ml}">+ 팀원</button>${pickerHtml(ml)}</div>`; })()}</div>`; }).join('')}
+          ${tm.slots.map(x => { const loc = `${tm.id}:s:${x.id}`; return `<div class="tslot pos" data-drop="${loc}"><div class="poshead">${slotTitleSel(tm, x)}${x.note ? `<span class="chip warn">${esc(x.note)}</span>` : ''}<button class="x" type="button" data-delslot="${tm.id}:${x.id}" aria-label="직책 지우기" title="직책 지우기">×</button></div>${x.who ? chipWho(x.who, loc) : ''}<button class="btn small ghost addbtn" type="button" data-tpick="${loc}">${x.who ? '바꾸기' : '+ 추가'}</button>${pickerHtml(loc)}${(() => { const ml = `${tm.id}:sm:${x.id}`; const ms = x.members || []; return `<div class="submem${ms.length || teamPick === ml ? '' : ' bare'}" data-drop="${ml}">${ms.length ? `<span class="slotlab">${esc(x.title || '직책')} 팀원 ${ms.length}명</span>` : ''}${ms.map(w => chipWho(w, ml)).join('')}<button class="btn small ghost addbtn" type="button" data-tpick="${ml}">+ 팀원</button>${pickerHtml(ml)}</div>`; })()}</div>`; }).join('')}
           <div class="addslot"><button class="btn small ghost" type="button" data-addslot="${tm.id}">+ 직책 추가</button></div>
           <div class="sslot" data-drop="${tm.id}:m"><span class="slotlab">팀원 ${tm.members.length}명</span>${tm.members.map(w => chipWho(w, `${tm.id}:m`)).join('')}<button class="btn small ghost addbtn" type="button" data-tpick="${tm.id}:m">+ 추가</button>${pickerHtml(`${tm.id}:m`)}</div>
         </section>`).join('') || '<p class="hint">아직 팀이 없어요. <b>+ 팀 추가</b>를 누르세요.</p>'}</div>
@@ -2049,7 +2066,7 @@ function init() {
       else if (a === 'addTf') { const r = { id: nid('s'), title: '', who: '', note: '' }; S.info.tfList.push(r); save(); render(); const el = $('#tft-' + r.id); if (el) el.focus(); }
       else if (a === 'orgDefault') { applyDefaultOrg(); save(); render(); toast('기본 조직도(TF 4명, 팀 5개)로 되돌렸어요.'); }
       else if (a === 'orgApply') { const txt = ($('#orgPaste') || {}).value || ''; const o = parseOrg(txt); if (!o.tf.length && !o.teams.length) { toast('조직도를 읽지 못했어요. <TF팀>, "1. 팀이름", "직책 : 이름" 모양인지 확인해 주세요.'); return; } S.info.tfList = o.tf; S.info.teams = o.teams; save(); render(); const miss = [...o.tf.map(r => r.who), ...o.teams.flatMap(teamPeople)].filter(w => w && w.startsWith('n:')).length; toast(`TF ${o.tf.length}명, 팀 ${o.teams.length}개를 넣었어요.${miss ? ` 명단에 없는 이름 ${miss}건은 노랑으로 표시돼요.` : ''}`); }
-      else if (a === 'addTeam') { const tm = { id: nid('g'), name: `새 팀 ${S.info.teams.length + 1}`, slots: [{ id: nid('s'), title: '팀장', who: '', note: '' }], members: [] }; S.info.teams.push(tm); save(); render(); const el = $('#tmn-' + tm.id) || $('#itn-' + tm.id); if (el) { el.focus(); el.select(); } }
+      else if (a === 'addTeam') { const tm = { id: nid('g'), name: TEAM_NAMES.find(n => !S.info.teams.some(t => t.name === n)) || `새 팀 ${S.info.teams.length + 1}`, slots: [{ id: nid('s'), title: '팀장', who: '', note: '' }], members: [] }; S.info.teams.push(tm); save(); render(); const el = $('#tmn-' + tm.id) || $('#itn-' + tm.id); if (el) el.focus(); }
       else if (a === 'attReset') { S.att = JSON.parse(JSON.stringify(S.attX || {})); save(); render(); toast('참석을 엑셀 값으로 되돌렸어요.'); }
       else if (a === 'aAdd') { const k = S.step; const A = S.alloc[k]; const gg = act.dataset.g || ''; const n = A.groups.filter(g => k === 'bus' || g.gender === gg).length + 1; const g = { id: nid(k === 'bus' ? 'b' : 'r'), name: k === 'bus' ? `${A.groups.length + 1}호차` : `${gg}자 ${n}호`, cap: '', gender: k === 'room' ? gg : '' }; A.groups.push(g); save(); render(); const el = $('#an-' + g.id); if (el) { el.focus(); el.select(); } }
       else if (a === 'aFill') allocFill(S.step);
@@ -2103,6 +2120,11 @@ function init() {
   document.addEventListener('keydown', e => { const pc = e.target.closest && e.target.closest('.pc[data-pid]'); if (pc && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pc.click(); } });
   document.addEventListener('input', e => {
     const t = e.target;
+    if (t.tagName === 'SELECT' && t.value === '__custom') {
+      const inp = document.createElement('input'); inp.className = t.className.includes('posin') ? 'posin' : 'inp'; inp.id = t.id; inp.placeholder = '직접 입력'; inp.dataset.customfield = '1';
+      Object.keys(t.dataset).forEach(k => { inp.dataset[k] = t.dataset[k]; }); inp.setAttribute('aria-label', t.getAttribute('aria-label') || ''); if (t.getAttribute('style')) inp.setAttribute('style', t.getAttribute('style'));
+      t.replaceWith(inp); inp.focus(); return;
+    }
     if (t.id === 'syncUrl') { SY.url = t.value.trim(); saveSync(); return; }
     if (t.id === 'syncKey') { SY.key = t.value.trim(); saveSync(); const pre = $('#syncCode'); if (pre) pre.textContent = appsScriptCode(); return; }
     if (t.id === 'syncSheet') { SY.sheetUrl = t.value.trim(); saveSync(); return; }
@@ -2121,6 +2143,8 @@ function init() {
     if (t.dataset.teamname) { const tm = S.info.teams.find(x => x.id === t.dataset.teamname); if (tm) { tm.name = t.value; save(); } return; }
     if (t.dataset.gname) { const g = plan(S.day).groups.find(x => x.id === t.dataset.gname); if (g) { g.name = t.value; save(); } }
   });
+  document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.customfield) setTimeout(render, 0); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.customfield) e.target.blur(); });
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.abulk !== undefined && t.value) {
