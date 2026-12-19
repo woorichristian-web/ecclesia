@@ -1453,7 +1453,9 @@ const stamp = () => { const d = new Date(); return `${d.getFullYear()}${String(d
 
 /* ================= derived ================= */
 const tName = id => (S.teachers.find(t => t.id === id) || {}).name || '';
-function sortedTeachers() { return S.teachers.slice().sort((a, b) => roleOrder(a.role) - roleOrder(b.role) || clsCmp(clsName(a.cls), clsName(b.cls)) || ko(a.name, b.name)); }
+// 선생님 순서: 반 있는 분 먼저 → 1부(남반 → 여반) → 2부(남반 → 여반) → 같은 반에선 반사 → 보조교사. 반 없는 분은 역할 순.
+function tKey(t) { const c = clsById(t.cls); if (!c) return [1, 0, 0]; const m = c.name.match(/^(\d+)\s*부/); return [0, m ? +m[1] : 9, c.gender === '남' ? 0 : c.gender === '여' ? 1 : 2]; }
+function sortedTeachers() { return S.teachers.slice().sort((a, b) => { const x = tKey(a), y = tKey(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || clsCmp(clsName(a.cls), clsName(b.cls)) || roleOrder(a.role) - roleOrder(b.role) || ko(a.name, b.name); }); }
 function sortedStudents() { return S.students.slice().sort((a, b) => clsCmp(clsName(a.cls), clsName(b.cls)) || ko(a.name, b.name)); }
 function counts() {
   const T = S.teachers.filter(t => attendsAny(t.id)), St = S.students.filter(s => attendsAny(s.id));
