@@ -169,6 +169,7 @@ textarea.inp { resize: vertical; min-height: 60px; line-height: 1.5; }
 @media (max-width: 640px) { .att-row { grid-template-columns: minmax(0, 1fr) auto; } .att-row .days { grid-column: 1 / -1; } .att-row .days:empty { display: none; } }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); padding: 2px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.seg button.on:not([data-v]) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .seg button.on[data-v="in"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .seg button.on[data-v="part"] { background: var(--warn); color: var(--surface); font-weight: 600; }
 .seg button.on[data-v="out"] { background: var(--muted); color: var(--surface); font-weight: 600; }
@@ -431,6 +432,28 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .gamecard .chips { align-items: center; }
 .x.sm { font-size: 12px; padding: 0 0 0 4px; }
 /* 전체 스케줄 */
+/* 시간표 보기 */
+:root { --tt-line: #b9c0cc; --c-rest2: #e6e0f2; --c-rest2-t: #4b3d84; --c-am: #d5eef1; --c-am-t: #1d6b77; --c-move: #e9eaec; --c-move-t: #474b52; --c-meal: #dce7f5; --c-meal-t: #26467a; --c-wor: #f6dbd6; --c-wor-t: #a3352a; --c-ot: #f8dcc1; --c-ot-t: #8a4510; --c-prog: #e1efd8; --c-prog-t: #3c6a2a; --c-gbs: #fbf0c4; --c-gbs-t: #7a5800; --c-free: #ffffff; --c-free-t: #3b3f46; --c-etc: #e8edf8; --c-etc-t: #1c2d55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tt-line: #454b5a; --c-rest2: #3a3352; --c-rest2-t: #d8cffb; --c-am: #1f4249; --c-am-t: #b4ecf3; --c-move: #34373d; --c-move-t: #d9dce1; --c-meal: #263a57; --c-meal-t: #c5d9f6; --c-wor: #4d2c29; --c-wor-t: #ffc8bf; --c-ot: #4c3521; --c-ot-t: #ffd3a8; --c-prog: #2d4227; --c-prog-t: #cdeebd; --c-gbs: #4a4020; --c-gbs-t: #ffe79a; --c-free: #1d2027; --c-free-t: #d9dce1; --c-etc: #26304a; --c-etc-t: #d3ddf7; } }
+:root[data-theme="dark"] { --tt-line: #454b5a; --c-rest2: #3a3352; --c-rest2-t: #d8cffb; --c-am: #1f4249; --c-am-t: #b4ecf3; --c-move: #34373d; --c-move-t: #d9dce1; --c-meal: #263a57; --c-meal-t: #c5d9f6; --c-wor: #4d2c29; --c-wor-t: #ffc8bf; --c-ot: #4c3521; --c-ot-t: #ffd3a8; --c-prog: #2d4227; --c-prog-t: #cdeebd; --c-gbs: #4a4020; --c-gbs-t: #ffe79a; --c-free: #1d2027; --c-free-t: #d9dce1; --c-etc: #26304a; --c-etc-t: #d3ddf7; }
+.c-rest2 { --cb: var(--c-rest2); --ct: var(--c-rest2-t); } .c-am { --cb: var(--c-am); --ct: var(--c-am-t); } .c-move { --cb: var(--c-move); --ct: var(--c-move-t); } .c-meal { --cb: var(--c-meal); --ct: var(--c-meal-t); } .c-wor { --cb: var(--c-wor); --ct: var(--c-wor-t); } .c-ot { --cb: var(--c-ot); --ct: var(--c-ot-t); } .c-prog { --cb: var(--c-prog); --ct: var(--c-prog-t); } .c-gbs { --cb: var(--c-gbs); --ct: var(--c-gbs-t); } .c-free { --cb: var(--c-free); --ct: var(--c-free-t); } .c-etc { --cb: var(--c-etc); --ct: var(--c-etc-t); }
+.ttwrap { overflow-x: auto; margin-top: 12px; border-radius: 12px; border: 2px solid var(--hero); background: var(--surface); }
+table.tt { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+table.tt caption { caption-side: top; background: var(--hero); color: #fff; font-weight: 800; font-size: 17px; letter-spacing: -.01em; padding: 12px 14px; text-align: center; }
+table.tt thead th { background: #3a4a72; color: #fff; font-weight: 700; padding: 9px 6px; border: 1px solid #56658c; text-align: center; font-size: 14px; }
+table.tt th.tt-time { width: 86px; background: var(--sunken); color: var(--ink); font-family: var(--f-num); font-weight: 700; border: 1px solid var(--tt-line); font-size: 13.5px; }
+table.tt thead th.tt-time { background: #3a4a72; color: #fff; }
+table.tt td.tt-b { height: 27px; padding: 2px 6px; border: 1px solid var(--tt-line); text-align: center; vertical-align: middle; background: var(--cb, var(--surface)); color: var(--ct, var(--ink)); cursor: pointer; line-height: 1.3; }
+table.tt td.tt-b b { font-weight: 700; font-size: 14px; }
+table.tt td.tt-b small { display: block; font-size: 11.5px; opacity: .8; margin-top: 2px; font-weight: 500; }
+table.tt td.tt-b.tall b { font-size: 15px; }
+table.tt td.c-none { background: var(--surface); }
+table.tt td.tt-b:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.tt-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.tt-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tt-legend i { width: 14px; height: 14px; border-radius: 4px; background: var(--cb); border: 1px solid rgba(0,0,0,.15); }
+table.sched td.has[class*="c-"] { background: var(--cb); }
+table.sched td.has[class*="c-"] .sp { color: var(--ct); }
 .schedwrap { overflow: auto; max-height: calc(100vh - 220px); border: 1px solid var(--line); border-radius: 10px; }
 table.sched { border-collapse: separate; border-spacing: 0; min-width: 640px; font-size: 13px; }
 table.sched th, table.sched td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; vertical-align: top; }
@@ -1994,6 +2017,43 @@ function seedSchedule(st) {
   if (sig === '[]' || (st.schedSeeded && sig === schedSig(schedFrom(OLD_SCHED, days)))) st.schedule = schedFrom(DEFAULT_SCHED, days);
   st.schedSeeded = SCHED_SEED_VER;
 }
+let schedEdit = false;
+function schedCat(t) {
+  const x = String(t || '');
+  if (!x) return '';
+  if (/기상|세면|취침|잠자리/.test(x)) return 'c-rest2';
+  if (/\bOT\b|오리엔테이션/i.test(x)) return 'c-ot';
+  if (/GBS|조모임|소그룹|나눔/i.test(x)) return 'c-gbs';
+  if (/예배|집회|셀브|파송|소감문|기도회|말씀/.test(x)) return 'c-wor';
+  if (/운동|체조|산책/.test(x)) return 'c-am';
+  if (/이동|집합|짐|출발|도착/.test(x)) return 'c-move';
+  if (/식사|점심|저녁|아침|간식/.test(x)) return 'c-meal';
+  if (/프로그램|레크|게임|활동|임원/.test(x)) return 'c-prog';
+  if (/휴식|코이노니아|야식|자유/.test(x)) return 'c-free';
+  return 'c-etc';
+}
+function schedBlocks(day) {
+  const out = []; SLOTS.forEach((t, i) => { const c = cellOf(day, t); const last = out[out.length - 1];
+    if (last && last.t === (c.t || '') && last.w === (c.w || '')) last.n++; else out.push({ t: c.t || '', w: c.w || '', at: t, i, n: 1 }); });
+  return out;
+}
+function schedView(days) {
+  const m = S.meta; const fmt = d => d.short || d.label || '';
+  const blocks = days.map(d => { const map = new Map(); schedBlocks(d.key).forEach(b => map.set(b.i, b)); return map; });
+  const rows = SLOTS.map((t, ri) => {
+    const timeCell = t.endsWith(':00') ? `<th class="tt-time" rowspan="2">${t === '00:00' ? '24:00 ~' : t}</th>` : '';
+    const cells = days.map((d, di) => { const b = blocks[di].get(ri); if (!b) return '';
+      const cat = schedCat(b.t); const tall = b.n >= 4;
+      return `<td rowspan="${b.n}" class="tt-b ${cat || 'c-none'}${tall ? ' tall' : ''}" data-schedit="${d.key}|${b.at}" title="${esc(b.at)}~${esc(slotEnd(SLOTS[ri + b.n - 1]))}${b.t ? ' · ' + esc(b.t) : ''}">${b.t ? `<b>${esc(b.t)}</b>${b.w ? `<small>${esc(b.w)}</small>` : ''}` : ''}</td>`; }).join('');
+    return `<tr class="${t.endsWith(':00') ? 'h' : ''}">${timeCell}${cells}</tr>`;
+  }).join('');
+  const range = days.length ? `${fmt(days[0])}${days.length > 1 ? ' – ' + fmt(days[days.length - 1]) : ''}` : '';
+  return `<div class="ttwrap"><table class="tt">
+    <caption>${esc(m.title || '수련회')}${range ? ` · ${esc(range)}` : ''}</caption>
+    <thead><tr><th class="tt-time">시간</th>${days.map(d => `<th>${esc(fmt(d) || d.label)}</th>`).join('')}</tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <div class="tt-legend">${[['c-rest2', '기상·세면·취침'], ['c-am', '아침운동'], ['c-move', '이동·짐'], ['c-meal', '식사'], ['c-wor', '예배·집회'], ['c-ot', 'OT'], ['c-prog', '프로그램'], ['c-gbs', 'GBS'], ['c-free', '휴식·코이노니아']].map(([c, l]) => `<span><i class="${c}"></i>${l}</span>`).join('')}</div>`;
+}
 function renderSchedule() {
   S.schedule = S.schedule || {};
   if (S.schedSeeded !== SCHED_SEED_VER) { seedSchedule(S); save(); }
@@ -2004,12 +2064,13 @@ function renderSchedule() {
     <div class="row"><h2>전체 스케줄</h2><span class="hint">Day별로 아침 7시부터 새벽 1시까지 30분 단위로 적어요. 위 칸은 프로그램, 아래 칸은 담당·장소예요.</span><span class="spacer"></span><label class="btn small" for="schedFile"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 11V3m0 0L5 6m3-3 3 3M3 12v2h10v-2"/></svg>엑셀 올리기</label><input type="file" id="schedFile" accept=".xlsx" hidden></div>
     ${schedPending ? `<div class="confirm"><span><b>${esc(schedPending.name)}</b>에서 ${schedPending.n}칸을 읽었어요. 지금 스케줄을 이 내용으로 바꿀까요?</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="schedYes">바꾸기</button><button class="btn small ghost" type="button" data-act="schedNo">취소</button></div>` : schedUndo ? `<div class="notice ok"><span>엑셀 내용으로 바꿨어요.</span> <button class="btn small ghost" type="button" data-act="schedUndo">되돌리기</button></div>` : ''}
     <p class="hint">엑셀은 <b>시간 칸 + Day별 칸</b>(표 모양)이나 <b>일차·시작·끝·프로그램·담당·장소</b>(목록 모양) 둘 다 읽어요. 칸을 합쳐 둔 시간은 이어진 프로그램으로 넣어요. 한 칸에 두 줄로 적으면 둘째 줄은 담당·장소로 들어가요.</p>
-    <div class="chips">${days.map((d, i) => `<span class="chip">Day${i + 1} ${esc(d.short)} · <b>${filled[i]}</b>칸</span>`).join('')}</div>
-    <div class="schedwrap"><table class="sched">
+    <div class="row" style="gap:8px"><div class="seg" role="group" aria-label="보기 방식"><button type="button" class="${schedEdit ? '' : 'on'}" data-act="schedView" aria-pressed="${!schedEdit}">시간표 보기</button><button type="button" class="${schedEdit ? 'on' : ''}" data-act="schedEditOn" aria-pressed="${schedEdit}">칸 편집</button></div><span class="hint">${schedEdit ? '30분 칸마다 프로그램과 담당·장소를 적어요.' : '칸을 누르면 그 시간을 바로 고칠 수 있어요.'}</span><span class="spacer"></span><div class="chips">${days.map((d, i) => `<span class="chip">Day${i + 1} ${esc(d.short)} · <b>${filled[i]}</b>칸</span>`).join('')}</div></div>
+    ${schedEdit ? '' : schedView(days)}
+    <div class="schedwrap"${schedEdit ? '' : ' hidden'}><table class="sched">
       <thead><tr><th class="tcol">시간</th>${days.map((d, i) => `<th><b>Day${i + 1}</b> <span class="mute">${esc(d.short)}</span></th>`).join('')}</tr></thead>
-      <tbody>${SLOTS.map((t, ri) => `<tr class="${t.endsWith(':00') ? 'hour' : ''}${t === '00:00' ? ' midnight' : ''}"><th class="tcol">${t}<small>~${slotEnd(t)}</small>${t === '00:00' ? '<i>다음날</i>' : ''}</th>${days.map(d => { const c = cellOf(d.key, t); const prev = ri ? cellOf(d.key, SLOTS[ri - 1]) : null; const cont = c.t && prev && prev.t === c.t; return `<td class="${c.t ? 'has' : ''}${cont ? ' cont' : ''}"><input class="sp" data-sday="${d.key}" data-stime="${t}" data-sf="t" value="${esc(c.t)}" placeholder="" aria-label="${esc(d.label)} ${t} 프로그램"><input class="sw" data-sday="${d.key}" data-stime="${t}" data-sf="w" value="${esc(c.w)}" placeholder="담당·장소" aria-label="${esc(d.label)} ${t} 담당·장소"></td>`; }).join('')}</tr>`).join('')}</tbody>
+      <tbody>${SLOTS.map((t, ri) => `<tr class="${t.endsWith(':00') ? 'hour' : ''}${t === '00:00' ? ' midnight' : ''}"><th class="tcol">${t}<small>~${slotEnd(t)}</small>${t === '00:00' ? '<i>다음날</i>' : ''}</th>${days.map(d => { const c = cellOf(d.key, t); const prev = ri ? cellOf(d.key, SLOTS[ri - 1]) : null; const cont = c.t && prev && prev.t === c.t; return `<td class="${c.t ? 'has ' + schedCat(c.t) : ''}${cont ? ' cont' : ''}"><input class="sp" data-sday="${d.key}" data-stime="${t}" data-sf="t" value="${esc(c.t)}" placeholder="" aria-label="${esc(d.label)} ${t} 프로그램"><input class="sw" data-sday="${d.key}" data-stime="${t}" data-sf="w" value="${esc(c.w)}" placeholder="담당·장소" aria-label="${esc(d.label)} ${t} 담당·장소"></td>`; }).join('')}</tr>`).join('')}</tbody>
     </table></div>
-    <p class="hint">같은 프로그램이 여러 칸에 이어지면 색이 이어져 보여요. 저장은 자동으로 돼요.</p>
+    ${schedEdit ? '<p class="hint">같은 프로그램이 여러 칸에 이어지면 색이 이어져 보여요. 저장은 자동으로 돼요.</p>' : ''}
   </section>
   <div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="teams">← 팀원 구성</button><span class="spacer"></span><button class="btn primary" type="button" data-go="games">다음: 게임 구성 →</button></div>`;
 }
@@ -2408,6 +2469,8 @@ function init() {
       else if (a === 'cpNo') { cpPending = null; render(); }
       else if (a === 'cpYes') { if (cpPending) { const r = applyClassPaste(cpPending); const bits = [r.newT.length ? `새 선생님 ${r.newT.join(', ')}` : '', r.offT.length ? `반에서 빠진 선생님 ${r.offT.join(', ')}` : '', r.newS.length ? `새로 추가된 학생 ${r.newS.length}명` : '', r.offS.length ? `대기석으로 간 학생 ${r.offS.length}명` : ''].filter(Boolean); toast('반 편성을 바꿨어요.' + (bits.length ? ' ' + bits.join(' · ') : '')); } }
       else if (a === 'cpUndo') { if (cpUndo) { adoptState(JSON.parse(cpUndo)); cpUndo = null; save(); render(); toast('반 편성 전으로 되돌렸어요.'); } }
+      else if (a === 'schedView') { schedEdit = false; render(); }
+      else if (a === 'schedEditOn') { schedEdit = true; render(); }
       else if (a === 'schedYes') applySched();
       else if (a === 'schedNo') { schedPending = null; render(); }
       else if (a === 'schedUndo') { if (schedUndo) { S.schedule = schedUndo; schedUndo = null; save(); render(); toast('이전 스케줄로 되돌렸어요.'); } }
@@ -2452,6 +2515,7 @@ function init() {
     const atb = t.closest('[data-atttab]'); if (atb) { attTab = atb.dataset.atttab; render(); return; }
     const vb = t.closest('[data-ver]'); if (vb) { S.ver = vb.dataset.ver; S.plans = curVer().plans; verDel = false; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const dt = t.closest('[data-dayt]'); if (dt) { S.day = dt.dataset.dayt; sel = null; $('#selbar').hidden = true; save(); render(); return; }
+    const se = t.closest('[data-schedit]'); if (se) { const [dk, tm] = se.dataset.schedit.split('|'); schedEdit = true; render(); const inp = document.querySelector(`.sp[data-sday="${dk}"][data-stime="${tm}"]`); if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus(); } return; }
     const nt = t.closest('[data-newt]'); if (nt) { const x = S.teachers.find(y => y.id === nt.dataset.newt); if (x) { x.isNew = !x.isNew; if (!x.isNew) delete x.isNew; save(); render(); } return; }
     const dr = t.closest('[data-delrole]'); if (dr) { const r = dr.dataset.delrole; const ids = S.teachers.filter(x => x.role === r).map(x => x.id); if (dr.dataset.sure) { purgeTeachers(ids); save(); render(); toast(`역할 '${r}' ${ids.length}명을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); } else { dr.dataset.sure = '1'; dr.textContent = `정말 ${ids.length}명 빼기? (${S.teachers.filter(x => x.role === r).map(x => x.name).join(', ')})`; } return; }
     const dla = t.closest('[data-delask]'); if (dla) { delAsk = dla.dataset.delask; render(); return; }
