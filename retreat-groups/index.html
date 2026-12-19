@@ -1504,7 +1504,16 @@ function renderRoster() {
         ${noCls.length ? `<tr><td><span class="flag soft">학년반 없음</span></td><td></td><td colspan="2" class="mute">대기석에서 시작해요</td><td class="num">${noCls.length}명</td></tr>` : ''}</tbody>
       </table></div>
       <div class="row"><span class="spacer"></span><button class="btn primary" type="button" data-go="info">다음: 기본 정보 →</button></div>
-    </section>` : ''}
+    </section>
+    <section class="panel" id="cpPanel">
+      <div class="row"><h2>바뀐 반 편성 반영하기</h2><span class="hint">시트의 반 편성표(반 · 담임 · 부담임 · 학생 줄)를 통째로 복사해 붙이면, 그 부의 반·선생님·학생을 표대로 바꿔요.</span></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="mute" for="cpPart">어느 부?</label><select class="inp" id="cpPart" style="width:auto">${(() => { const ps = cpParts(); const def = cpPending ? cpPending.part : (ps.includes('2부') ? '2부' : ps[0] || ''); return [...ps, ''].map(x => `<option value="${esc(x)}"${x === def ? ' selected' : ''}>${x ? esc(x) : '부 구분 없음'}</option>`).join(''); })()}</select></div>
+      <textarea class="inp" id="cpText" rows="5" placeholder="반&#9;중1 남-1&#9;중1 남-2 …&#10;담임&#9;박민정&#9;박시홍 …&#10;부담임&#9;김경용 …&#10;1&#9;김민준&#9;김예승 …">${esc(cpDraft)}</textarea>
+      ${cpPending ? `<div class="confirm"><span><b>${esc(cpPending.part || '부 구분 없음')}</b> 반 ${cpPending.cls.length}개 · 선생님 ${cpPending.nT}명${cpPending.nNewT ? `(새로 ${cpPending.nNewT}명)` : ''} · 학생 ${cpPending.nStu}명${cpPending.nNewStu ? `(명단에 없던 ${cpPending.nNewStu}명은 새로 추가)` : ''}을 읽었어요.<br><span class="mute">${cpPending.cls.map(c => `${esc(c.raw)} ${c.main.map(x => esc(x.name)).join('·') || (c.open ? '충원' : '-')}`).join(' / ')}</span><br>이대로 바꿀까요? 표에 없는 이 부의 학생·선생님은 대기석으로 빠져요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="cpYes">바꾸기</button><button class="btn small" type="button" data-act="cpNo">취소</button></div>` : ''}
+      ${cpUndo && !cpPending ? `<div class="notice">반 편성을 바꿨어요. <button class="btn small" type="button" data-act="cpUndo">되돌리기</button></div>` : ''}
+      <div class="row"><span class="spacer"></span><button class="btn" type="button" data-act="cpRead">표 읽기</button></div>
+    </section>
+    ` : ''}
   </div>`;
   const dz = $('#dz');
   dz.addEventListener('click', () => $('#file').click());
@@ -1866,6 +1875,90 @@ function tile(x) {
     <div class="sslot cards"><span class="slotlab">학생 ${x.students.length}명</span>${x.students.map((p, i) => personCard(p, false, x.g.id, false, i + 1)).join('') || '<span class="empty">학생을 끌어 놓으세요</span>'}</div>
     ${x.offStudents.length ? `<div class="absent">이날 불참 ${x.offStudents.length}명 · ${x.offStudents.map(p => esc(p.name)).join(', ')}</div>` : ''}
   </section>`;
+}
+/* ================= 반 편성표 붙여넣기 ================= */
+// 시트에서 [반 | 담임 | 부담임 | 1, 2, 3 …] 표를 통째로 복사해 붙이면 그 부(1부/2부)의 반·선생님·학생 배치를 바꾼다.
+let cpPending = null, cpUndo = null, cpDraft = '';
+const cpParts = () => [...new Set(S.classes.map(c => (c.name.match(/^(\d+부)\s/) || [])[1]).filter(Boolean))];
+const cpClsName = (part, raw) => `${part ? part + ' ' : ''}${raw.replace(/\s+/g, '').replace(/-/g, '')}`;
+function cpPerson(raw) {
+  let s = String(raw || '').replace(/^"|"$/g, '').replace(/\(\s*\d+(?:\.\d+)?\s*%\s*\)/g, '').trim();
+  let tag = ''; s = s.replace(/\(([^)]*)\)/g, (m, x) => { tag = x.trim(); return ''; });
+  s = s.replace(/[\[\]]/g, '').replace(/\s+[중고]\s*[1-3]$/, '').replace(/T$/, '').trim();
+  if (!s) return null; if (/충원|미정/.test(s)) return { open: true };
+  return { name: s, tag };
+}
+function parseClassPaste(text, part) {
+  const rows = String(text || '').split(/\r?\n/).map(l => l.split('\t'));
+  let hi = rows.findIndex(r => (r[0] || '').trim() === '반');
+  if (hi < 0) hi = rows.findIndex(r => r.slice(1).filter(c => /[중고]\s*\d|고등/.test(c)).length >= 2);
+  if (hi < 0) return null;
+  const cols = []; rows[hi].forEach((c, j) => { if (j > 0 && c.trim()) cols.push({ j, raw: c.trim() }); });
+  if (!cols.length) return null;
+  const out = cols.map(c => ({ j: c.j, raw: c.raw, name: cpClsName(part, c.raw), gender: /남/.test(c.raw) ? '남' : /여/.test(c.raw) ? '여' : '', main: [], sub: [], students: [], open: false }));
+  rows.slice(hi + 1).forEach(r => {
+    const lab = (r[0] || '').trim(); const kind = /^담임/.test(lab) ? 'main' : /^부담임/.test(lab) ? 'sub' : (/^\d+$/.test(lab) || !lab) ? 'students' : '';
+    if (!kind) return;
+    out.forEach(c => { const p = cpPerson(r[c.j]); if (!p) return; if (p.open) { if (kind !== 'students') c.open = true; return; } c[kind].push(p); });
+  });
+  return out;
+}
+function previewClassPaste() {
+  const part = ($('#cpPart') || {}).value || ''; const text = ($('#cpText') || {}).value || ''; cpDraft = text;
+  const cls = parseClassPaste(text, part);
+  if (!cls) { toast('표 맨 위에 "반"과 반 이름(중1 남-1 …)이 있는 줄을 찾지 못했어요.'); return; }
+  const known = new Set(S.students.map(x => x.name));
+  const st = cls.flatMap(c => c.students); const tc = cls.flatMap(c => [...c.main, ...c.sub]);
+  cpPending = { part, cls, nStu: st.length, nNewStu: st.filter(x => !known.has(x.name)).length, nT: tc.length, nNewT: tc.filter(x => !S.teachers.some(t => t.name === x.name)).length };
+  render();
+}
+function applyClassPaste(pend) {
+  const { part, cls } = pend; cpUndo = JSON.stringify(S);
+  const inPart = c => part ? c.name.startsWith(part + ' ') : false;
+  const oldIds = new Set(S.classes.filter(inPart).map(c => c.id));
+  const norm = n => normCls(n).replace(/-/g, '');
+  // 1) 반 만들기 (같은 이름이면 그대로 이어 쓴다)
+  const newIds = cls.map(c => { let k = S.classes.find(x => norm(x.name) === norm(c.name)); if (!k) { k = { id: nid('c'), name: c.name, gender: c.gender }; S.classes.push(k); } else { k.name = c.name; if (c.gender) k.gender = c.gender; } c.id = k.id; return k.id; });
+  const touched = new Set(); const report = { newT: [], newS: [], offT: [], offS: [] };
+  // 2) 선생님
+  const usedT = new Set();
+  cls.forEach(c => [['main', '반사'], ['sub', '보조교사']].forEach(([k, role]) => c[k].forEach(p => {
+    let t = S.teachers.find(x => x.name === p.name && !usedT.has(x.id));
+    if (!t) { t = { id: nid('t'), name: p.name, gender: '', role, cls: '', isNew: true, note: '' }; S.teachers.push(t); report.newT.push(p.name); }
+    usedT.add(t.id); t.cls = c.id; if (!CLASS_ROLES.has(t.role)) t.role = role; touched.add(t.id);
+  })));
+  const gone = [];
+  S.teachers.forEach(t => { if (!usedT.has(t.id) && (oldIds.has(t.cls) || newIds.includes(t.cls))) { if (/^충원필요/.test(t.name)) gone.push(t.id); else { report.offT.push(t.name); t.cls = ''; touched.add(t.id); } } });
+  purgeTeachers(gone);
+  // 3) 학생
+  const usedS = new Set();
+  cls.forEach(c => c.students.forEach(p => {
+    const cands = S.students.filter(x => x.name === p.name && !usedS.has(x.id));
+    let s = cands.find(x => oldIds.has(x.cls)) || cands[0];
+    if (!s) { s = { id: nid('s'), name: p.name, gender: c.gender, cls: '', praise: false, note: '' }; S.students.push(s); report.newS.push(p.name); }
+    usedS.add(s.id); s.cls = c.id; if (!s.gender && c.gender) s.gender = c.gender; touched.add(s.id);
+  }));
+  const keepIds = new Set(newIds);
+  S.students.forEach(x => { if (!usedS.has(x.id) && (oldIds.has(x.cls) || keepIds.has(x.cls))) { report.offS.push(x.name); x.cls = ''; touched.add(x.id); } });
+  // 4) 표에 없는 옛 반은 지운다
+  const dead = new Set([...oldIds].filter(id => !keepIds.has(id) && !S.teachers.some(t => t.cls === id) && !S.students.some(x => x.cls === id)));
+  S.classes = S.classes.filter(c => !dead.has(c.id));
+  // 반 순서: 이 부의 반은 표 순서대로, 옛 자리에 끼워 넣는다
+  const first = S.classes.findIndex(c => oldIds.has(c.id) || keepIds.has(c.id));
+  const partCls = newIds.map(id => S.classes.find(c => c.id === id));
+  const rest = S.classes.filter(c => !keepIds.has(c.id));
+  const at = first < 0 ? rest.length : rest.filter((c, i) => S.classes.indexOf(c) < first).length;
+  S.classes = [...rest.slice(0, at), ...partCls, ...rest.slice(at)];
+  // 5) 반 배치판도 새 반으로 맞추고, 바뀐 사람은 원래 반으로 돌려 놓는다
+  const allClassIds = new Set([...S.classes.map(c => c.id), ...oldIds]);
+  (S.versions || []).forEach(v => Object.values(v.plans || {}).forEach(pl => {
+    if (!pl || !pl.groups) return;
+    const custom = pl.groups.filter(g => !allClassIds.has(g.id));
+    pl.groups = [...S.classes.map(c => { const g = pl.groups.find(x => x.id === c.id); return keepIds.has(c.id) || !g ? { id: c.id, name: c.name, gender: c.gender || '' } : g; }), ...custom];
+    touched.forEach(id => { if (pl.at) delete pl.at[id]; });
+  }));
+  cpPending = null; cpDraft = ''; save(); render();
+  return report;
 }
 /* ================= 전체 스케줄 ================= */
 // Day별로 07:00 ~ 다음날 01:00, 30분 단위 칸에 프로그램과 담당·장소를 적는다.
@@ -2298,6 +2391,10 @@ function init() {
       else if (a === 'orgDefault') { applyDefaultOrg(); save(); render(); toast('기본 조직도(TF 4명, 팀 5개)로 되돌렸어요.'); }
       else if (a === 'orgApply') { const txt = ($('#orgPaste') || {}).value || ''; const o = parseOrg(txt); if (!o.tf.length && !o.teams.length) { toast('조직도를 읽지 못했어요. <TF팀>, "1. 팀이름", "직책 : 이름" 모양인지 확인해 주세요.'); return; } S.info.tfList = o.tf; S.info.teams = o.teams; save(); render(); const miss = [...o.tf.map(r => r.who), ...o.teams.flatMap(teamPeople)].filter(w => w && w.startsWith('n:')).length; toast(`TF ${o.tf.length}명, 팀 ${o.teams.length}개를 넣었어요.${miss ? ` 명단에 없는 이름 ${miss}건은 노랑으로 표시돼요.` : ''}`); }
       else if (a === 'copyForm') { const u = S.meta.formUrl || ''; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('신청서 링크를 복사했어요.'), () => toast(u)); }
+      else if (a === 'cpRead') previewClassPaste();
+      else if (a === 'cpNo') { cpPending = null; render(); }
+      else if (a === 'cpYes') { if (cpPending) { const r = applyClassPaste(cpPending); const bits = [r.newT.length ? `새 선생님 ${r.newT.join(', ')}` : '', r.offT.length ? `반에서 빠진 선생님 ${r.offT.join(', ')}` : '', r.newS.length ? `새로 추가된 학생 ${r.newS.length}명` : '', r.offS.length ? `대기석으로 간 학생 ${r.offS.length}명` : ''].filter(Boolean); toast('반 편성을 바꿨어요.' + (bits.length ? ' ' + bits.join(' · ') : '')); } }
+      else if (a === 'cpUndo') { if (cpUndo) { adoptState(JSON.parse(cpUndo)); cpUndo = null; save(); render(); toast('반 편성 전으로 되돌렸어요.'); } }
       else if (a === 'schedYes') applySched();
       else if (a === 'schedNo') { schedPending = null; render(); }
       else if (a === 'schedUndo') { if (schedUndo) { S.schedule = schedUndo; schedUndo = null; save(); render(); toast('이전 스케줄로 되돌렸어요.'); } }
