@@ -368,6 +368,13 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .newbtn { border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; border-radius: 4px; padding: 1px 5px; cursor: pointer; margin-left: 2px; opacity: .45; }
 .att-row:hover .newbtn, .newbtn.on, .newbtn:focus-visible { opacity: 1; }
 .newbtn.on { background: #e8a317; color: #1a1200; border: 1px solid #e8a317; }
+.rcell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.rchip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 9px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+.rchip .rx { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 1px 5px; border-radius: 999px; }
+.rchip .rx:hover { background: var(--danger-soft, #fde2e2); color: var(--danger, #c0392b); }
+select.radd { border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: 12px; border-radius: 999px; padding: 2px 8px; max-width: 110px; cursor: pointer; }
+select.radd:hover, select.radd:focus { border-color: var(--accent); color: var(--accent); }
+.radd-new { width: 120px; padding: 3px 8px; font-size: 12.5px; }
 .infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 #mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -1515,6 +1522,32 @@ function go(step) { if (step !== S.step) { schedUndo = null; schedPending = null
 
 /* ================= step 1 ================= */
 let lastIssues = [];
+// 올라온 명단 표에서 반별 선생님을 직접 넣고 빼기
+let rAddNew = '';
+const partOf = n => { const m = String(n || '').match(/^(\d+)\s*부/); return m ? +m[1] : 9; };
+const gIdx = g => g === '남' ? 0 : g === '여' ? 1 : 2;
+function rosterCell(c, list, role) {
+  const key = `${c.id}|${role}`;
+  const chips = list.map(t => `<span class="rchip">${esc(t.name)}${newTag(t)}<button type="button" class="rx" data-runassign="${t.id}" title="${esc(c.name)}에서 빼기" aria-label="${esc(t.name)} 선생님을 ${esc(c.name)}에서 빼기">×</button></span>`).join('');
+  const opts = sortedTeachers().filter(t => !(t.cls === c.id && t.role === role)).map(t => `<option value="${t.id}">${esc(t.name)} · ${esc(clsName(t.cls) || t.role || '반 없음')}</option>`).join('');
+  const add = rAddNew === key
+    ? `<input class="inp radd-new" data-raddnew="${key}" placeholder="새 선생님 이름" aria-label="새 선생님 이름" autofocus>`
+    : `<select class="radd" data-radd="${key}" aria-label="${esc(c.name)} ${role} 추가"><option value="">+ 넣기</option>${opts}<option value="__new">새 이름 입력…</option></select>`;
+  return `<div class="rcell">${chips || (role === '반사' ? '<span class="flag">없음</span>' : '')}${add}</div>`;
+}
+function rosterAssign(t, cid, role) {
+  t.cls = cid; if (cid) t.role = role;
+  (S.versions || []).forEach(v => Object.values(v.plans || {}).forEach(pl => { if (pl && pl.at) delete pl.at[t.id]; }));
+  save(); render();
+}
+function rosterAddNew(el) {
+  const key = el.dataset.raddnew; const name = el.value.trim(); rAddNew = '';
+  if (!name) { render(); return; }
+  const [cid, role] = key.split('|'); const c = clsById(cid);
+  let t = S.teachers.find(x => x.name === name);
+  if (!t) { t = { id: nid('t'), name, gender: '', role, cls: '', note: '' }; S.teachers.push(t); }
+  rosterAssign(t, cid, role); toast(`${name} 선생님을 ${c ? c.name : ''} ${role}로 넣었어요.`);
+}
 function renderRoster() {
   const classes = S.classes.map(c => {
     const ts = S.teachers.filter(t => t.cls === c.id);
@@ -1542,7 +1575,7 @@ function renderRoster() {
       </div>
       <div class="tbl-wrap"><table>
         <thead><tr><th>학년반</th><th>구분</th><th>반사</th><th>보조교사</th><th>학생</th></tr></thead>
-        <tbody>${['남', '여', ''].flatMap(g => classes.filter(x => (x.c.gender || '') === g)).map(x => `<tr><td><b>${esc(x.c.name)}</b></td><td><span class="badge ${gCode(x.c.gender)}">${gLabel(x.c.gender)}</span>${x.mixed ? ' <span class="flag soft">성별 섞임</span>' : ''}</td><td>${x.main.length ? x.main.map(t => esc(t.name)).join(', ') : '<span class="flag">없음</span>'}</td><td>${x.sub.map(t => esc(t.name)).join(', ') || '<span class="mute">–</span>'}</td><td class="num">${x.n}명</td></tr>`).join('')}
+        <tbody>${classes.slice().sort((a, b) => partOf(a.c.name) - partOf(b.c.name) || gIdx(a.c.gender) - gIdx(b.c.gender)).map(x => `<tr><td><b>${esc(x.c.name)}</b></td><td><span class="badge ${gCode(x.c.gender)}">${gLabel(x.c.gender)}</span>${x.mixed ? ' <span class="flag soft">성별 섞임</span>' : ''}</td><td>${rosterCell(x.c, x.main, '반사')}</td><td>${rosterCell(x.c, x.sub, '보조교사')}</td><td class="num">${x.n}명</td></tr>`).join('')}
         ${noCls.length ? `<tr><td><span class="flag soft">학년반 없음</span></td><td></td><td colspan="2" class="mute">대기석에서 시작해요</td><td class="num">${noCls.length}명</td></tr>` : ''}</tbody>
       </table></div>
       <div class="row"><span class="spacer"></span><button class="btn primary" type="button" data-go="info">다음: 기본 정보 →</button></div>
@@ -1626,7 +1659,6 @@ function renderInfo() {
       <div class="stack" style="gap:10px">
         <blockquote class="versecard" id="verseCard" ${S.meta.verseText || S.meta.verseRef ? '' : 'hidden'}><p>“${esc(S.meta.verseText || '')}”</p><cite>${esc(S.meta.verseRef || '')}</cite></blockquote>
 <div class="form-grid"><div class="fld"><label for="mTheme">주제</label><input class="inp" id="mTheme" value="${esc(S.meta.theme || '')}" placeholder="예: 요셉"></div><div class="fld"><label for="mVerseRef">주제 말씀</label><input class="inp" id="mVerseRef" value="${esc(S.meta.verseRef || '')}" placeholder="예: 창세기 50장 20절"></div></div>
-        <div class="fld"><label for="mVerseText">말씀 본문</label><textarea class="inp" id="mVerseText" rows="2" placeholder="말씀 구절을 적으세요">${esc(S.meta.verseText || '')}</textarea></div>
       </div>
       <div class="fld"><label for="mDirection">방향성 · 말씀 설명</label><textarea class="inp" id="mDirection" rows="12" placeholder="이 말씀을 어떻게 풀어 갈지, 수련회를 통해 학생들이 무엇을 경험하길 바라는지 적어 주세요.">${esc(S.meta.direction || '')}</textarea></div>
     </div>
@@ -2535,6 +2567,7 @@ function init() {
     const vb = t.closest('[data-ver]'); if (vb) { S.ver = vb.dataset.ver; S.plans = curVer().plans; verDel = false; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const dt = t.closest('[data-dayt]'); if (dt) { S.day = dt.dataset.dayt; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const se = t.closest('[data-schedit]'); if (se) { const [dk, tm] = se.dataset.schedit.split('|'); schedEdit = true; render(); const inp = document.querySelector(`.sp[data-sday="${dk}"][data-stime="${tm}"]`); if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus(); } return; }
+    const ru = t.closest('[data-runassign]'); if (ru) { const x = S.teachers.find(y => y.id === ru.dataset.runassign); if (x) { const cn = clsName(x.cls); rosterAssign(x, '', x.role); toast(`${x.name} 선생님을 ${cn}에서 뺐어요. 명단에는 남아 있어요.`); } return; }
     const nt = t.closest('[data-newt]'); if (nt) { const x = S.teachers.find(y => y.id === nt.dataset.newt); if (x) { x.isNew = !x.isNew; if (!x.isNew) delete x.isNew; save(); render(); } return; }
     const dr = t.closest('[data-delrole]'); if (dr) { const r = dr.dataset.delrole; const ids = S.teachers.filter(x => x.role === r).map(x => x.id); if (dr.dataset.sure) { purgeTeachers(ids); save(); render(); toast(`역할 '${r}' ${ids.length}명을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); } else { dr.dataset.sure = '1'; dr.textContent = `정말 ${ids.length}명 빼기? (${S.teachers.filter(x => x.role === r).map(x => x.name).join(', ')})`; } return; }
     const dla = t.closest('[data-delask]'); if (dla) { delAsk = dla.dataset.delask; render(); return; }
@@ -2579,8 +2612,11 @@ function init() {
   });
   document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.customfield) setTimeout(render, 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.customfield) e.target.blur(); });
+  document.addEventListener('keydown', e => { const el = e.target; if (!el.dataset || el.dataset.raddnew === undefined) return; if (e.key === 'Enter') { e.preventDefault(); rosterAddNew(el); } else if (e.key === 'Escape') { el.value = ''; rosterAddNew(el); } });
+  document.addEventListener('focusout', e => { const el = e.target; if (el.dataset && el.dataset.raddnew !== undefined && rAddNew) rosterAddNew(el); });
   document.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset.radd !== undefined && t.value) { const [cid, role] = t.dataset.radd.split('|'); if (t.value === '__new') { rAddNew = t.dataset.radd; render(); const el = document.querySelector('.radd-new'); if (el) el.focus(); return; } const x = S.teachers.find(y => y.id === t.value); if (x) { const from = clsName(x.cls); rosterAssign(x, cid, role); toast(`${x.name} 선생님을 ${clsName(cid)} ${role}로 ${from && from !== clsName(cid) ? `옮겼어요 (원래 ${from})` : '넣었어요'}.`); } return; }
     if (t.dataset.abulk !== undefined && t.value) {
       const k = S.step; const A = S.alloc[k]; const g = A.groups.find(x => x.id === t.value); const L = allocLayout(k);
       const members = [...L.tray.students, ...L.tray.teachers.filter(x => homeClassOf(x))].filter(p => (homeClassOf(p) || '반 없음') === t.dataset.abulk);
