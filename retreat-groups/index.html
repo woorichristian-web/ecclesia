@@ -1172,7 +1172,7 @@ async function saveFile(name, buf) {
 // 문서 하나는 256KiB까지라 상태를 조각(part)으로 나눠 저장하고, head 문서가 지금 버전(rev)을 가리킨다.
 const SHARE_CHUNK = 60000;
 let shareDb = null, shareUser = null, shareHead = null, shareBusy = false, shareWho = '';
-function shareSnapshot() { const o = JSON.parse(JSON.stringify(Object.assign({}, S, { plans: undefined }))); delete o.step; delete o.dirty; delete o.baseRev; return o; }
+function shareSnapshot() { const o = JSON.parse(JSON.stringify(Object.assign({}, S, { plans: undefined }))); delete o.step; delete o.dirty; delete o.baseRev; delete o.rosterRev; return o; }
 // 계정 이름 대신 보여 줄 이름 (예: 계정 이름 newyorkmom → 김정나)
 const NAME_ALIAS = { newyorkmom: '김정나' };
 const aliasName = n => { const k = String(n || '').trim(); return NAME_ALIAS[k] || NAME_ALIAS[k.toLowerCase()] || k; };
@@ -1207,7 +1207,12 @@ let delAsk = '';
 async function loadSharedMeta(head) {
   const d = await readSharedData(head); const m = d.meta || {};
   ['title', 'theme', 'verseRef', 'verseText', 'direction', 'place', 'placeAddr', 'placeUrl', 'formUrl'].forEach(k => { if (m[k]) S.meta[k] = m[k]; });
-  // 교사 명단도 공유본 기준으로 맞춘다 (같은 이름은 내 기록을 이어 가고, 공유본에 없는 교사는 뺀다). 학생은 그대로.
+  const rosterMsg = syncRosterFrom(d);
+  S.baseRev = head.rev; save(); $('#shareBar').hidden = true; render();
+  return rosterMsg;
+}
+// 교사 명단·조직도를 공유본 기준으로 맞춘다 (같은 이름은 내 기록을 이어 가고, 공유본에 없는 교사는 뺀다). 학생·배치는 그대로.
+function syncRosterFrom(d) {
   let rosterMsg = '';
   if (Array.isArray(d.teachers) && d.teachers.length) {
     const clsName = id => ((d.classes || []).find(c => c.id === id) || {}).name || '';
@@ -1228,7 +1233,6 @@ async function loadSharedMeta(head) {
     migrateOrg(org, d.teachers || []); relinkOrg(org, d.teachers || [], S.teachers);
     S.info.tfList = org.tfList; S.info.teams = org.teams;
   }
-  S.baseRev = head.rev; save(); $('#shareBar').hidden = true; render();
   return rosterMsg;
 }
 async function loadShared(head) {
@@ -1244,6 +1248,10 @@ async function onShareHead(snap) {
   if (!snap.exists) { shareHead = null; renderShare(); return; }
   shareHead = snap.data(); shareWho = shareHead.savedByName ? aliasName(shareHead.savedByName) : await whoName2(shareHead.savedBy); renderShare();
   if (shareHead.rev === S.baseRev) { $('#shareBar').hidden = true; return; }
+  if (S.dirty && S.teachers.length && S.rosterRev !== shareHead.rev) {
+    try { const d = await readSharedData(shareHead); const before = S.teachers.map(t => t.name).sort().join(','); syncRosterFrom(d); S.rosterRev = shareHead.rev; save(); render();
+      if (S.teachers.map(t => t.name).sort().join(',') !== before) toast(`공유본의 교사 명단(${S.teachers.length}명)을 참석 체크·반 배치에 반영했어요.`); } catch (e) { /* parts still arriving */ }
+  }
   if (!S.dirty || (!S.teachers.length && !S.students.length)) { try { await loadShared(shareHead); toast(`공유 저장본(${fmtTime(shareHead.savedAt)}${shareWho ? ' · ' + shareWho : ''})을 불러왔어요.`); } catch (e) { /* parts still arriving: the next snapshot retries */ } return; }
   showShareBar(`<span>${shareWho ? esc(shareWho) + '님이 ' : '다른 분이 '}${fmtTime(shareHead.savedAt)}에 새로 공유 저장했어요. 이 화면에는 아직 공유하지 않은 내 변경이 있어요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="shareMeta">교사 명단·조직도·주제만 가져오기 (학생·배치 유지)</button><button class="btn small" type="button" data-act="shareLoad">공유본 불러오기 (내 변경 버림)</button><button class="btn small ghost" type="button" data-act="shareKeep">내 작업 유지</button>`);
 }
