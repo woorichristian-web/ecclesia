@@ -368,6 +368,10 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .newbtn { border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; border-radius: 4px; padding: 1px 5px; cursor: pointer; margin-left: 2px; opacity: .45; }
 .att-row:hover .newbtn, .newbtn.on, .newbtn:focus-visible { opacity: 1; }
 .newbtn.on { background: #e8a317; color: #1a1200; border: 1px solid #e8a317; }
+.trayt { display: inline-flex; align-items: center; gap: 2px; }
+.tdel { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; font-size: 12px; line-height: 1; padding: 4px 7px; cursor: pointer; }
+.tdel:hover { color: var(--danger, #c0392b); border-color: currentColor; }
+.tdel.ask { background: var(--danger, #c0392b); color: #fff; border-color: transparent; font-weight: 600; }
 .rcell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .rchip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 9px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
 .rchip .rx { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 1px 5px; border-radius: 999px; }
@@ -1490,7 +1494,7 @@ function layout(day) {
   const where = (p, isT) => { if (p.id in pl.at) return gids.has(pl.at[p.id]) ? pl.at[p.id] : ''; if (isT && !CLASS_ROLES.has(p.role)) return ''; return gids.has(p.cls) ? p.cls : ''; };
   sortedTeachers().forEach(p => {
     if (!attends(p.id, day)) { if (CLASS_ROLES.has(p.role) && byId.has(p.cls)) byId.get(p.cls).offTeachers.push(p); return; }
-    const g = where(p, true); if (g) byId.get(g).teachers.push(p); else if (!TRAY_HIDE.has(p.role)) tray.teachers.push(p);
+    const g = where(p, true); if (g) byId.get(g).teachers.push(p); else if (CLASS_ROLES.has(p.role) && clsById(p.cls)) tray.teachers.push(p); // 반 담임만 대기석에 둔다
   });
   sortedStudents().forEach(p => {
     if (!attends(p.id, day)) { if (byId.has(p.cls)) byId.get(p.cls).offStudents.push(p); return; }
@@ -1523,7 +1527,7 @@ function go(step) { if (step !== S.step) { schedUndo = null; schedPending = null
 /* ================= step 1 ================= */
 let lastIssues = [];
 // 올라온 명단 표에서 반별 선생님을 직접 넣고 빼기
-let rAddNew = '';
+let rAddNew = '', trayDel = '';
 const partOf = n => { const m = String(n || '').match(/^(\d+)\s*부/); return m ? +m[1] : 9; };
 const gIdx = g => g === '남' ? 0 : g === '여' ? 1 : 2;
 function rosterCell(c, list, role) {
@@ -1864,8 +1868,8 @@ function renderBoard() {
       <aside class="tray" data-drop="">
         <header><h3>대기석</h3><span class="hint">${L.tray.teachers.length + L.tray.students.length}명</span></header>
         <div class="body">
-          <div class="lab">반을 맡지 않은 선생님</div>
-          <div class="stones">${L.tray.teachers.map(p => stone(p, true, '', false)).join('') || '<span class="empty">모두 반에 들어갔어요</span>'}</div>
+          ${L.tray.teachers.length ? `<div class="lab">반에서 빠진 담임 선생님</div>
+          <div class="stones">${L.tray.teachers.map(p => `<span class="trayt">${stone(p, true, '', false)}${trayDel === p.id ? `<button type="button" class="tdel ask" data-tdelok="${p.id}">명단에서 빼기</button><button type="button" class="tdel" data-tdelno="1" aria-label="취소">취소</button>` : `<button type="button" class="tdel" data-tdel="${p.id}" title="명단에서 빼기" aria-label="${esc(p.name)} 선생님 명단에서 빼기">×</button>`}</span>`).join('')}</div>` : ''}
           ${L.tray.students.length ? `<div class="lab">학생</div><div class="stones">${L.tray.students.map(p => stone(p, false, '', false)).join('')}</div>` : ''}
         </div>
       </aside>
@@ -2567,6 +2571,9 @@ function init() {
     const vb = t.closest('[data-ver]'); if (vb) { S.ver = vb.dataset.ver; S.plans = curVer().plans; verDel = false; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const dt = t.closest('[data-dayt]'); if (dt) { S.day = dt.dataset.dayt; sel = null; $('#selbar').hidden = true; save(); render(); return; }
     const se = t.closest('[data-schedit]'); if (se) { const [dk, tm] = se.dataset.schedit.split('|'); schedEdit = true; render(); const inp = document.querySelector(`.sp[data-sday="${dk}"][data-stime="${tm}"]`); if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus(); } return; }
+    const td = t.closest('[data-tdel]'); if (td) { trayDel = td.dataset.tdel; render(); return; }
+    if (t.closest('[data-tdelno]')) { trayDel = ''; render(); return; }
+    const tdo = t.closest('[data-tdelok]'); if (tdo) { const x = S.teachers.find(y => y.id === tdo.dataset.tdelok); trayDel = ''; if (x) { purgeTeachers([x.id]); save(); render(); toast(`${x.name} 선생님을 명단에서 뺐어요. 다른 분들도 보게 하려면 공유 저장을 눌러 주세요.`); } return; }
     const ru = t.closest('[data-runassign]'); if (ru) { const x = S.teachers.find(y => y.id === ru.dataset.runassign); if (x) { const cn = clsName(x.cls); rosterAssign(x, '', x.role); toast(`${x.name} 선생님을 ${cn}에서 뺐어요. 명단에는 남아 있어요.`); } return; }
     const nt = t.closest('[data-newt]'); if (nt) { const x = S.teachers.find(y => y.id === nt.dataset.newt); if (x) { x.isNew = !x.isNew; if (!x.isNew) delete x.isNew; save(); render(); } return; }
     const dr = t.closest('[data-delrole]'); if (dr) { const r = dr.dataset.delrole; const ids = S.teachers.filter(x => x.role === r).map(x => x.id); if (dr.dataset.sure) { purgeTeachers(ids); save(); render(); toast(`역할 '${r}' ${ids.length}명을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); } else { dr.dataset.sure = '1'; dr.textContent = `정말 ${ids.length}명 빼기? (${S.teachers.filter(x => x.role === r).map(x => x.name).join(', ')})`; } return; }
