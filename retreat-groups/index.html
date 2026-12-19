@@ -369,9 +369,14 @@ body.picking .tslot[data-drop], body.picking .sslot[data-drop] { border-style: d
 .rchip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 9px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
 .rchip .rx { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 1px 5px; border-radius: 999px; }
 .rchip .rx:hover { background: var(--danger-soft, #fde2e2); color: var(--danger, #c0392b); }
-select.radd { border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: 12px; border-radius: 999px; padding: 2px 8px; max-width: 110px; cursor: pointer; }
-select.radd:hover, select.radd:focus { border-color: var(--accent); color: var(--accent); }
-.radd-new { width: 120px; padding: 3px 8px; font-size: 12.5px; }
+input.radd { border: 1px dashed var(--line); background: transparent; color: var(--ink); font-size: 12.5px; border-radius: 999px; padding: 3px 10px; width: 108px; }
+input.radd::placeholder { color: var(--muted); }
+input.radd:focus { border-style: solid; border-color: var(--accent); outline: none; width: 130px; }
+.rname { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: text; }
+.rname:hover { text-decoration: underline dotted; }
+.rren { width: 96px; padding: 2px 8px; font-size: 13px; }
+.rchip .rx.ask { font-size: 11.5px; border: 1px solid var(--line); margin-left: 3px; padding: 2px 7px; }
+.rchip .rx.ask.danger { background: var(--danger, #c0392b); color: #fff; border-color: transparent; }
 .infostack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 #mDirection, #mVerseText { resize: vertical; overflow: hidden; }
 @media (max-width: 800px) { .dirgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -1520,16 +1525,19 @@ function go(step) { if (step !== S.step) { schedUndo = null; schedPending = null
 /* ================= step 1 ================= */
 let lastIssues = [];
 // 올라온 명단 표에서 반별 선생님을 직접 넣고 빼기
-let rAddNew = '', trayDel = '';
+let rRen = '', rDel = '', trayDel = '';
 const partOf = n => { const m = String(n || '').match(/^(\d+)\s*부/); return m ? +m[1] : 9; };
 const gIdx = g => g === '남' ? 0 : g === '여' ? 1 : 2;
 function rosterCell(c, list, role) {
   const key = `${c.id}|${role}`;
-  const chips = list.map(t => `<span class="rchip">${esc(t.name)}${newTag(t)}<button type="button" class="rx" data-runassign="${t.id}" title="${esc(c.name)}에서 빼기" aria-label="${esc(t.name)} 선생님을 ${esc(c.name)}에서 빼기">×</button></span>`).join('');
-  const opts = sortedTeachers().filter(t => !(t.cls === c.id && t.role === role)).map(t => `<option value="${t.id}">${esc(t.name)} · ${esc(clsName(t.cls) || t.role || '반 없음')}</option>`).join('');
-  const add = rAddNew === key
-    ? `<input class="inp radd-new" data-raddnew="${key}" placeholder="새 선생님 이름" aria-label="새 선생님 이름" autofocus>`
-    : `<select class="radd" data-radd="${key}" aria-label="${esc(c.name)} ${role} 추가"><option value="">+ 넣기</option>${opts}<option value="__new">새 이름 입력…</option></select>`;
+  const chips = list.map(t => {
+    if (rRen === t.id) return `<input class="inp rren" data-rrenin="${t.id}" value="${esc(t.name)}" aria-label="선생님 이름 고치기">`;
+    const tools = rDel === t.id
+      ? `<button type="button" class="rx ask" data-runassign="${t.id}">반에서만 빼기</button><button type="button" class="rx ask danger" data-rdelt="${t.id}">명단에서 삭제</button><button type="button" class="rx" data-rdelno="1">취소</button>`
+      : `<button type="button" class="rx" data-rdel="${t.id}" title="빼기·삭제" aria-label="${esc(t.name)} 선생님 빼기·삭제">×</button>`;
+    return `<span class="rchip"><button type="button" class="rname" data-rren="${t.id}" title="눌러서 이름 고치기">${esc(t.name)}</button>${newTag(t)}${tools}</span>`;
+  }).join('');
+  const add = `<input class="radd" list="tNames" data-radd="${key}" placeholder="+ 이름 입력" aria-label="${esc(c.name)} ${role} 넣기 (이름을 적거나 고르세요)">`;
   return `<div class="rcell">${chips || (role === '반사' ? '<span class="flag">없음</span>' : '')}${add}</div>`;
 }
 function rosterAssign(t, cid, role) {
@@ -1537,13 +1545,21 @@ function rosterAssign(t, cid, role) {
   (S.versions || []).forEach(v => Object.values(v.plans || {}).forEach(pl => { if (pl && pl.at) delete pl.at[t.id]; }));
   save(); render();
 }
-function rosterAddNew(el) {
-  const key = el.dataset.raddnew; const name = el.value.trim(); rAddNew = '';
-  if (!name) { render(); return; }
-  const [cid, role] = key.split('|'); const c = clsById(cid);
-  let t = S.teachers.find(x => x.name === name);
+// 이름을 적어 넣기: 명단에 있는 선생님이면 이 반으로 옮기고, 없으면 새로 만든다
+function rosterAddByName(el) {
+  const name = el.value.replace(/T$/, '').trim(); el.value = ''; if (!name) return;
+  const [cid, role] = el.dataset.radd.split('|'); const cn = clsName(cid);
+  let t = S.teachers.find(x => x.name === name); const from = t ? clsName(t.cls) : '';
   if (!t) { t = { id: nid('t'), name, gender: '', role, cls: '', note: '' }; S.teachers.push(t); }
-  rosterAssign(t, cid, role); toast(`${name} 선생님을 ${c ? c.name : ''} ${role}로 넣었어요.`);
+  rosterAssign(t, cid, role);
+  toast(from && from !== cn ? `${name} 선생님을 ${from} → ${cn} ${role}로 옮겼어요.` : `${name} 선생님을 ${cn} ${role}로 넣었어요.`);
+  const again = document.querySelector(`[data-radd="${el.dataset.radd}"]`); if (again) again.focus();
+}
+function rosterRename(el) {
+  const t = S.teachers.find(x => x.id === el.dataset.rrenin); rRen = ''; const name = el.value.replace(/T$/, '').trim();
+  if (!t || !name || name === t.name) { render(); return; }
+  if (S.teachers.some(x => x.id !== t.id && x.name === name)) { toast(`${name} 선생님이 이미 명단에 있어요. 옆 칸에 이름을 적으면 그 선생님이 이 반으로 옮겨져요.`); render(); return; }
+  const old = t.name; t.name = name; save(); render(); toast(`${old} → ${name}로 이름을 고쳤어요.`);
 }
 function renderRoster() {
   const classes = S.classes.map(c => {
@@ -1572,18 +1588,19 @@ function renderRoster() {
       </div>
       <div class="tbl-wrap"><table>
         <thead><tr><th>학년반</th><th>구분</th><th>반사</th><th>보조교사</th><th>학생</th></tr></thead>
+        <datalist id="tNames">${sortedTeachers().map(t => `<option value="${esc(t.name)}" label="${esc(clsName(t.cls) || t.role || '')}"></option>`).join('')}</datalist>
         <tbody>${classes.slice().sort((a, b) => partOf(a.c.name) - partOf(b.c.name) || gIdx(a.c.gender) - gIdx(b.c.gender)).map(x => `<tr><td><b>${esc(x.c.name)}</b></td><td><span class="badge ${gCode(x.c.gender)}">${gLabel(x.c.gender)}</span>${x.mixed ? ' <span class="flag soft">성별 섞임</span>' : ''}</td><td>${rosterCell(x.c, x.main, '반사')}</td><td>${rosterCell(x.c, x.sub, '보조교사')}</td><td class="num">${x.n}명</td></tr>`).join('')}
         ${noCls.length ? `<tr><td><span class="flag soft">학년반 없음</span></td><td></td><td colspan="2" class="mute">대기석에서 시작해요</td><td class="num">${noCls.length}명</td></tr>` : ''}</tbody>
       </table></div>
       <div class="row"><span class="spacer"></span><button class="btn primary" type="button" data-go="info">다음: 기본 정보 →</button></div>
     </section>
     <section class="panel" id="cpPanel">
-      <div class="row"><h2>바뀐 반 편성 반영하기</h2><span class="hint">시트의 반 편성표(반 · 담임 · 부담임 · 학생 줄)를 통째로 복사해 붙이면, 그 부의 반·선생님·학생을 표대로 바꿔요.</span></div>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="mute" for="cpPart">어느 부?</label><select class="inp" id="cpPart" style="width:auto">${(() => { const ps = cpParts(); const def = cpPending ? cpPending.part : (ps.includes('2부') ? '2부' : ps[0] || ''); return [...ps, ''].map(x => `<option value="${esc(x)}"${x === def ? ' selected' : ''}>${x ? esc(x) : '부 구분 없음'}</option>`).join(''); })()}</select></div>
+      <div class="row"><h2>바뀐 반 편성 반영하기</h2><span class="hint">반편성 엑셀을 올리거나, 시트의 표(반 · 담임 · 부담임 · 학생 줄)를 통째로 복사해 붙이면 그 부의 반·선생님·학생을 표대로 바꿔요.</span></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="mute" for="cpPart">붙여 넣을 표는 어느 부?</label><select class="inp" id="cpPart" style="width:auto">${(() => { const ps = cpParts(); const def = cpPending ? cpPending.items[0].part : (ps.includes('2부') ? '2부' : ps[0] || ''); return [...ps, ''].map(x => `<option value="${esc(x)}"${x === def ? ' selected' : ''}>${x ? esc(x) : '부 구분 없음'}</option>`).join(''); })()}</select></div>
       <textarea class="inp" id="cpText" rows="5" placeholder="반&#9;중1 남-1&#9;중1 남-2 …&#10;담임&#9;박민정&#9;박시홍 …&#10;부담임&#9;김경용 …&#10;1&#9;김민준&#9;김예승 …">${esc(cpDraft)}</textarea>
-      ${cpPending ? `<div class="confirm"><span><b>${esc(cpPending.part || '부 구분 없음')}</b> 반 ${cpPending.cls.length}개 · 선생님 ${cpPending.nT}명${cpPending.nNewT ? `(새로 ${cpPending.nNewT}명)` : ''} · 학생 ${cpPending.nStu}명${cpPending.nNewStu ? `(명단에 없던 ${cpPending.nNewStu}명은 새로 추가)` : ''}을 읽었어요.<br><span class="mute">${cpPending.cls.map(c => `${esc(c.raw)} ${c.main.map(x => esc(x.name)).join('·') || (c.open ? '충원' : '-')}`).join(' / ')}</span><br>이대로 바꿀까요? 표에 없는 이 부의 학생·선생님은 대기석으로 빠져요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="cpYes">바꾸기</button><button class="btn small" type="button" data-act="cpNo">취소</button></div>` : ''}
+      ${cpPending ? `<div class="confirm"><span>${cpPending.file ? `<b>${esc(cpPending.file)}</b>에서 ` : ''}${cpPending.items.map(it => `<b>${esc(it.part || '부 구분 없음')}</b>${it.sheet ? ` <span class="mute">(${esc(it.sheet)})</span>` : ''} 반 ${it.cls.length}개 · 선생님 ${it.nT}명${it.nNewT ? `(새로 ${it.nNewT}명)` : ''} · 학생 ${it.nStu}명${it.nNewStu ? `(명단에 없던 ${it.nNewStu}명은 새로 추가)` : ''}<br><span class="mute">${it.cls.map(c => `${esc(c.raw)} ${[...c.main, ...c.sub].map(x => esc(x.name)).join('·') || (c.open ? '충원' : '-')}`).join(' / ')}</span>`).join('<br>')}<br>이대로 바꿀까요? 표에 없는 그 부의 학생·선생님은 대기석으로 빠져요.</span><span class="spacer"></span><button class="btn small primary" type="button" data-act="cpYes">바꾸기</button><button class="btn small" type="button" data-act="cpNo">취소</button></div>` : ''}
       ${cpUndo && !cpPending ? `<div class="notice">반 편성을 바꿨어요. <button class="btn small" type="button" data-act="cpUndo">되돌리기</button></div>` : ''}
-      <div class="row"><span class="spacer"></span><button class="btn" type="button" data-act="cpRead">표 읽기</button></div>
+      <div class="row"><label class="btn" for="cpFile">반편성 엑셀 올리기</label><input type="file" id="cpFile" accept=".xlsx" hidden><span class="hint">1부·2부 시트를 한 번에 읽어요 ("수정안" 시트가 있으면 그걸 써요)</span><span class="spacer"></span><button class="btn" type="button" data-act="cpRead">붙여 넣은 표 읽기</button></div>
     </section>
     ` : ''}
   </div>`;
@@ -1959,12 +1976,19 @@ function cpPerson(raw) {
   if (!s) return null; if (/충원|미정/.test(s)) return { open: true };
   return { name: s, tag };
 }
-function parseClassPaste(text, part) {
-  const rows = String(text || '').split(/\r?\n/).map(l => l.split('\t'));
+function parseClassPaste(text, part) { return parseClassRows(String(text || '').split(/\r?\n/).map(l => l.split('\t')), part); }
+function parseClassRows(rows, part) {
+  rows = rows.map(r => r.map(c => String(c == null ? '' : c)));
   let hi = rows.findIndex(r => (r[0] || '').trim() === '반');
   if (hi < 0) hi = rows.findIndex(r => r.slice(1).filter(c => /[중고]\s*\d|고등/.test(c)).length >= 2);
   if (hi < 0) return null;
-  const cols = []; rows[hi].forEach((c, j) => { if (j > 0 && c.trim()) cols.push({ j, raw: c.trim() }); });
+  // 반 이름 칸이 비어 있어도 담임·학생이 적혀 있으면 반으로 본다 (옆 반이 "중1 남-2"면 "중1 남-1")
+  const body = rows.slice(hi + 1).filter(r => /^(담임|부담임|\d+)$/.test((r[0] || '').trim()));
+  const width = Math.max(...rows.map(r => r.length));
+  const cols = []; for (let j = 1; j < width; j++) { let raw = (rows[hi][j] || '').trim();
+    if (/합계|소계|비고/.test(raw)) continue;
+    if (!raw) { if (!body.some(r => cpPerson(r[j]))) continue; const nx = (rows[hi][j + 1] || '').trim(); const m = nx.match(/^(.*)-(\d+)$/); raw = m && +m[2] > 1 ? `${m[1]}-${+m[2] - 1}` : `반${j}`; }
+    cols.push({ j, raw }); }
   if (!cols.length) return null;
   const out = cols.map(c => ({ j: c.j, raw: c.raw, name: cpClsName(part, c.raw), gender: /남/.test(c.raw) ? '남' : /여/.test(c.raw) ? '여' : '', main: [], sub: [], students: [], open: false }));
   rows.slice(hi + 1).forEach(r => {
@@ -1980,11 +2004,30 @@ function previewClassPaste() {
   if (!cls) { toast('표 맨 위에 "반"과 반 이름(중1 남-1 …)이 있는 줄을 찾지 못했어요.'); return; }
   const known = new Set(S.students.map(x => x.name));
   const st = cls.flatMap(c => c.students); const tc = cls.flatMap(c => [...c.main, ...c.sub]);
-  cpPending = { part, cls, nStu: st.length, nNewStu: st.filter(x => !known.has(x.name)).length, nT: tc.length, nNewT: tc.filter(x => !S.teachers.some(t => t.name === x.name)).length };
+  cpPending = { items: [cpItem(part, cls)] };
   render();
 }
-function applyClassPaste(pend) {
-  const { part, cls } = pend; cpUndo = JSON.stringify(S);
+function cpItem(part, cls, sheet) {
+  const known = new Set(S.students.map(x => x.name));
+  const st = cls.flatMap(c => c.students); const tc = cls.flatMap(c => [...c.main, ...c.sub]);
+  return { part, cls, sheet: sheet || '', nStu: st.length, nNewStu: st.filter(x => !known.has(x.name)).length, nT: tc.length, nNewT: tc.filter(x => !S.teachers.some(t => t.name === x.name)).length };
+}
+// 반편성 엑셀(1부/2부 시트)을 올리면 시트마다 읽는다. "수정안" 시트가 있으면 그것만 쓴다.
+async function handleClassBook(f) {
+  try {
+    const X = await loadExcel(); const wb = new X.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
+    let sheets = wb.worksheets.filter(ws => /\d+\s*부/.test(ws.name));
+    if (sheets.some(ws => /수정/.test(ws.name))) sheets = sheets.filter(ws => /수정/.test(ws.name));
+    const byPart = new Map();
+    sheets.forEach(ws => { const rows = []; ws.eachRow({ includeEmpty: true }, (row, r) => { const arr = []; for (let c = 1; c <= ws.columnCount; c++) arr.push(cellText(row.getCell(c).value)); rows[r - 1] = arr; });
+      const part = ws.name.match(/(\d+)\s*부/)[1] + '부'; const cls = parseClassRows(rows.map(r => r || []), part); if (cls && cls.length && !byPart.has(part)) byPart.set(part, cpItem(part, cls, ws.name)); });
+    if (!byPart.size) { toast('1부/2부 반편성 시트를 찾지 못했어요. 시트 이름에 "1부"나 "2부"가 들어 있어야 해요.'); return; }
+    cpPending = { items: [...byPart.values()].sort((a, b) => a.part.localeCompare(b.part)), file: f.name }; render();
+    const el = $('#cpPanel'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } catch (e) { toast('엑셀 파일을 읽지 못했어요.'); }
+}
+function applyClassPaste(pend, keepUndo) {
+  const { part, cls } = pend; if (!keepUndo) cpUndo = JSON.stringify(S);
   const inPart = c => part ? c.name.startsWith(part + ' ') : false;
   const oldIds = new Set(S.classes.filter(inPart).map(c => c.id));
   const norm = n => normCls(n).replace(/-/g, '');
@@ -2486,7 +2529,7 @@ function init() {
   setSyncState(SY.url ? (SY.last ? 'on' : '') : '', SY.url ? (SY.last ? `마지막 전송 ${SY.last}` : '') : '');
   if (SY.url && SY.auto) setTimeout(() => pushSync(false), 1500);
   $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) handleFile(f); });
-  document.addEventListener('change', e => { if (e.target.id === 'schedFile') { const f = e.target.files[0]; e.target.value = ''; if (f) handleSchedFile(f); } });
+  document.addEventListener('change', e => { if (e.target.id === 'cpFile') { const f = e.target.files[0]; e.target.value = ''; if (f) handleClassBook(f); return; } if (e.target.id === 'schedFile') { const f = e.target.files[0]; e.target.value = ''; if (f) handleSchedFile(f); } });
   $('#selCancel').onclick = () => setSel(null);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel) setSel(null); });
   document.addEventListener('keydown', e => {
@@ -2515,7 +2558,7 @@ function init() {
       else if (a === 'copyForm') { const u = S.meta.formUrl || ''; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('신청서 링크를 복사했어요.'), () => toast(u)); }
       else if (a === 'cpRead') previewClassPaste();
       else if (a === 'cpNo') { cpPending = null; render(); }
-      else if (a === 'cpYes') { if (cpPending) { const r = applyClassPaste(cpPending); const bits = [r.newT.length ? `새 선생님 ${r.newT.join(', ')}` : '', r.offT.length ? `반에서 빠진 선생님 ${r.offT.join(', ')}` : '', r.newS.length ? `새로 추가된 학생 ${r.newS.length}명` : '', r.offS.length ? `대기석으로 간 학생 ${r.offS.length}명` : ''].filter(Boolean); toast('반 편성을 바꿨어요.' + (bits.length ? ' ' + bits.join(' · ') : '')); } }
+      else if (a === 'cpYes') { if (cpPending) { const items = cpPending.items; const r = { newT: [], offT: [], newS: [], offS: [] }; items.forEach((it, i) => { const x = applyClassPaste(it, i > 0); Object.keys(r).forEach(k => r[k].push(...x[k])); }); r.offT = r.offT.filter(n => !items.some(it => it.cls.some(c => [...c.main, ...c.sub].some(p => p.name === n)))); const bits = [r.newT.length ? `새 선생님 ${r.newT.join(', ')}` : '', r.offT.length ? `반에서 빠진 선생님 ${r.offT.join(', ')}` : '', r.newS.length ? `새로 추가된 학생 ${r.newS.length}명` : '', r.offS.length ? `대기석으로 간 학생 ${r.offS.length}명` : ''].filter(Boolean); toast('반 편성을 바꿨어요.' + (bits.length ? ' ' + bits.join(' · ') : '')); } }
       else if (a === 'cpUndo') { if (cpUndo) { adoptState(JSON.parse(cpUndo)); cpUndo = null; save(); render(); toast('반 편성 전으로 되돌렸어요.'); } }
       else if (a === 'schedView') { schedEdit = false; render(); }
       else if (a === 'schedEditOn') { schedEdit = true; render(); }
@@ -2567,7 +2610,11 @@ function init() {
     const td = t.closest('[data-tdel]'); if (td) { trayDel = td.dataset.tdel; render(); return; }
     if (t.closest('[data-tdelno]')) { trayDel = ''; render(); return; }
     const tdo = t.closest('[data-tdelok]'); if (tdo) { const x = S.teachers.find(y => y.id === tdo.dataset.tdelok); trayDel = ''; if (x) { purgeTeachers([x.id]); save(); render(); toast(`${x.name} 선생님을 명단에서 뺐어요. 다른 분들도 보게 하려면 공유 저장을 눌러 주세요.`); } return; }
-    const ru = t.closest('[data-runassign]'); if (ru) { const x = S.teachers.find(y => y.id === ru.dataset.runassign); if (x) { const cn = clsName(x.cls); rosterAssign(x, '', x.role); toast(`${x.name} 선생님을 ${cn}에서 뺐어요. 명단에는 남아 있어요.`); } return; }
+    const rr = t.closest('[data-rren]'); if (rr) { rRen = rr.dataset.rren; rDel = ''; render(); const el = document.querySelector('[data-rrenin]'); if (el) { el.focus(); el.select(); } return; }
+    const rd = t.closest('[data-rdel]'); if (rd) { rDel = rd.dataset.rdel; render(); return; }
+    if (t.closest('[data-rdelno]')) { rDel = ''; render(); return; }
+    const rdt = t.closest('[data-rdelt]'); if (rdt) { const x = S.teachers.find(y => y.id === rdt.dataset.rdelt); rDel = ''; if (x) { purgeTeachers([x.id]); save(); render(); toast(`${x.name} 선생님을 명단에서 삭제했어요.`); } return; }
+    const ru = t.closest('[data-runassign]'); if (ru) rDel = ''; if (ru) { const x = S.teachers.find(y => y.id === ru.dataset.runassign); if (x) { const cn = clsName(x.cls); rosterAssign(x, '', x.role); toast(`${x.name} 선생님을 ${cn}에서 뺐어요. 명단에는 남아 있어요.`); } return; }
     const nt = t.closest('[data-newt]'); if (nt) { const x = S.teachers.find(y => y.id === nt.dataset.newt); if (x) { x.isNew = !x.isNew; if (!x.isNew) delete x.isNew; save(); render(); } return; }
     const dr = t.closest('[data-delrole]'); if (dr) { const r = dr.dataset.delrole; const ids = S.teachers.filter(x => x.role === r).map(x => x.id); if (dr.dataset.sure) { purgeTeachers(ids); save(); render(); toast(`역할 '${r}' ${ids.length}명을 명단에서 뺐어요. [공유 저장]을 누르면 모두에게 반영돼요.`); } else { dr.dataset.sure = '1'; dr.textContent = `정말 ${ids.length}명 빼기? (${S.teachers.filter(x => x.role === r).map(x => x.name).join(', ')})`; } return; }
     const dla = t.closest('[data-delask]'); if (dla) { delAsk = dla.dataset.delask; render(); return; }
@@ -2612,11 +2659,14 @@ function init() {
   });
   document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.customfield) setTimeout(render, 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.customfield) e.target.blur(); });
-  document.addEventListener('keydown', e => { const el = e.target; if (!el.dataset || el.dataset.raddnew === undefined) return; if (e.key === 'Enter') { e.preventDefault(); rosterAddNew(el); } else if (e.key === 'Escape') { el.value = ''; rosterAddNew(el); } });
-  document.addEventListener('focusout', e => { const el = e.target; if (el.dataset && el.dataset.raddnew !== undefined && rAddNew) rosterAddNew(el); });
+  document.addEventListener('keydown', e => { const el = e.target; if (!el.dataset) return;
+    if (el.dataset.radd !== undefined && e.key === 'Enter') { e.preventDefault(); rosterAddByName(el); }
+    if (el.dataset.rrenin !== undefined) { if (e.key === 'Enter') { e.preventDefault(); rosterRename(el); } else if (e.key === 'Escape') { rRen = ''; render(); } } });
+  document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.radd !== undefined && S.teachers.some(t => t.name === el.value.trim())) rosterAddByName(el); });
+  document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.radd !== undefined && e.inputType === 'insertReplacementText' && S.teachers.some(t => t.name === el.value.trim())) rosterAddByName(el); });
+  document.addEventListener('focusout', e => { const el = e.target; if (el.dataset && el.dataset.rrenin !== undefined && rRen) rosterRename(el); });
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.radd !== undefined && t.value) { const [cid, role] = t.dataset.radd.split('|'); if (t.value === '__new') { rAddNew = t.dataset.radd; render(); const el = document.querySelector('.radd-new'); if (el) el.focus(); return; } const x = S.teachers.find(y => y.id === t.value); if (x) { const from = clsName(x.cls); rosterAssign(x, cid, role); toast(`${x.name} 선생님을 ${clsName(cid)} ${role}로 ${from && from !== clsName(cid) ? `옮겼어요 (원래 ${from})` : '넣었어요'}.`); } return; }
     if (t.dataset.abulk !== undefined && t.value) {
       const k = S.step; const A = S.alloc[k]; const g = A.groups.find(x => x.id === t.value); const L = allocLayout(k);
       const members = [...L.tray.students, ...L.tray.teachers.filter(x => homeClassOf(x))].filter(p => (homeClassOf(p) || '반 없음') === t.dataset.abulk);
