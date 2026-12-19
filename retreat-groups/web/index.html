@@ -719,7 +719,9 @@ function save() { if (!applyingShared) { S.dirty = true; if (typeof renderShare 
 window.addEventListener('pagehide', () => { if (saveT) flush(); });
 function adoptState(d) {
   S = Object.assign(blank(), d); ensureVersions(S); S.info = Object.assign(blank().info, d.info || {}); S.teachers.forEach(t => { if (t.role === '스탭') t.role = '내부스탭'; });
-  migrateOrg(S.info, S.teachers); if (!S.meta.start) { S.meta.start = RETREAT_START; S.meta.end = RETREAT_END; } Object.keys(PLACE).forEach(k => { if (S.meta[k] == null) S.meta[k] = PLACE[k]; }); ensureGenders(S);
+  migrateOrg(S.info, S.teachers); if (!S.meta.start) { S.meta.start = RETREAT_START; S.meta.end = RETREAT_END; } Object.keys(PLACE).forEach(k => { if (S.meta[k] == null) S.meta[k] = PLACE[k]; }); 
+  // '충원필요' 같은 빈자리 표시용 가짜 선생님은 명단에서 뺀다
+  const holes = S.teachers.filter(t => /^충원\s*필요/.test(t.name || '')).map(t => t.id); if (holes.length) purgeTeachers(holes);ensureGenders(S);
 }
 function load() {
   try { const raw = localStorage.getItem(STORE); if (!raw) return false; const d = JSON.parse(raw); if (!d || d.v !== 2) return false; adoptState(d); return true; } catch (e) { return false; }
