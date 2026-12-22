@@ -1,0 +1,205 @@
+셋|ms1b- green|lamb,wheat|field
+에녹|ml3w- white|star,staff|mount
+므두셀라|ms3w- brown|staff,tree|field
+노아|ml3w- brown|ark,dove|sea
+아브라함|ms3wk ochre|tent,stars|night
+사라|fv0gv purple|tent,baby|desert
+롯|ms2kt teal|city,lamb|desert
+하갈|fv0kv ochre|jar,well|desert
+이스마엘|ms1kk red|bow,camel|desert
+멜기세덱|ml2gc white|bread,cup|city
+이삭|ms0b- blue|ram,well|field
+리브가|fv0bv pink|jar,camel|desert
+에서|ml2r- brown|bow,stew|field
+야곱|ms2bk green|ladder,stone|night
+라헬|fl0kf pink|lamb,well|field
+레아|fv0bv teal|baby,wheat|camp
+라반|ms2gt purple|lamb,coins|camp
+르우벤|ms2k- blue|well,wheat|field
+유다 (야곱의 아들)|ms2bt red|staff,ring|field
+다말 (유다의 며느리)|fv0kv red|staff,ring|desert
+디나|fl0b- pink|flower,tent|camp
+요셉 (야곱의 아들)|ms0ke gold|wheat,coat|egypt
+베냐민|cs0b- green|cup,sack|desert
+보디발|ms0ke white|spear,pyramid|egypt
+에브라임과 므낫세|cs0k- blue&cs0b- red|pyramid,wheat|egypt
+욥|ml3g- grey|jar,stars|desert
+요게벳|fv0kv blue|basket,reeds|river
+모세|ml3g- red|tablets,bush|mount
+아론|ms3gm blue|censer,rod|temple
+미리암|fv0gv teal|tambourine,wave|sea
+십보라|fl0kb red|bird,lamb|desert
+이드로|ms3wt ochre|scroll,tent|camp
+브살렐|ms1bb teal|covenant,hammer|camp
+나답과 아비후|ms1km white&ms1bm white|censer,fire|camp
+고라|ms2kt purple|censer,crack|desert
+발람|ms2gt purple|donkey,scroll|mount
+비느하스|ms1km blue|spear,censer|camp
+갈렙|ms3wb ochre|grapes,mountain|mount
+여호수아|ms2bh red|sword,trumpet|city
+라합|fl0kb red|window,rope|city
+아간|ms1kk brown|coins,cloak|camp
+옷니엘|ms2bh blue|sword,shield|mount
+에훗|ms1k- green|sword,scroll|palace
+드보라|fv0kv purple|palm,scroll|field
+바락|ms2kh teal|shield,sword|mount
+야엘|fl0kb ochre|tent,hammer|camp
+기드온|ms1b- teal|trumpet,torch|night
+아비멜렉|ms1kc red|sword,millstone|city
+입다|ms2bh brown|sword,tambourine|mount
+삼손|ml2k- red|pillars,lion|temple
+들릴라|fl0kq purple|scissors,coins|palace
+룻|fv0bv green|wheat,basketw|field
+나오미|fv0gv grey|wheat,staff|field
+보아스|ms2gt blue|wheat,sandal|field
+한나|fv0bv blue|lamp,baby|temple
+엘리|ms3wm white|lamp,stool|temple
+사무엘|ml3w- blue|horn,lamp|temple
+사울|ms2kc red|spear,crownp|palace
+요나단|ms1bb teal|bow,arrows|field
+이새|ms3wk brown|lamb,sprout|field
+다윗|ms1rc blue|harp,sling|field
+골리앗|ms2kh grey|spear,shield|mount
+미갈|fl0kq teal|window,rope|palace
+아비가일|fv0bv pink|donkey,bread|field
+아브넬|ms2gh green|sword,shield|city
+요압|ms2kh red|sword,trumpet|city
+밧세바|fl0kq purple|vase,crownp|palace
+우리아|ms1kh brown|shield,letter|city
+나단|ms3gk ochre|lamb,scroll|palace
+암논|ms1bb red|ring,cup|palace
+다말 (다윗의 딸)|fl0b- purple|coat,bread|palace
+압살롬|ml1b- gold|tree,chariot|field
+아히도벨|ms3gt purple|scroll,donkey|city
+후새|ms2gk brown|letter,scroll|city
+므비보셋|ms1b- teal|crutch,bread|palace
+사독|ms2gm white|horn,covenant|temple
+아비아달|ms3km blue|covenant,censer|temple
+아삽|ms2bt green|cymbals,harp|temple
+솔로몬|ms2bc purple|temple,scroll|palace
+스바 여왕|fl0kc gold|camel,treasure|palace
+르호보암|ms1kc blue|yoke,crownp|palace
+여로보암|ms2bc green|calf,crownp|mount
+아사|ms2kc teal|brokenidol,crownp|mount
+여호사밧|ms2bc blue|trumpet,harp|mount
+아합|ms2kc purple|grapes,chariot|palace
+이세벨|fl0kc red|window,idol|palace
+나봇|ms2bk brown|grapes,scroll|field
+엘리야|ml3g- brown|fire,raven|mount
+사르밧 과부|fv0kv grey|jar,oil|city
+오바댜 (아합의 궁내대신)|ms2kt teal|cave,bread|mount
+엘리사|ms2bk ochre|cloak,oil|river
+나아만|ms1kh gold|wave,chariot|river
+게하시|ms1kb brown|coins,cloak|city
+예후|ms2kc red|chariot,bow|city
+아달랴|fv0gc purple|crownp,sword|palace
+여호야다|ms3wm white|crownp,spear|temple
+요아스|cs0bc blue|coinbox,hammer|temple
+요나|ms2b- teal|whale,boat|sea
+아모스|ms2kk brown|scales,fig|field
+호세아|ms2bk blue|heart,ring|city
+고멜|fl0kf red|heart,grapes|city
+웃시야|ms3gc purple|censer,tower|temple
+이사야|ms3wk blue|coal,scroll|temple
+미가|ms3gk green|citystar,scroll|night
+히스기야|ms2bc gold|sundial,letter|temple
+산헤립|ms3kc red|chariot,wallp|city
+므낫세 (유다 왕)|ms3gc grey|idol,chain|palace
+요시야|ms1bc teal|scroll,hammer|temple
+훌다|fv0gv purple|scroll,lamp|city
+스바냐|ms2bk teal|trumpet,scroll|city
+나훔|ms2kk ochre|wallp,wave|city
+하박국|ms3gk green|tower,fig|night
+요엘|ms2bk red|locust,fire|field
+예레미야|ms3g- grey|yoke,scroll|city
+바룩|ms1bt blue|scroll,ink|city
+시드기야|ms2kc brown|chain,wallp|city
+다니엘|ms1kt blue|lion,window|prison
+사드락·메삭·아벳느고|ms1kt red&ms1bt blue&ms1kt green|fire,fire|babylon
+느부갓네살|ms3kc gold|statue,wallp|babylon
+벨사살|ms2kc purple|writing,cup|babylon
+에스겔|ms3gt teal|bones,wheel|desert
+고레스|ms2kc teal|scroll,temple|palace
+스룹바벨|ms2bt green|plumb,temple|city
+예수아|ms3gm white|altar,temple|temple
+학개|ms3wk ochre|hammer,temple|city
+스가랴 (선지자)|ms2bk blue|lampstand,olive|night
+에스더|fl0kc pink|scepter,scroll|palace
+모르드개|ms2gt brown|horse,scroll|city
+하만|ms2kt red|dice,ring|palace
+아하수에로|ms3kc purple|scepter,cup|palace
+와스디|fl0bc teal|crownp,cup|palace
+에스라|ms3wt white|scroll,ink|city
+느헤미야|ms2bt teal|wallp,trowel|city
+산발랏|ms2kt purple|wallp,letter|mount
+말라기|ms3wk brown|scroll,sun|temple
+예수|jl1b- white|cross,lamb|field
+마리아 (예수의 어머니)|fv0bv blue|manger,star|night
+요셉 (마리아의 남편)|ms2bk brown|hammer,plank|city
+사가랴|ms3wm white|censer,tabletj|temple
+엘리사벳|fv0gv green|baby,olive|field
+세례 요한|ml2k- brown|locust,wave|river
+시므온|ms3wk grey|baby,dove|temple
+안나|fv0wv grey|lamp,dove|temple
+헤롯 대왕|ms3gc red|crownp,star|palace
+헤롯 안디바|ms2kc purple|cup,crownp|palace
+헤로디아|fl0kq red|cup,mirror|palace
+베드로|ms2g- blue|keys,rooster|sea
+안드레|ms2b- green|fish,net|sea
+야고보 (세베대의 아들)|ms1k- red|boat,net|sea
+요한 (사도)|ml0b- green|scroll,eagle|sea
+빌립 (사도)|ms1b- ochre|bread,fish|field
+바돌로매|ms2k- white|fig,scroll|field
+도마|ms1b- teal|hand,spear|city
+마태|ms2kt purple|coins,ink|city
+야고보 (알패오의 아들)|ms1r- grey|staff,scroll|field
+다대오|ms2b- red|scroll,flame|city
+시몬 (열심당원)|ms1kb brown|torch,scroll|mount
+가룟 유다|ms1k- grey|bag,coins|night
+막달라 마리아|fl0rv red|oil,tomb|field
+마르다|fv0kv ochre|stew,bread|city
+마리아 (베다니)|fl0b- teal|oil,flower|city
+나사로|ms1b- white|tomb,bandage|field
+니고데모|ms3gt purple|lamp,scroll|night
+사마리아 여인|fv0kv pink|well,jar|field
+삭개오|ms1kt green|sycamore,coins|city
+바디매오|ms2b- brown|cloak,sun|city
+야이로|ms2gt blue|bed,scroll|city
+가야바|ms3gm purple|scroll,cloak|temple
+빌라도|ms0gl white|basin,column|palace
+바라바|ml2k- grey|chain,dagger|prison
+구레네 시몬|ms1kb red|cross,basket|city
+아리마대 요셉|ms2gt teal|tomb,bandage|field
+맛디아|ms1b- green|dice,scroll|city
+스데반|ms1b- white|stones,laurelp|city
+빌립 (전도자)|ms1k- teal|chariot,scroll|desert
+시몬 (마술사)|ms2kt purple|coins,star|city
+아나니아와 삽비라|ms1kt brown&fv0bv pink|bag,coins|city
+가말리엘|ms3wt grey|scroll,lamp|temple
+바울|mb2k- red|letter,ship|sea
+아나니아 (다메섹)|ms2gk green|hand,sun|city
+바나바|ms2b- ochre|coins,bread|city
+마가|ms0b- blue|scroll,lion|city
+누가|ms1gb white|medicine,scroll|city
+다비다|fv0bv purple|needle,coat|city
+고넬료|ms0kh red|shield,dove|city
+헤롯 아그립바 1세|ms1kc gold|crownp,chain|palace
+로데|gl0rf pink|door,lamp|night
+야고보 (주의 형제)|ms3bk white|scroll,column|city
+유다 (주의 형제)|ms2bk teal|letter,flame|city
+실라|ms1k- ochre|chain,note|prison
+디모데|ms0b- green|letter,scroll|city
+디도|ms1r- blue|letter,ship|sea
+루디아|fv0kv purple|cloth,wave|river
+브리스길라와 아굴라|fv0bv teal&ms1kb ochre|tent,needle|city
+아볼로|ms1bt blue|scroll,plant|city
+유두고|ms0k- green|window,lamp|night
+벨릭스|ms0kl purple|bag,column|palace
+베스도|ms0gl red|letter,column|palace
+헤롯 아그립바 2세|ms2kc teal|scepter,column|palace
+뵈뵈|fv0kv green|letter,ship|sea
+에바브로디도|ms1b- brown|gift,staff|mount
+빌레몬|ms2gt green|letter,door|city
+오네시모|ms0k- ochre|letter,sandal|mount
+두기고|ms2kb blue|letter,ship|sea
+데마|ms1r- grey|sack,city|mount

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>성경 인물 사전</title>
+<meta name="claude:search" content="구약부터 신약까지 성경 인물을 찾아보는 한국어 사전. 이름, 성경의 책·장·절, 사건의 세 가지 방법으로 인물을 찾고 생애 요약, 이름의 뜻, 관련 구절과 인물을 읽는다. 인물마다 삽화가 있고 시대별 스테인드글라스 창으로 골라 볼 수 있다. Bible character dictionary, 성경 인물 검색.">
+<meta name="description" content="구약부터 신약까지 성경 인물 209명을 이름, 장·절, 사건으로 찾아보는 그림 사전">
+<meta property="og:title" content="성경 인물 사전"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:description" content="구약부터 신약까지 성경 인물 209명을 이름, 장·절, 사건으로 찾아보는 그림 사전">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 62V26Q14 6 32 2 50 6 52 26V62z' fill='%2326409c'/%3E%3Cpath d='M28 52V32H18V24H28V14H36V24H46V32H36V52z' fill='%23fff3d2'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0c18);--ink:light-dark(#241322,#f5eaf2);--sub:light-dark(#6a5367,#c3abbd);--line:light-dark(#e3d7e0,#46293f);--soft:light-dark(#f7f0f5,#2a1526);--red:light-dark(#b3123a,#ff8fa6);--plum:#3d1238;--on:light-dark(#3d1238,#f5eaf2);--onink:light-dark(#fff,#2a0d26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",serif;line-height:1.2;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:start}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--plum);color:#fff;padding-block:28px 24px}header :focus-visible{outline-color:#fff}
+h1{font-size:clamp(32px,5vw,50px)}header p{margin:8px 0 20px;color:#ecd6e6}
+#wins{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(8px,1.4vw,18px)}
+#wins{align-items:start}#wins button{padding:0;text-align:center;font-size:14px;line-height:1.35;color:#fff;border-radius:8px}
+#wins svg{display:block;width:100%;margin-bottom:6px}
+#wins.on button:not([aria-pressed=true]) svg{opacity:.35}#wins [aria-pressed=true]{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+nav button{padding:14px 4px;text-align:center;font-weight:600;font-size:17px;color:var(--sub);border-bottom:4px solid transparent}
+nav [aria-selected=true]{color:var(--red);border-color:var(--red)}
+form{display:flex;gap:8px;margin-top:18px}
+input,select{font-size:16px;height:48px;padding:0 14px;border:1.5px solid var(--sub);border-radius:8px;background:var(--bg);width:100%}
+.btn{flex:none;min-height:48px;padding:0 16px;border-radius:8px;background:var(--on);color:var(--onink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--soft)}
+.chips [aria-pressed=true]{background:var(--on);color:var(--onink);font-weight:600}
+#cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:16px 60px}
+#cnt{color:var(--sub);margin:0 0 6px;font-size:15px}
+#list>h2{font-size:20px;padding:20px 0 6px;border-bottom:2px solid var(--on)}
+ul{list-style:none;margin:0;padding:0}
+#list>ul>li{border-bottom:1px solid var(--line)}
+.p{display:block;width:100%;padding:10px 8px;min-height:44px}
+.p b{font-weight:600;font-size:17px}.p span{display:block;color:var(--sub);font-size:15px;line-height:1.45}
+.p i{font-style:normal;float:right;color:var(--red);font-size:14px;font-weight:500;padding-left:8px}
+@media(hover:hover){.p:hover{background:var(--soft)}}.p[aria-current]{background:var(--soft)}.p[aria-current] b{color:var(--red)}
+.ev{padding:16px 0}.ev h3{font-size:20px}.ev>p{margin:4px 0 8px}
+.ref{color:var(--red);font-weight:500;padding:10px 12px 10px 0;min-height:44px}
+.two{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+#side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+#d{border-radius:12px;overflow:hidden;background:var(--soft);scroll-margin-top:12px}
+#d>div{padding:4px 20px 20px}
+#d .top{color:#fff;padding:22px 20px;display:grid;grid-template-columns:1fr 72px;gap:16px;align-items:center}
+#d .top svg{width:72px;display:block}#d .top h2{font-size:clamp(28px,3.4vw,36px)}#d .top p{margin:6px 0 0}
+#d h3{font-size:17px;margin-top:18px}#d .p:hover{background:var(--bg)}
+#d .x{color:var(--sub);font-size:15px;margin:12px 0 0}
+.pic{display:block;width:100%}.ev>.pic{border-radius:10px;margin:10px 0 4px}.th{float:left;width:52px;margin-right:12px;border-radius:50%;overflow:hidden}.p:has(.th){display:flow-root}#d .top .th{float:none;width:72px;margin:0;border:2px solid #fff}
+#chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:12px 0}
+#chs button{height:44px;text-align:center;border-radius:6px;background:var(--soft);font-weight:600}
+#chs button:disabled{background:none;color:var(--sub);font-weight:400;cursor:default;opacity:.65}
+#chs [aria-pressed=true]{background:var(--on);color:var(--onink)}
+#pick .r{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:12px}#pick label{font-size:15px;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--sub);font-size:15px}footer p{margin:0;max-width:70ch}
+@media(max-width:640px){#wins{grid-template-columns:repeat(4,minmax(0,1fr))}#wins svg{width:76%;margin-inline:auto}#cols{grid-template-columns:minmax(0,1fr)}#side{display:none}#list #d{margin:4px 0 14px}nav button{font-size:16px}}
+</style></head><body>
+<header><div class="w"><h1>성경 인물 사전</h1><p>구약에서 신약까지, 이름과 장·절과 사건으로 만나는 사람들</p><div id="wins" role="group" aria-label="시대 고르기"></div></div></header>
+<main class="w">
+<nav role="tablist"><button role="tab" id="t-names">이름으로</button><button role="tab" id="t-chapters">장·절로</button><button role="tab" id="t-events">사건으로</button></nav>
+<form id="f"><input id="q" type="search" autocomplete="off"><button class="btn" id="rand" type="button">아무나 보기</button></form>
+<div class="chips" id="cats" role="group" aria-label="분류"></div>
+<div id="pick"><div class="r"><label>성경<select id="book"></select></label><label>절 (선택)<input id="vs" inputmode="numeric" maxlength="3" placeholder="예: 5"></label></div><div id="chs" role="group" aria-label="장 고르기"></div></div>
+<div id="cols"><section><p id="cnt" aria-live="polite"></p><div id="list"></div></section><aside id="side"><article id="d" tabindex="-1"></article></aside></div>
+</main>
+<footer><div class="w"><p>인물마다 대표 구절을 골라 실었으며, 이름이 나오는 모든 구절을 담은 것은 아닙니다. 인명과 지명은 개역개정 표기를 따랐고 설명은 풀어 쓴 요약입니다. 이름의 뜻은 어원이 비교적 분명한 경우에만 적었습니다.</p></div></footer>
+<script type="text/plain" id="P">
+@@P@@</script><script type="text/plain" id="E">
+@@E@@</script><script type="text/plain" id="L">
+@@L@@</script>
+<script>{
+const $=i=>document.getElementById(i),rows=i=>$(i).textContent.trim().split('\n').map(l=>l.split('|'));
+const ERA=[['태초와 족장','#2f7d4a','#7fbf6a','#d9a62e'],['출애굽과 광야','#b8541c','#e08a35','#f0c25a'],['정복과 사사','#6b4aa0','#9a78c9','#d46a8c'],['통일 왕국','#b3123a','#d9455f','#e8b13c'],['분열 왕국','#1f5fa8','#4a90cf','#d9455f'],['포로와 귀환','#0f7a7d','#3fa9a5','#e0b04a'],['예수님과 복음서','#26409c','#4c6fd0','#f0c75c'],['초대 교회','#8a2f7d','#c05aa8','#58a7d6']];
+const S='stroke="#1d0a1b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const ICON=[
+`<path d="M46 122q3-24 0-46h9q-3 22 2 46z" fill="#8a5a33"/><path d="M50 32c-17 0-24 13-20 23-9 8-1 25 14 22 4 5 12 5 15 0 15 3 22-13 13-22 4-12-6-23-22-23z" fill="#d6efb4"/><g fill="#d1203f"><circle cx="41" cy="52" r="5"/><circle cx="60" cy="49" r="5"/><circle cx="51" cy="66" r="5"/></g>`,
+`<path d="M20 116V64q0-15 15-15t15 15v52zM50 116V64q0-15 15-15t15 15v52z" fill="#f3e6cf"/><path d="M28 70h14M28 81h14M28 92h14M28 103h14M58 70h14M58 81h14M58 92h14M58 103h14" fill="none"/>`,
+`<path d="M50 24l8 14v52H42V38z" fill="#eef1f8"/><path d="M50 36v50" fill="none"/><path d="M28 90h44v9H28z" fill="#f0c25a"/><path d="M45 99h10v18H45z" fill="#8a5a33"/><circle cx="50" cy="121" r="6" fill="#f0c25a"/>`,
+`<path d="M20 100l-5-46 20 20 15-32 15 32 20-20-5 46z" fill="#ffd968"/><path d="M20 100h60v13H20z" fill="#f0b63a"/><circle cx="50" cy="90" r="5" fill="#d1203f"/><circle cx="33" cy="91" r="4" fill="#3f7fd0"/><circle cx="67" cy="91" r="4" fill="#3f7fd0"/>`,
+`<path d="M52 28c5 20 26 27 23 54-2 20-14 30-26 30S24 101 25 82c1-14 10-19 12-31 6 4 9 9 9 15 7-9 9-22 6-38z" fill="#f58a2c"/><path d="M51 66c2 11 12 15 10 28-1 8-6 13-12 13s-12-6-11-14c1-7 6-9 7-15 3 2 4 4 4 7 3-5 3-12 2-19z" fill="#ffe27a"/>`,
+`<path d="M16 120V56h12v10h10V56h24v10h10V56h12v64z" fill="#efd9b0"/><path d="M38 120V96q0-13 12-13t12 13v24z" fill="#5b3a2a"/><path d="M16 78h68M16 92h22M62 92h22M16 106h22M62 106h22M27 66v12M73 66v12" fill="none"/>`,
+`<path d="M44 124V80H24V67h20V46h12v21h20v13H56v44z" fill="#fff3d2"/><path d="M50 12l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#ffe27a"/>`,
+`<path d="M14 98h72q-6 20-20 20H34q-14 0-20-20z" fill="#a86a3a"/><path d="M48 32h4v66h-4z" fill="#5b3a2a"/><path d="M55 38q24 24 24 52H55z" fill="#fff6e6"/><path d="M45 48q-22 18-24 42h24z" fill="#ffe0a0"/>`];
+@@ART@@let uid=0;
+const win=e=>{const c=ERA[e],id='k'+uid++;let r='';for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+Math.PI/6,f=n=>`${(50+130*Math.cos(n)).toFixed(0)} ${(74+130*Math.sin(n)).toFixed(0)}`;r+=`<path d="M50 74L${f(a)} ${f(b)}z" fill="${c[1+[0,1,0,2][i%4]]}"/>`}
+return `<svg viewBox="0 0 100 146" aria-hidden="true"><clipPath id="${id}"><path d="M4 142V56Q6 16 50 4 94 16 96 56v86z"/></clipPath><g clip-path="url(#${id})" ${S}>${r}<circle cx="50" cy="76" r="50" fill="${c[1]}"/>${ICON[e]}</g><path d="M4 142V56Q6 16 50 4 94 16 96 56v86z" fill="none" stroke="#1d0a1b" stroke-width="5"/><path d="M1.500 144.500V56Q3 14 50 1.500 97 14 98.500 56v88.500z" fill="none" stroke="#e9cfe2" stroke-width="1.500"/></svg>`};
+const BK='창=창세기=50 출=출애굽기=40 레=레위기=27 민=민수기=36 신=신명기=34 수=여호수아=24 삿=사사기=21 룻=룻기=4 삼상=사무엘상=31 삼하=사무엘하=24 왕상=열왕기상=22 왕하=열왕기하=25 대상=역대상=29 대하=역대하=36 스=에스라=10 느=느헤미야=13 에=에스더=10 욥=욥기=42 시=시편=150 잠=잠언=31 전=전도서=12 아=아가=8 사=이사야=66 렘=예레미야=52 애=예레미야애가=5 겔=에스겔=48 단=다니엘=12 호=호세아=14 욜=요엘=3 암=아모스=9 옵=오바댜=1 욘=요나=4 미=미가=7 나=나훔=3 합=하박국=3 습=스바냐=3 학=학개=2 슥=스가랴=14 말=말라기=4 마=마태복음=28 막=마가복음=16 눅=누가복음=24 요=요한복음=21 행=사도행전=28 롬=로마서=16 고전=고린도전서=16 고후=고린도후서=13 갈=갈라디아서=6 엡=에베소서=6 빌=빌립보서=4 골=골로새서=4 살전=데살로니가전서=5 살후=데살로니가후서=3 딤전=디모데전서=6 딤후=디모데후서=4 딛=디도서=3 몬=빌레몬서=1 히=히브리서=13 약=야고보서=5 벧전=베드로전서=5 벧후=베드로후서=3 요일=요한일서=5 요이=요한이서=1 요삼=요한삼서=1 유=유다서=1 계=요한계시록=22'.split(' ').map(s=>s.split('=')).map(([a,n,c])=>({a,n,c:+c}));
+const bk=a=>BK.find(b=>b.a===a||b.n===a);
+// 구절 문자열 → [{b,c1,v1,c2,v2,t}]
+const parse=s=>{let b='';return s.split('; ').map(t=>{const m=t.match(/^(?:([가-힣]+) )?(\d+)(?::(\d+))?(?:–(\d+)(?::(\d+))?)?(장|편)?$/);if(!m||(m[1]&&!bk(m[1])))throw Error('ref '+t);b=m[1]||b;const c1=+m[2],v1=+m[3]||0;let c2=c1,v2=v1;if(m[4]){if(m[5]){c2=+m[4];v2=+m[5]}else if(v1)v2=+m[4];else c2=+m[4]}
+return{b,c1,v1,c2,v2,t:b+' '+t.replace(/^[가-힣]+ /,'')}})};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const PP=rows('P').map((r,i)=>({i,n:r[0],en:r[1],e:r[2]-1,c:r[3].split(','),role:r[4],mean:r[5],d:r[6],refs:parse(r[7]),rel:r[8]?r[8].split(','):[],id:slug(r[1])}));
+const by=Object.fromEntries(PP.map(p=>[p.n,p]));
+const EE=rows('E').map((r,i)=>({i,n:r[0],e:r[1]-1,refs:parse(r[2]),d:r[3],p:r[4].split(',').map(n=>by[n])}));
+for(const p of PP)for(const n of p.rel)if(!by[n].rel.includes(p.n))by[n].rel.push(p.n);
+const span=(r,b,c)=>r.b===b&&c>=r.c1&&c<=r.c2?[c===r.c1&&r.v1?r.v1:1,r.v2&&c===r.c2?r.v2:999]:null;
+const vtxt=([a,z])=>z===999?(a===1?'장 전체':a+'절부터'):a===z?a+'절':`${a}–${z}절`;
+const CATS=[['','전체'],['ot','구약'],['nt','신약'],['12','열두 제자'],['w','여성'],['k','왕'],['p','선지자'],['j','사사'],['s','제사장'],['a','사도']];
+const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=s=>[...s].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CH[Math.floor(n/588)]:c}).join('');
+const nz=s=>s.toLowerCase().replace(/[\s·()]/g,'');
+let s={tab:'names',era:-1,cat:'',q:'',b:'창',ch:22,v:'',cur:'abraham'};
+const cur=()=>PP.find(p=>p.id===s.cur);
+const pb=(p,tag='')=>`<button class="p" data-p="${p.id}"${p.id===s.cur?' aria-current="true"':''}>${th(p)}${tag?`<i>${tag}</i>`:''}<b>${p.n}</b><span>${p.role}</span></button>`;
+const th=p=>`<div class="th">${ART[p.id]?.[1]?pic(...ART[p.id]):thumb[p.n]||=alone(p.n,1)}</div>`,thumb={};
+const rb=r=>`<button class="ref" data-r="${r.b},${r.c1},${r.v1||''}">${r.t}</button>`;
+const inCat=p=>!s.cat||(s.cat==='ot'?p.e<6:s.cat==='nt'?p.e>5:s.cat==='12'?p.e===6&&p.c.includes('a'):p.c.includes(s.cat));
+const score=(p,q)=>{const n=nz(p.n);if(!q)return 1;if(n.startsWith(q))return 4;if(n.includes(q)||p.en.toLowerCase().includes(q))return 3;if(/^[ㄱ-ㅎ]+$/.test(q))return cho(n).startsWith(q)?3:0;return nz(p.role+p.d+p.mean).includes(q)?1:0};
+const eraName=e=>`${ERA[e][0]} · ${e<6?'구약':'신약'}`;
+const evCard=e=>`<li class="ev" id="ev${e.i}"><h3>${e.n}</h3>${EVART[e.n]?pic(EVART[e.n]):''}<div>${e.refs.map(rb).join('')}</div><p>${e.d}</p><div class="two">${e.p.map(p=>pb(p)).join('')}</div></li>`;
+const group=(a,f)=>{let h='',k=null;for(const x of a){if(x.e!==k){h+=(k===null?'':'</ul>')+`<h2>${eraName(x.e)}</h2><ul>`;k=x.e}h+=f(x)}return h?h+'</ul>':''};
+const has=(b,c)=>PP.some(p=>p.refs.some(r=>span(r,b,c)))||EE.some(e=>e.refs.some(r=>span(r,b,c)));
+$('book').innerHTML=[[0,39,'구약'],[39,66,'신약']].map(([a,z,n])=>`<optgroup label="${n}">${BK.slice(a,z).map(b=>{const o=Array.from({length:b.c},(_,i)=>i+1).some(c=>has(b.a,c));return`<option value="${b.a}"${o?'':' disabled'}>${b.n}${o?'':' (실린 인물 없음)'}</option>`}).join('')}</optgroup>`).join('');
+const readRef=q=>{const m=q.trim().match(/^([가-힣]+)\s*(\d+)\s*[장편]?\s*(?::?\s*(\d+)\s*절?)?$/),b=m&&bk(m[1]);return b&&+m[2]>=1&&+m[2]<=b.c?{b:b.a,ch:+m[2],v:m[3]||''}:null};
+function chapters(){
+ const b=bk(s.b),v=+s.v||0,u=s.b==='시'?'편':'장',hit=r=>{const x=span(r,s.b,s.ch);return x&&(!v||(v>=x[0]&&v<=x[1]))?x:null};
+ $('book').value=s.b;if($('vs').value!==s.v)$('vs').value=s.v;
+ $('chs').innerHTML=Array.from({length:b.c},(_,i)=>i+1).map(c=>`<button data-c="${c}" aria-pressed="${c===s.ch}"${has(s.b,c)?'':' disabled'}>${c}</button>`).join('');
+ const m=new Map(),ev=EE.filter(e=>e.refs.some(hit));
+ const add=(p,x)=>m.set(p,[...m.get(p)||[],x]);
+ for(const p of PP)for(const r of p.refs){const x=hit(r);if(x)add(p,x)}
+ for(const e of ev)if(e.refs.length===1&&e.refs[0].c1===e.refs[0].c2)for(const r of e.refs){const x=hit(r);if(x)for(const p of e.p)if(!m.has(p)||m.get(p).ev){add(p,x);m.get(p).ev=1}}
+ const a=[...m].map(([p,l])=>{const n=l.filter(x=>x[1]!==999);return[p,(n.length?n:l.slice(0,1)).sort((x,y)=>x[0]-y[0])]}).sort((x,y)=>x[1][0][0]-y[1][0][0]||x[1][0][1]-y[1][0][1]);
+ $('cnt').textContent=`${b.n} ${s.ch}${u}${v?` ${v}절`:''} · 인물 ${a.length}명`;
+ return (a.length?`<ul>${a.map(([p,x])=>`<li>${pb(p,[...new Set(x.map(vtxt))].join(', '))}</li>`).join('')}</ul>`:ev.length?'':'<p>이 구절에 실린 인물이 없습니다. 절을 비우거나 진하게 표시된 다른 장을 골라 보세요.</p>')+(ev.length?`<h2>이 장의 사건</h2><ul>${ev.map(e=>`<li><button class="p" data-e="${e.i}"><b>${e.n}</b><span>${e.d}</span></button></li>`).join('')}</ul>`:'')}
+function draw(){
+ $('side').append($('d'));
+ for(const t of['names','chapters','events'])$('t-'+t).setAttribute('aria-selected',s.tab===t);
+ const ch=s.tab==='chapters',q=nz(s.q);
+ $('cats').hidden=s.tab!=='names';$('pick').hidden=!ch;
+ $('q').placeholder=ch?'예: 창 22:5, 요한복음 3장':s.tab==='events'?'사건이나 인물 이름':'이름 검색 (다윗, ㄷㅇ)';$('q').setAttribute('aria-label',$('q').placeholder);
+ if($('q').value!==s.q)$('q').value=s.q;
+ $('wins').className=s.era>=0&&!ch?'on':'';[...$('wins').children].forEach((b,i)=>b.setAttribute('aria-pressed',!ch&&i===s.era));
+ [...$('cats').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s.cat));
+ let h;
+ if(ch)h=chapters();
+ else if(s.tab==='events'){const a=EE.filter(e=>(s.era<0||e.e===s.era)&&(!q||nz(e.n+e.d).includes(q)||e.p.some(p=>score(p,q)>1)));$('cnt').textContent=`사건 ${a.length}가지`;h=group(a,evCard)}
+ else{let a=PP.filter(p=>(s.era<0||p.e===s.era)&&inCat(p)).map(p=>[score(p,q),p]).filter(x=>x[0]);$('cnt').textContent=`인물 ${a.length}명`;
+  h=q?(a.sort((x,y)=>y[0]-x[0]||x[1].i-y[1].i),a.length?`<ul>${a.map(x=>`<li>${pb(x[1])}</li>`).join('')}</ul>`:''):group(a.map(x=>x[1]),p=>`<li>${pb(p)}</li>`)}
+ $('list').innerHTML=h||'<p>찾는 결과가 없습니다. 다른 이름으로 검색하거나 시대와 분류를 풀어 보세요.</p>';
+}
+function detail(){
+ const p=cur(),ev=EE.filter(e=>e.p.includes(p));
+ $('d').innerHTML=`${ART[p.id]?pic(ART[p.id][0]):alone(p.n)}<div class="top" style="background:linear-gradient(#0005,#0005),${ERA[p.e][1]}"><div><h2>${p.n}</h2><p>${p.en}</p><p><b>${p.role}</b></p></div>${th(p)}</div><div><p class="x">${eraName(p.e)}${p.mean?` · 이름의 뜻: ${p.mean}`:''}</p><p>${p.d}</p><h3>대표 구절</h3><div>${p.refs.map(rb).join('')}</div>${ev.length?`<h3>등장하는 사건</h3><div class="chips">${ev.map(e=>`<button style="background:var(--bg)" data-e="${e.i}">${e.n}</button>`).join('')}</div>`:''}${p.rel.length?`<h3>관련 인물</h3><div class="two">${p.rel.map(n=>pb(by[n])).join('')}</div>`:''}</div>`;
+}
+const narrow=()=>matchMedia('(max-width:640px)').matches,calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+function open(id,from){
+ s.cur=id;const inside=from&&from.closest('#d');let li=from&&!inside&&from.closest('li');
+ if(!li||narrow()&&inside){$('side').append($('d'));const f=()=>$('list').querySelector(`[data-p="${id}"]`)?.closest('li');li=f();if(!li){Object.assign(s,{tab:'names',era:-1,cat:'',q:''});draw();li=f()}}
+ document.querySelectorAll('#list .p[data-p]').forEach(b=>b.dataset.p===id?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ detail();
+ if(narrow()){li.append($('d'));$('d').scrollIntoView({behavior:calm(),block:'start'})}else{$('side').append($('d'));$('side').scrollTop=0;if(!from)li.scrollIntoView({block:'nearest'})}
+ if(location.hash.slice(1)!==id)location.hash=id;
+}
+const tab=t=>{s.tab=t;draw();if(location.hash!=='#'+t)location.hash=t};
+function toRef(r){Object.assign(s,r,{q:''});tab('chapters');$('pick').scrollIntoView({behavior:calm(),block:'start'})}
+function route(){const h=location.hash.slice(1);if(['names','chapters','events'].includes(h)){if(s.tab!==h){s.tab=h;draw()}}else if(h!==s.cur&&PP.some(p=>p.id===h))open(h)}
+$('wins').innerHTML=ERA.map((e,i)=>`<button type="button">${win(i)}${e[0]}</button>`).join('');
+$('cats').innerHTML=CATS.map(c=>`<button type="button" data-k="${c[0]}">${c[1]} ${(s.cat=c[0],PP.filter(inCat).length)}</button>`).join('');
+[...$('wins').children].forEach((b,i)=>b.onclick=()=>{if(s.tab==='chapters'){Object.assign(s,[{b:'창',ch:1},{b:'출',ch:2},{b:'수',ch:2},{b:'삼상',ch:9},{b:'왕상',ch:12},{b:'단',ch:1},{b:'마',ch:1},{b:'행',ch:1}][i],{v:''});if(!has(s.b,s.ch))s.ch=2}else{s.era=s.era===i?-1:i;s.q='';if(none())s.cat=''}draw()});
+s.cat='';
+const none=()=>!PP.some(p=>(s.era<0||p.e===s.era)&&inCat(p));
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){s.cat=b.dataset.k;s.q='';if(!s.cat||none())s.era=-1;draw()}};
+for(const t of['names','chapters','events'])$('t-'+t).onclick=()=>{s.q='';tab(t)};
+$('q').oninput=()=>{s.q=$('q').value;const r=readRef(s.q);if(r){Object.assign(s,r);s.tab='chapters'}else if(s.tab==='chapters'&&s.q&&!/\d/.test(s.q)&&!BK.some(b=>b.a===s.q.trim()||b.n.startsWith(s.q.trim())))s.tab='names';draw()};
+$('f').onsubmit=e=>{e.preventDefault();const b=$('list').querySelector('[data-p]');if(b&&s.q)open(b.dataset.p,b)};
+$('rand').onclick=()=>open(PP[Math.floor(Math.random()*PP.length)].id);
+$('book').onchange=()=>{s.b=$('book').value;s.v='';s.q='';s.ch=1;while(!has(s.b,s.ch))s.ch++;draw()};
+$('vs').oninput=()=>{s.v=$('vs').value.replace(/\D/g,'');s.q='';draw()};
+$('chs').onclick=e=>{const b=e.target.closest('button');if(b){s.ch=+b.dataset.c;s.v='';s.q='';draw()}};
+$('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p)open(b.dataset.p,b);
+ else if(b.dataset.r){const[x,c]=b.dataset.r.split(',');toRef({b:x,ch:+c,v:''})}
+ else if(b.dataset.e){Object.assign(s,{era:-1,q:''});tab('events');$('ev'+b.dataset.e).scrollIntoView({behavior:calm(),block:'start'})}};
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#list',PP.map(p=>({이름:p.n,영문:p.en,시대:eraName(p.e),소개:p.role,설명:p.d,구절:p.refs.map(r=>r.t).join('; ')}))));
+const start=d=>{if(d&&d.tab&&PP.some(p=>p.id===d.cur))Object.assign(s,d);draw();detail();route()};
+const H=window.claude?.hot;H?.snapshot?.(()=>s);H?.ready?H.ready(start):start(H?.data);
+}</script></body></html>
