@@ -146,7 +146,7 @@ function draw(){
 }
 function detail(){
  const p=cur(),ev=EE.filter(e=>e.p.includes(p));
- $('d').innerHTML=`${ART[p.id]?pic(ART[p.id][0]):alone(p.n)}<div class="top" style="background:linear-gradient(#0005,#0005),${ERA[p.e][1]}"><div><h2>${p.n}</h2><p>${p.en}</p><p><b>${p.role}</b></p></div>${th(p)}</div><div><p class="x">${eraName(p.e)}${p.mean?` · 이름의 뜻: ${p.mean}`:''}</p><p>${p.d}</p><h3>대표 구절</h3><div>${p.refs.map(rb).join('')}</div>${ev.length?`<h3>등장하는 사건</h3><div class="chips">${ev.map(e=>`<button style="background:var(--bg)" data-e="${e.i}">${e.n}</button>`).join('')}</div>`:''}${p.rel.length?`<h3>관련 인물</h3><div class="two">${p.rel.map(n=>pb(by[n])).join('')}</div>`:''}</div>`;
+ $('d').innerHTML=`${ART[p.id]?pic(ART[p.id][0]):alone(p.n)}<div class="top" style="background:linear-gradient(#0005,#0005),${ERA[p.e][1]}"><div><h2>${p.n}</h2><p>${p.en}</p><p><b>${p.role}</b></p></div>${th(p)}</div><div><p class="x">${eraName(p.e)}${p.mean?` · 이름의 뜻: ${p.mean}`:''}</p>${p.d.split('¶').map(x=>`<p>${x}</p>`).join('')}<h3>대표 구절</h3><div>${p.refs.map(rb).join('')}</div>${ev.length?`<h3>등장하는 사건</h3><div class="chips">${ev.map(e=>`<button style="background:var(--bg)" data-e="${e.i}">${e.n}</button>`).join('')}</div>`:''}${p.rel.length?`<h3>관련 인물</h3><div class="two">${p.rel.map(n=>pb(by[n])).join('')}</div>`:''}</div>`;
 }
 const narrow=()=>matchMedia('(max-width:640px)').matches,calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function open(id,from){
@@ -178,7 +178,7 @@ $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.r){const[x,c]=b.dataset.r.split(',');toRef({b:x,ch:+c,v:''})}
  else if(b.dataset.e){Object.assign(s,{era:-1,q:''});tab('events');$('ev'+b.dataset.e).scrollIntoView({behavior:calm(),block:'start'})}};
 addEventListener('hashchange',route);
-addEventListener('claude:export',e=>e.detail.setRows('#list',PP.map(p=>({이름:p.n,영문:p.en,시대:eraName(p.e),소개:p.role,설명:p.d,구절:p.refs.map(r=>r.t).join('; ')}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',PP.map(p=>({이름:p.n,영문:p.en,시대:eraName(p.e),소개:p.role,설명:p.d.replace(/¶/g,' '),구절:p.refs.map(r=>r.t).join('; ')}))));
 const start=d=>{if(d&&d.tab&&PP.some(p=>p.id===d.cur))Object.assign(s,d);draw();detail();route()};
 const H=window.claude?.hot;H?.snapshot?.(()=>s);H?.ready?H.ready(start):start(H?.data);
 }</script></body></html>

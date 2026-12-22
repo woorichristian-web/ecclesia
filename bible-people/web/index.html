@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--sub)
 </main>
 <footer><div class="w"><p>인물마다 대표 구절을 골라 실었으며, 이름이 나오는 모든 구절을 담은 것은 아닙니다. 인명과 지명은 개역개정 표기를 따랐고 설명은 풀어 쓴 요약입니다. 이름의 뜻은 어원이 비교적 분명한 경우에만 적었습니다.</p></div></footer>
 <script type="text/plain" id="P">
-아담|Adam|1|x|첫 사람|사람, 흙|하나님이 흙으로 빚고 생기를 불어넣으신 첫 사람. 에덴동산을 맡았으나 금지된 열매를 먹고 쫓겨났다. 신약은 그를 그리스도와 대비되는 인물로 다룬다.|창 2–5장; 롬 5:12–21; 고전 15:45|하와,가인,아벨,셋
+아담|Adam|1|x|첫 사람|사람, 흙|하나님이 흙으로 빚고 코에 생기를 불어넣으신 첫 사람. 에덴동산을 돌보고 지키는 일을 맡아 온갖 짐승의 이름을 지었고, 자신의 갈빗대로 지음받은 하와를 아내로 맞았다.¶선악을 알게 하는 나무의 열매만은 먹지 말라는 명령을 받았으나, 하와가 건넨 열매를 먹었다. 두려워 나무 사이에 숨었고, 하나님이 물으시자 하와에게 책임을 돌렸다. 땀 흘려 일해야 먹고살며 마침내 흙으로 돌아가리라는 말씀을 듣고 에덴에서 쫓겨났지만, 하나님은 두 사람에게 가죽옷을 지어 입히셨다.¶그 뒤 가인과 아벨, 셋을 비롯한 자녀를 낳고 930세에 죽었다. 신약은 아담 한 사람으로 죄와 죽음이 들어왔고 그리스도 한 분으로 은혜와 생명이 왔다고 대비하며, 그리스도를 ‘마지막 아담’이라 부른다.|창 2–5장; 롬 5:12–21; 고전 15:21–22; 15:45|하와,가인,아벨,셋
 하와|Eve|1|w|첫 여자, 모든 산 자의 어머니|생명|아담의 갈빗대로 지음받은 아내. 뱀의 꾐에 넘어가 열매를 먹고 아담에게도 주었다. 가인과 아벨, 셋을 낳았다.|창 2:18–4:2; 4:25|아담,가인,아벨,셋
 가인|Cain|1|x|아담의 맏아들, 농부||하나님이 아벨의 제물만 받으시자 분노하여 동생을 죽였다. 땅에서 유리하는 벌을 받았지만, 하나님은 그를 해치지 못하도록 표를 주셨다.|창 4:1–17; 요일 3:12|아담,하와,아벨
 아벨|Abel|1|x|아담의 둘째 아들, 양 치는 자|숨, 덧없음|양의 첫 새끼와 기름으로 제사를 드려 하나님이 받으셨다. 형에게 죽임당했으며 히브리서가 믿음의 사람으로 가장 먼저 꼽는다.|창 4:1–10; 히 11:4|가인,아담,하와
@@ -902,7 +902,7 @@ function draw(){
 }
 function detail(){
  const p=cur(),ev=EE.filter(e=>e.p.includes(p));
- $('d').innerHTML=`${ART[p.id]?pic(ART[p.id][0]):alone(p.n)}<div class="top" style="background:linear-gradient(#0005,#0005),${ERA[p.e][1]}"><div><h2>${p.n}</h2><p>${p.en}</p><p><b>${p.role}</b></p></div>${th(p)}</div><div><p class="x">${eraName(p.e)}${p.mean?` · 이름의 뜻: ${p.mean}`:''}</p><p>${p.d}</p><h3>대표 구절</h3><div>${p.refs.map(rb).join('')}</div>${ev.length?`<h3>등장하는 사건</h3><div class="chips">${ev.map(e=>`<button style="background:var(--bg)" data-e="${e.i}">${e.n}</button>`).join('')}</div>`:''}${p.rel.length?`<h3>관련 인물</h3><div class="two">${p.rel.map(n=>pb(by[n])).join('')}</div>`:''}</div>`;
+ $('d').innerHTML=`${ART[p.id]?pic(ART[p.id][0]):alone(p.n)}<div class="top" style="background:linear-gradient(#0005,#0005),${ERA[p.e][1]}"><div><h2>${p.n}</h2><p>${p.en}</p><p><b>${p.role}</b></p></div>${th(p)}</div><div><p class="x">${eraName(p.e)}${p.mean?` · 이름의 뜻: ${p.mean}`:''}</p>${p.d.split('¶').map(x=>`<p>${x}</p>`).join('')}<h3>대표 구절</h3><div>${p.refs.map(rb).join('')}</div>${ev.length?`<h3>등장하는 사건</h3><div class="chips">${ev.map(e=>`<button style="background:var(--bg)" data-e="${e.i}">${e.n}</button>`).join('')}</div>`:''}${p.rel.length?`<h3>관련 인물</h3><div class="two">${p.rel.map(n=>pb(by[n])).join('')}</div>`:''}</div>`;
 }
 const narrow=()=>matchMedia('(max-width:640px)').matches,calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function open(id,from){
@@ -934,7 +934,7 @@ $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.r){const[x,c]=b.dataset.r.split(',');toRef({b:x,ch:+c,v:''})}
  else if(b.dataset.e){Object.assign(s,{era:-1,q:''});tab('events');$('ev'+b.dataset.e).scrollIntoView({behavior:calm(),block:'start'})}};
 addEventListener('hashchange',route);
-addEventListener('claude:export',e=>e.detail.setRows('#list',PP.map(p=>({이름:p.n,영문:p.en,시대:eraName(p.e),소개:p.role,설명:p.d,구절:p.refs.map(r=>r.t).join('; ')}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',PP.map(p=>({이름:p.n,영문:p.en,시대:eraName(p.e),소개:p.role,설명:p.d.replace(/¶/g,' '),구절:p.refs.map(r=>r.t).join('; ')}))));
 const start=d=>{if(d&&d.tab&&PP.some(p=>p.id===d.cur))Object.assign(s,d);draw();detail();route()};
 const H=window.claude?.hot;H?.snapshot?.(()=>s);H?.ready?H.ready(start):start(H?.data);
 }</script></body></html>
