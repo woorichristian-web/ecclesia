@@ -254,3 +254,19 @@ details.panel summary .pcopy { position: static; margin-left: 8px; }
 .buy-grp { scroll-margin-top: 80px; }
 .bfilt .byear { font-size: 12.5px; color: var(--muted, #888); margin: 0 2px 0 8px; align-self: center; }
 .bfilt .byear:first-of-type { margin-left: 4px; }
+/* 연간 일정: 교사 매뉴얼 주차별 일정 */
+.tm-wk { width: 100%; margin: 2px 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tm-wk summary { cursor: pointer; padding: 5px 10px; font-size: 12.5px; font-weight: 700; color: var(--accent, #2f4374); }
+.tm-wk summary small { font-weight: 400; color: var(--muted, #7c7064); }
+.tm-wk ul { list-style: none; margin: 0; padding: 0 10px 6px; }
+.tm-wk li { display: flex; gap: 8px; padding: 5px 0; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.45; }
+.tm-d { flex: none; min-width: 3.2em; font-weight: 700; color: var(--muted, #7c7064); }
+.tm-b { min-width: 0; }
+.tm-t { display: block; font-weight: 600; }
+.tm-none { color: var(--muted, #7c7064); font-weight: 400; }
+.tm-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.tm-g { font-size: 11.5px; border-radius: 999px; padding: 1px 7px; background: #eef3f6; color: #2f5d72; }
+.tm-g.tt { background: #f1edf5; color: #5f4a72; }
+.tm-g.tc { background: #f8ebe6; color: #8e4a39; font-weight: 700; }
+.tm-g.te { background: transparent; border: 1px solid var(--line); color: var(--muted, #7c7064); }
+.tm-mine { width: 100%; font-size: 11.5px; font-weight: 700; color: var(--muted, #7c7064); margin-top: 4px; }

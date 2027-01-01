@@ -650,6 +650,22 @@ details.panel summary .pcopy { position: static; margin-left: 8px; }
 .buy-grp { scroll-margin-top: 80px; }
 .bfilt .byear { font-size: 12.5px; color: var(--muted, #888); margin: 0 2px 0 8px; align-self: center; }
 .bfilt .byear:first-of-type { margin-left: 4px; }
+/* 연간 일정: 교사 매뉴얼 주차별 일정 */
+.tm-wk { width: 100%; margin: 2px 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tm-wk summary { cursor: pointer; padding: 5px 10px; font-size: 12.5px; font-weight: 700; color: var(--accent, #2f4374); }
+.tm-wk summary small { font-weight: 400; color: var(--muted, #7c7064); }
+.tm-wk ul { list-style: none; margin: 0; padding: 0 10px 6px; }
+.tm-wk li { display: flex; gap: 8px; padding: 5px 0; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.45; }
+.tm-d { flex: none; min-width: 3.2em; font-weight: 700; color: var(--muted, #7c7064); }
+.tm-b { min-width: 0; }
+.tm-t { display: block; font-weight: 600; }
+.tm-none { color: var(--muted, #7c7064); font-weight: 400; }
+.tm-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.tm-g { font-size: 11.5px; border-radius: 999px; padding: 1px 7px; background: #eef3f6; color: #2f5d72; }
+.tm-g.tt { background: #f1edf5; color: #5f4a72; }
+.tm-g.tc { background: #f8ebe6; color: #8e4a39; font-weight: 700; }
+.tm-g.te { background: transparent; border: 1px solid var(--line); color: var(--muted, #7c7064); }
+.tm-mine { width: 100%; font-size: 11.5px; font-weight: 700; color: var(--muted, #7c7064); margin-top: 4px; }
 
 /* ===== 반편성 Tool ===== */
 #toolView { max-width: 1480px; margin: 0 auto; padding: 0 0 80px; }
@@ -2122,14 +2138,41 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   /* 달 칸: 2026년 12월(-1)부터 2027년 12월까지. 0은 달 미정 */
   const SLOTS = [-1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const ML = m => m === -1 ? '2026년 12월' : m + '월';
-  const manMonth = s => s === -1 ? 12 : s; /* 2026년 12월에도 매뉴얼의 12월 행사를 보여 줌 */
+  const manMonth = s => s; /* 행사 후보는 달 칸 그대로(2026년 12월은 -1) */
   const USES = ['교사모임', '리더십 회의', '소그룹 미팅', '교사 다과', '기타']; /* 날짜 없는 정기 모임 등: 구매 용도 드롭다운에 늘 있음 */
-  /* 매뉴얼 연간 일정(1~12월)의 모든 행사: 구매 용도 드롭다운에 달별로 나옴 */
+  /* 교사 매뉴얼(송림 청소년부 매뉴얼) Ⅳ-1 청소년부 연간 사역 일정 · 2026.12.24 기준. [주일 날짜, 주제/행사(· 로 여러 개), 태그(p 교사·부모, t 훈련, c 교회 전체, e 기타)] */
+  const TM = {
+    1: [[3, '입학예배, 신입생 환영', ['p교사수련회 1/2(토)', 'p신입생 부모 초청예배']], [10, '', ['p예배후 교사모임', 'p신입교사 심방', 'p중2-3 학부모 초청예배']], [17, '겨울수련회 시리즈 설교 1', ['p고등학생 부모 초청예배', 't수련회 토토기']], [24, '겨울수련회 시리즈 설교 2', ['p전체교사 월례회 (수련회 브리핑)', 't수련회 토토기']], [31, '겨울수련회 1/29(금)~31(주일)', []]],
+    2: [[7, '설맞이 윷놀이 · 왕의 자녀 시리즈: 예배', ['t학교기도운동 강조', 'e설 당일, 연휴 2/6(토)~9(화)']], [14, '왕의 자녀 시리즈: 말씀', ['p예배후 교사모임', 't학교기도운동 강조']], [21, '왕의 자녀 시리즈: 기도', ['t학교기도운동 강조']], [28, '왕의 자녀 서약식', ['p전체교사 월례회', 't학교기도운동 강조']]],
+    3: [[7, '한 구절 묵상 본문', ['t신앙훈련 (총 12주)', 't홀리틴즈 #1']], [14, '한 구절 묵상 본문', ['p예배후 교사모임', 't홀리틴즈 #2']], [21, '한 구절 묵상 본문', ['t홀리틴즈 #3']], [28, '고난주간 · 부활절', ['p전체교사 월례회', 't홀리틴즈 #4', 'c3/22(월) 주간 고난주간', 'c3/28(주일) 부활절']]],
+    4: [[4, '한 구절 묵상 본문', ['t신앙훈련 #1']], [11, '한 구절 묵상 본문', ['p예배후 교사모임', 't신앙훈련 #2', 'c4/11(주일) 장애인주일']], [18, '한 구절 묵상 본문', ['t신앙훈련 #3']], [25, '한 구절 묵상 본문', ['p교사 단합대회', 't신앙훈련 #4']]],
+    5: [[2, '어린이주일', ['t신앙훈련 #5', 'c5/2(주일) 어린이주일 (유아세례)']], [9, '어버이주일', ['p예배후 교사모임', 't신앙훈련 #6', 'c5/9(주일) 어버이주일 (선물 전달)']], [16, '스승의주일 · 블레싱데이 작정', ['t신앙훈련 #7', 'c5/16(주일) 스승의주일 (예배 중 주일학교 교사 순서)']], [23, '블레싱데이 초대', ['t신앙훈련 #8', 'c5/19(수) 세례식', 'c5/23(주일) 창립 25주년 기념주일']], [30, '블레싱데이', ['p전체교사 월례회']]],
+    6: [[6, '기독교 세계관 (중독) · 훈련 수료', []], [13, '기독교 세계관 (이단)', ['p예배후 교사모임']], [20, '기독교 세계관 (성)', ['c6/20(주일) 성찬식']], [27, '상반기 세례식', ['p전체교사 월례회']]],
+    7: [[4, '여름수련회 시리즈 설교 1', []], [11, '여름수련회 시리즈 설교 2', ['p예배후 교사모임', 't수련회 토토기']], [18, '여름수련회 시리즈 설교 3', ['p전체교사 월례회 겸 수련회 브리핑', 't수련회 토토기']], [25, '여름수련회 7/23(금)~25(주일)', []]],
+    8: [[1, '선교사역', []], [8, '선교사역', ['p예배후 교사모임']], [15, '선교사역', []], [22, '선교사역', []], [29, '선교사역', ['p전체교사 월례회']]],
+    9: [[5, '한 구절 묵상 본문 · 스쿨파송예배', ['t신앙훈련 개강 (하반기 12주)']], [12, '한 구절 묵상 본문 · 추석맞이 대항전', ['p예배후 교사모임', 't신앙훈련 #2']], [19, '한 구절 묵상 본문', ['t신앙훈련 #3', 'e추석 연휴 9/14(화)~16(목)']], [26, '한 구절 묵상 본문', ['p교사 단합대회', 't신앙훈련 #4']]],
+    10: [[3, '한 구절 묵상 본문', ['t신앙훈련 #5', 'c9/27(월)~10/2(토) 특별새벽부흥회']], [10, '한 구절 묵상 본문', ['p예배후 교사모임', 't신앙훈련 #6', 'c10/10(주일) 새생명축제']], [17, '한 구절 묵상 본문', ['t신앙훈련 #7 (아웃팅)', 'c10/13(수) 세례식', 'c10/17(주일) 새생명축제']], [24, '한 구절 묵상 본문 · 잃은 양 찾기', ['t신앙훈련 #8']], [31, '한 구절 묵상 본문 · 잃은 양 찾기', ['p전체교사 월례회', 't신앙훈련 #9']]],
+    11: [[7, '주기도문 1', ['t신앙훈련 #10', 'c11/7(주일) 사역축제']], [14, '주기도문 2', ['p예배후 교사모임', 't신앙훈련 #11']], [21, '주기도문 3 · 추수감사절', ['t신앙훈련 #12', 'c11/21(주일) 추수감사절']], [28, '하반기 세례식', ['p전체교사 월례회', 'c11/28(주일) 성찬식']]],
+    12: [[5, '주기도문 4 · 훈련수료예배', ['t고3 졸업여행 12/3(금)~4(토)']], [12, '주기도문 5', ['p예배후 교사모임']], [19, '크리스마스 특별예배', []], [26, '졸업예배', ['p전체교사 월례회', 'c12/25(토) 성탄예배', 'c12/31(금) 송구영신예배']]]
+  };
+  /* 기록할 만한 행사 이름: 매주 반복되는 설교 시리즈·묵상·정기 교사모임·훈련 회차는 뺌, 이름 뒤 날짜는 지움 */
+  const ROUTINE = /^(한 구절 묵상 본문|선교사역|주기도문 \d|기독교 세계관|.*시리즈|예배후 교사모임|전체교사 월례회|수련회 토토기|학교기도운동 강조|신앙훈련 #|홀리틴즈 #|신앙훈련 \(총)/;
+  const bare = s => s.replace(/^\d+\/\d+\([^)]*\)(~\d+\/\d+\([^)]*\))?\s*(주간\s*)?/, '').replace(/\s*\d+\/\d+\([^)]*\)(~(\d+\/)?\d+\([^)]*\))?\s*$/, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  function tmEvents() { const out = [], seen = new Set();
+    for (const m in TM) for (const [, main, tags] of TM[m]) for (const raw of main.split(' · ').concat(tags.filter(t => t[0] !== 'e').map(t => t.slice(1)))) {
+      if (!raw || ROUTINE.test(raw)) continue; const name = bare(raw); const k = m + '|' + name.replace(/\s+/g, '');
+      if (name && !seen.has(k)) { seen.add(k); out.push({ month: +m, name }); } }
+    return out; }
+  /* 행사 이름 후보: 2027년 1~12월은 교사 매뉴얼 연간 사역 일정에서, 2026년 12월은 이 매뉴얼 연간 일정의 12월에서 */
+  let tmCache = null;
   function manualEvents() {
+    if (!tmCache) tmCache = tmEvents().concat(oldEvents().filter(x => x.month === 12).map(x => ({ month: -1, name: x.name })));
+    return tmCache;
+  }
+  function oldEvents() {
     const out = []; const seen = new Set();
     document.querySelectorAll('#m-year .mo').forEach(mo => { const m = parseInt(mo.querySelector('b').textContent, 10);
       mo.querySelectorAll('a.ev').forEach(a => { const name = a.textContent.replace(/\s*\([^)]*\)\s*$/, '').trim(); const k = m + '|' + name; if (name && !seen.has(k)) { seen.add(k); out.push({ month: m, name }); } }); });
-    out.push({ month: 6, name: '상반기 교사 단합대회' }, { month: 11, name: '하반기 교사 단합대회' });
     return out.sort((a, b) => a.month - b.month);
   }
   const SHOW = true; /* 추가·수정·삭제·저장 버튼은 늘 보이게. 저장할 수 없는 화면에서 누르면 이유를 알려 줌 */
@@ -2154,15 +2197,18 @@ window.SC_flash = function (btn, ok) { const l = btn.dataset.label || btn.textCo
   const head = t => `<header class="cover pcover"><div><h1>${t}</h1></div></header>`;
 
   /* ---------- 연간 일정 ---------- */
+  const TGC = { p: 'tp', t: 'tt', c: 'tc', e: 'te' };
+  function tmWeeks(m) { const W = TM[m]; if (!W) return '';
+    return `<details class="tm-wk"${m === new Date().getMonth() + 1 && new Date().getFullYear() === YEAR ? ' open' : ''}><summary>교사 매뉴얼 일정 <small>${W.length}주</small></summary><ul>${W.map(([d, main, tags]) => `<li><span class="tm-d">${m}/${d}</span><span class="tm-b"><span class="tm-t">${main ? h(main) : '<span class="tm-none">–</span>'}</span>${tags.length ? `<span class="tm-tags">${tags.map(t => `<span class="tm-g ${TGC[t[0]]}">${h(t.slice(1))}</span>`).join('')}</span>` : ''}</span></li>`).join('')}</ul></details>`; }
   function renderCal() {
     if (!pCal) return;
     const E = evs.slice().sort(sortE);
     const line = e => `<div class="cal-ev"><input class="inp cal-date" data-cdate="${h(e.id)}" value="${h(e.date || '')}" maxlength="30" placeholder="날짜" aria-label="${h(e.title)} 날짜"><a class="ev" href="#rev-${h(e.id)}">${e.kind && e.kind !== '행사' ? `<small>${h(e.kind)}</small> ` : ''}${h(e.title)}</a>${buysOf(e.id).length ? `<a class="buylink" href="#pg-${h(e.id)}">구매목록</a>` : ''}</div>`;
     pCal.innerHTML = `${head(`${YEAR} 연간 일정`)}
-      <section class="panel"><div class="cgh"><h2>${YEAR} 연간 일정</h2><span class="hint">2026년 12월부터 2027년 12월까지. 달 칸에서 날짜와 행사 이름을 적어 추가하세요. 날짜는 자유롭게(예: 15일, 3/7~9, 첫째 주 주일). 행사 이름을 누르면 그 행사 기록으로 갑니다.</span></div>
+      <section class="panel"><div class="cgh"><h2>${YEAR} 연간 일정</h2><span class="hint">2026년 12월부터 2027년 12월까지. 각 달의 '교사 매뉴얼 일정'은 송림 청소년부 매뉴얼의 2027 연간 사역 일정(주일 기준)입니다. 달 칸에서 날짜와 행사 이름을 적어 추가하세요. 날짜는 자유롭게(예: 15일, 3/7~9, 첫째 주 주일). 행사 이름을 누르면 그 행사 기록으로 갑니다.</span></div>
         ${stateBox()}
         <div class="year">${SLOTS.map(m => { const list = E.filter(e => e.month === m);
-          return `<div class="mo"><b>${ML(m)}</b>${list.map(line).join('')}
+          return `<div class="mo"><b>${ML(m)}</b>${tmWeeks(m)}${list.length ? `<span class="tm-mine">추가한 행사</span>` : ''}${list.map(line).join('')}
             ${SHOW ? `<form class="cal-add" data-cadd="${m}"><input class="inp cal-date" name="date" maxlength="30" placeholder="날짜" aria-label="${ML(m)} 새 행사 날짜"><input class="inp" name="title" maxlength="80" required placeholder="행사 이름" aria-label="${ML(m)} 새 행사 이름" list="calsug${m}"><button class="btn small" type="submit">추가</button><datalist id="calsug${m}">${manualEvents().filter(x => x.month === manMonth(m)).map(x => `<option value="${h(x.name)}">`).join('')}</datalist></form>` : ''}</div>`; }).join('')}</div>
         ${E.some(e => !e.month) ? `<div class="mo rec-undated"><b>달 미정</b><span class="hint">행사 페이지에서 바로 추가한 행사입니다. 달을 고르면 그 달로 옮겨집니다.</span>${E.filter(e => !e.month).map(e => `<div class="cal-ev"><select class="inp cal-date" data-cmonth="${h(e.id)}" aria-label="${h(e.title)} 달"><option value="">달 선택</option>${SLOTS.map(m => `<option value="${m}">${ML(m)}</option>`).join('')}</select><a class="ev" href="#rev-${h(e.id)}">${h(e.title)}</a></div>`).join('')}</div>` : ''}
       </section>`;
